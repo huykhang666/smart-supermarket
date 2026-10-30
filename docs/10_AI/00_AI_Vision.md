@@ -4,91 +4,117 @@
 
 ## MỤC LỤC
 1. [Tầm nhìn chiến lược (Vision)](#1-tầm-nhìn-chiến-lược-vision)
-2. [Mục tiêu cốt lõi & Chỉ số đo lường (Strategic Goals & OKRs)](#2-mục-tiêu-cốt-lõi--chỉ-số-đo-lường-strategic-goals--okrs)
-3. [Phạm vi triển khai (Scope of Work)](#3-phạm-vi-triển-khai-scope-of-work)
-   - 3.1. [Phạm vi thuộc dự án (In-Scope)](#31-phạm-vi-thuộc-dự-án-in-scope)
-   - 3.2. [Phạm vi ngoài dự án (Out-of-Scope)](#32-phạm-vi-ngoài-dự-án-out-of-scope)
-4. [Đối tượng thụ hưởng & Ma trận giá trị (Value Proposition Matrix)](#4-đối-tượng-thụ-hưởng--ma-trận-giá-trị)
-5. [Nguyên tắc định hướng (Guiding Principles)](#5-nguyên-tắc-định-hướng-guiding-principles)
+2. [Định vị sản phẩm: Bách hóa & Siêu thị Đa ngành hàng](#2-định-vị-sản-phẩm-bách-hóa--siêu-thị-đa-ngành-hàng)
+3. [Mục tiêu cốt lõi & Chỉ số đo lường (Strategic Goals & OKRs)](#3-mục-tiêu-cốt-lõi--chỉ-số-đo-lường-strategic-goals--okrs)
+4. [Phạm vi triển khai (Scope of Work)](#4-phạm-vi-triển-khai-scope-of-work)
+   - 4.1. [Phạm vi thuộc dự án (In-Scope)](#41-phạm-vi-thuộc-dự-án-in-scope)
+   - 4.2. [Phạm vi ngoài dự án (Out-of-Scope)](#42-phạm-vi-ngoài-dự-án-out-of-scope)
+5. [Đối tượng thụ hưởng & Ma trận giá trị (Value Proposition Matrix)](#5-đối-tượng-thụ-hưởng--ma-trận-giá-trị)
+6. [Nguyên tắc định hướng (Guiding Principles)](#6-nguyên-tắc-định-hướng-guiding-principles)
 
 ---
 
 ## 1. TẦM NHÌN CHIẾN LƯỢC (VISION)
 
-Hệ sinh thái AI trong **Smart SuperMarket** định hình lại trải nghiệm bán lẻ thực phẩm số tại Việt Nam bằng cách kết nối trực tiếp **nghệ thuật ẩm thực gia đình** với **hạ tầng kho vận siêu thị thời gian thực**:
+Hệ sinh thái AI trong **Smart SuperMarket** định hình lại trải nghiệm mua sắm bán lẻ thông minh toàn diện cho người tiêu dùng Việt Nam:
 
-> *"Biến việc đi chợ hàng ngày từ một nghĩa vụ mất thời gian thành một trải nghiệm ẩm thực thông minh, cá nhân hóa, tối ưu ngân sách và triệt tiêu lãng phí thực phẩm."*
+> *"Biến Smart SuperMarket thành người bạn đồng hành mua sắm tin cậy cho mọi gia đình — nơi khách hàng không chỉ tìm được bữa ăn ngon đúng giá, mà còn được tư vấn chọn lựa mọi vật dụng, thiết bị gia dụng, hóa mỹ phẩm, đồ dùng sinh hoạt và thời trang thiết yếu với đúng phân khúc: loại nào bền, loại nào tiết kiệm, loại nào đáng tiền nhất."*
 
-Hệ thống kết hợp sức mạnh của Mô hình Ngôn ngữ Lớn (LLMs - Google Gemini 2.5 Flash, Groq LPU Llama 3.3) với cẩm nang công thức nấu ăn chuẩn vị Cookpad Việt Nam và CSDL quản trị hàng hóa theo lô hạn dùng (Shelf-life & Expiry Batches).
+Hệ thống kết hợp sức mạnh của Mô hình Ngôn ngữ Lớn (LLMs - Google Gemini 2.5 Flash, Groq LPU Llama 3.3) với **CSDL Bách hóa Toàn diện** (Catalog 10 ngành hàng bán lẻ siêu thị thời gian thực, bảng kiểm soát tồn kho theo lô hạn dùng, chính sách giá và khuyến mãi động).
 
 ---
 
-## 2. MỤC TIÊU CỐT LÕI & CHỈ SỐ ĐO LƯỜNG (STRATEGIC GOALS & OKRS)
+## 2. ĐỊNH VỊ SẢN PHẨM: BÁCH HÓA & SIÊU THỊ ĐA NGÀNH HÀNG
+
+Smart SuperMarket là giải pháp công nghệ cho **Mô hình Siêu thị Bán lẻ Đa ngành hàng (Omni-category Supermarket)**, không phải ứng dụng ẩm thực thuần túy. Trợ lý AI đáp ứng 2 trụ cột nhu cầu lớn:
+
+### 2.1 Trụ cột 1: Retail Shopping Intelligence (Tư vấn Mua sắm Bách hóa Đa dạng)
+Bao quát toàn bộ danh mục hàng tiêu dùng và vật dụng sinh hoạt gia đình:
+- **Đồ dùng gia đình & Thiết bị nhà bếp**: Nồi cơm điện, chảo chống dính, ấm siêu tốc, máy xay, hộp đựng thực phẩm, màng bọc, đũa muỗng, dao thớt...
+  - *Hành vi AI*: Tư vấn chọn loại bền bỉ dùng lâu dài, loại giá rẻ sinh viên, loại tiết kiệm điện, chất liệu an toàn (inox 304, chống dính ceramic, thủy tinh cường lực).
+- **Hóa mỹ phẩm & Giặt xả**: Nước giặt, nước xả vải, nước rửa chén, nước lau sàn, viên tẩy bồn cầu...
+  - *Hành vi AI*: So sánh quy chuẩn đơn giá (chi phí theo lít/kg), gợi ý can to tiết kiệm chi phí, tư vấn độ lành tính cho da tay.
+- **Chăm sóc cá nhân & Gia đình**: Dầu gội, sữa tắm, kem đánh răng, bàn chải, khăn ướt, dao cạo râu...
+  - *Hành vi AI*: Phân loại theo nhu cầu (trị gàu, dưỡng ẩm, nam giới, phụ nữ), tư vấn phân khúc tiêu chuẩn vs cao cấp.
+- **Mẹ & Bé**: Tã bỉm, khăn ướt sơ sinh, sữa công thức, nước giặt em bé...
+  - *Hành vi AI*: Ưu tiên hàng đạt chuẩn an toàn y tế, 0% cồn, dịu nhẹ.
+- **Thời trang cơ bản & Giấy gia dụng**: Giấy vệ sinh, khăn ăn, tất/vớ, móc áo, dép trong nhà, túi đựng rác...
+  - *Hành vi AI*: So sánh số lớp, cuộn có lõi vs không lõi, độ dai và tính tiện ích.
+- **Nước giải khát, bánh kẹo & đồ ăn liền**: Đồ uống, snack, mì gói, đồ hộp...
+
+### 2.2 Trụ cột 2: Meal & Grocery Planning (Lên Thực đơn & Nguyên liệu Bữa ăn)
+- Chỉ kích hoạt khi người dùng **có nhu cầu ẩm thực rõ rệt** (chứa từ khóa: *"nấu gì", "ăn gì", "món lẩu", "mâm cơm", "thực đơn", "cho 4 người ăn"...*).
+- Tư vấn mâm cơm chuẩn vị cân đối dinh dưỡng, tối ưu trong ngân sách chính xác đến từng nghìn đồng, ưu tiên giải cứu nguyên liệu Flash Sale cận date.
+
+---
+
+## 3. MỤC TIÊU CỐT LÕI & CHỈ SỐ ĐO LƯỜNG (STRATEGIC GOALS & OKRS)
 
 | Mục tiêu (Objective) | Kết quả then chốt (Key Results - KRs) | Tác động thực tế |
 | :--- | :--- | :--- |
-| **1. Giải bài toán "Hôm nay ăn gì?"** | • Phản hồi $\le 1.5\text{s}$ với 3 phương án mâm cơm.<br/>• Tỷ lệ chuyển đổi chọn mâm vào giỏ hàng $\ge 35\%$. | Khách hàng không mất thời gian suy nghĩ món ăn và chọn lẻ từng món. |
-| **2. Tối ưu hóa ngân sách mọi phân khúc** | • Đáp ứng chính xác từ mâm cơm sinh viên 30k - 50k đến đại tiệc lẩu 350k.<br/>• Sai số ngân sách thực tế $\le 10\%$. | Người dùng kiểm soát được chi tiêu đi chợ hàng ngày. |
-| **3. Giảm thiểu thất thoát hàng cận date** | • Tự động gắn nhãn Flash Sale giảm 30% cho lô hàng $\le 7$ ngày.<br/>• Giảm $25\%$ lượng hàng tươi sống bị hủy bỏ do hết hạn. | Tối ưu biên lợi nhuận siêu thị, bảo vệ môi trường (Zero Food Waste). |
-| **4. Tự động hóa vận hành bán lẻ** | • Rút ngắn $70\%$ thời gian lập phiếu nhập kho nháp.<br/>• 1-Click lưu trực tiếp đơn nhập hàng vào CSDL. | Ban quản lý và thủ kho ra quyết định mua hàng chính xác dựa trên dữ liệu. |
+| **1. Tư vấn mua sắm bách hóa thông minh** | • Phản hồi $\le 1.5\text{s}$ với phân tích 3 phân khúc (Tiết kiệm - Tiêu chuẩn - Cao cấp).<br/>• Tỷ lệ hiểu đúng intent mua sắm vật dụng đạt $\ge 98\%$. | Khách hàng chọn đúng sản phẩm gia dụng, hóa mỹ phẩm bền đẹp, vừa túi tiền mà không phải so sánh thủ công. |
+| **2. Tối ưu hóa ngân sách mọi phân khúc** | • Lọc chuẩn sản phẩm theo ngân sách (từ đồ dùng 20k đến thiết bị 1-2 triệu).<br/>• Độ chính xác đơn giá quy chuẩn $\ge 99\%$. | Người dùng kiểm soát chi tiêu gia đình tối ưu, tránh mua hớ. |
+| **3. Giải bài toán "Hôm nay ăn gì?"** | • Gợi ý 3 phương án mâm cơm chuẩn khẩu vị, sai số ngân sách $\le 10\%$.<br/>• Nạp 1-click toàn bộ nguyên liệu vào giỏ hàng. | Tiết kiệm 30 phút suy nghĩ đi chợ mỗi ngày cho người nội trợ. |
+| **4. Giảm thiểu thất thoát hàng cận date** | • Tự động gắn nhãn Flash Sale giảm 30% - 50% cho lô hàng cận hạn.<br/>• Giảm $25\%$ lượng hàng tươi sống bị hủy bỏ. | Tối ưu biên lợi nhuận siêu thị, bảo vệ môi trường (Zero Food Waste). |
+| **5. Tự động hóa vận hành bán lẻ** | • Rút ngắn $70\%$ thời gian lập phiếu nhập kho nháp (AI Copilot).<br/>• Phân tích giỏ hàng (Market Basket Analysis) tăng giá trị đơn hàng AOV. | Ban quản lý và thủ kho ra quyết định mua hàng chính xác dựa trên số liệu. |
 
 ---
 
-## 3. PHẠM VI TRIỂN KHAI (SCOPE OF WORK)
+## 4. PHẠM VI TRIỂN KHAI (SCOPE OF WORK)
 
-### 3.1. Phạm vi thuộc dự án (In-Scope)
+### 4.1. Phạm vi thuộc dự án (In-Scope)
 
 1. **Khách hàng Mua sắm (Web Client - React Vite)**:
-   - Cửa sổ chat thông minh **Chef & Shopping Concierge** (`AiShoppingAssistant.tsx`).
-   - Tự động bóc tách số người ăn (`servings`) và ngân sách (`targetBudget`) từ văn bản tự nhiên.
-   - Gợi ý 3 mâm cơm chuẩn cẩm nang Cookpad, phân biệt rõ các mức chi tiêu (bình dân, trung cấp, thịnh soạn).
-   - Bộ lọc ưu tiên giải cứu thực phẩm Flash Sale cận date.
-   - Thẻ mâm cơm căn lề trái hiển thị đơn giá, nút chọn mâm mở modal tùy chỉnh thêm/bớt và nạp 1-click vào giỏ hàng `/cart`.
-   - Trả lời các câu hỏi mẹo ẩm thực Cookpad (bí quyết luộc rau muống xanh giòn, ướp thịt bò mềm, khử tanh hải sản...).
+   - Cửa sổ chat thông minh **Smart Shopping Concierge** (`AiShoppingAssistant.tsx`).
+   - **Tư vấn Sản phẩm Bách hóa (Retail Product Recommendation)**: Phân loại nhu cầu gia dụng, hóa mỹ phẩm, đồ dùng sinh hoạt, so sánh độ bền, phân tích ưu/nhược điểm theo từng tầm giá.
+   - **Tư vấn Thực đơn & Bữa ăn (Meal Planning)**: Tự động bóc tách số người ăn và ngân sách, lên mâm cơm và nạp nguyên liệu vào giỏ hàng.
+   - **Tìm kiếm theo Ngân sách & Khuyến mãi**: Lọc sản phẩm dưới ngân sách người dùng chỉ định, tự động áp voucher và quét hàng Flash Sale.
+   - **Thao tác giỏ hàng**: Thêm nhanh sản phẩm gợi ý vào `/cart`.
 
-2. **Quản lý & Thu mua (Desktop WinForms - .NET 10)**:
+2. **Quản lý & Thu mua (Desktop WinForms / Desktop.Wpf - .NET 10)**:
    - Giao diện **AI Copilot** cho nhà quản lý (`AiCopilotView.cs`).
-   - Phân tích rủi ro kho hàng và hạn sử dụng động (Shelf-life Risk Matrix: Đỏ/Cam/Xanh).
-   - Khai phá rổ hàng thị trường (Market Basket Analysis) tìm các combo thường mua cùng nhau từ lịch sử đơn hàng.
-   - Tự động tính toán lượng thiếu hụt và lập phiếu nhập kho nháp (`AiDraftImportOrder`).
-   - 1-Click Commit phiếu nhập kho vào CSDL (`ImportReceipts`, `ImportDetails`).
+   - Ma trận rủi ro hạn sử dụng kho hàng (Shelf-life Risk Matrix: Đỏ/Cam/Xanh).
+   - Khai phá rổ hàng thị trường (Market Basket Analysis) tìm combo sản phẩm thường được mua cùng nhau.
+   - Tự động tính toán lượng thiếu hụt và lập dự thảo đơn nhập kho (`AiDraftImportOrder`).
 
 3. **Hạ tầng AI Backend (.NET 10 ASP.NET Core)**:
-   - Kiến trúc trừu tượng hóa `ILlmClient`.
-   - Tích hợp Google Gemini (mặc định `gemini-2.5-flash`, tự động fallback sang `gemini-2.0-flash` / `gemini-1.5-flash`).
-   - Tích hợp Groq Cloud LPU (`llama-3.3-70b-versatile`).
-   - Bộ quy tắc dự phòng nội bộ (Deterministic Cookpad Rule Engine) đảm bảo hoạt động 100% không phụ thuộc Internet.
+   - Bộ điều phối **Retail-First Intent Router**: Ưu tiên phân loại sản phẩm tiêu dùng trước, chỉ vào nhánh nấu ăn khi có từ khóa món ăn rõ ràng.
+   - Kiến trúc trừu tượng hóa `ILlmClient` (Google Gemini 2.5 Flash, Groq LPU Llama 3.3).
+   - Bộ nhớ đệm phân tầng Redis (`ResponseCache`, `ConversationCache`, `KnowledgeCache`).
+   - Bộ quy tắc dự phòng nội bộ (Deterministic Rule Engine) đảm bảo hoạt động an toàn kể cả khi ngắt kết nối LLM.
 
-### 3.2. Phạm vi ngoài dự án (Out-of-Scope)
-- **Tự động thanh toán trừ tiền thẻ**: AI chỉ nạp nguyên liệu vào giỏ hàng; bước thanh toán bắt buộc do người dùng chủ động xác nhận.
-- **Robot lấy hàng vật lý**: AI chỉ quản lý dữ liệu số, không điều khiển phần cứng tự động hóa kho bãi.
-- **Tư vấn dinh dưỡng y khoa chuyên sâu**: AI không đóng vai trò bác sĩ chẩn đoán bệnh lý, chỉ tư vấn công thức nấu ăn dân gian lành mạnh.
+### 4.2. Phạm vi ngoài dự án (Out-of-Scope)
+- **Tự động thanh toán trừ tiền thẻ**: AI chỉ thêm sản phẩm vào giỏ hàng; bước thanh toán bắt buộc do khách hàng bấm xác nhận.
+- **Robot bốc dỡ hàng vật lý**: AI chỉ quản lý dữ liệu số, không điều khiển cánh tay robot.
+- **Chẩn đoán y khoa chuyên sâu**: AI tư vấn thành phần sản phẩm theo thông số công bố của nhà sản xuất, không đóng vai trò bác sĩ kê đơn y tế.
 
 ---
 
-## 4. ĐỐI TƯỢNG THỤ HƯỞNG & MA TRẬN GIÁ TRỊ
+## 5. ĐỐI TƯỢNG THỤ HƯỞNG & MA TRẬN GIÁ TRỊ
 
 ```mermaid
 graph TD
-    AI((HỆ SINH THÁI AI))
+    AI((SMART SUPERMARKET AI))
     
-    AI -->|Tư vấn thực đơn 30k-350k<br/>Nạp giỏ hàng 1-click| User[Khách hàng Mua sắm Web]
-    AI -->|Gợi ý combo bán kèm<br/>Tăng giá trị đơn AOV| Cashier[Thu ngân Quầy POS]
-    AI -->|Dự báo đứt hàng<br/>Lập phiếu nhập kho nháp| Manager[Quản lý & Thủ kho]
-    AI -->|Giải cứu hàng cận date<br/>Tối ưu dòng tiền| Supermarket[Chủ đầu tư Siêu thị]
+    AI -->|Tư vấn gia dụng, hóa phẩm, đồ dùng gia đình<br/>Gợi ý mâm cơm ngon rẻ & Nạp giỏ hàng| User[Khách hàng Mua sắm Web]
+    AI -->|Gợi ý combo bán kèm cross-sell<br/>Tăng giá trị giỏ hàng AOV| Cashier[Thu ngân Quầy POS]
+    AI -->|Dự báo đứt hàng & lập phiếu nhập kho<br/>Cảnh báo hạn dùng theo lô| Manager[Quản lý & Thủ kho]
+    AI -->|Giải cứu hàng cận date<br/>Tối ưu dòng tiền & tỷ lệ chuyển đổi| Supermarket[Chủ Siêu thị]
 ```
 
-| Nhóm người dùng | Thách thức hiện tại | Giải pháp từ AI | Lợi ích thu được |
+| Nhóm khách hàng | Nhu cầu mua sắm thực tế | Giải pháp từ Smart SuperMarket AI | Lợi ích thu được |
 | :--- | :--- | :--- | :--- |
-| **Sinh viên & Người bận rộn** | Ngân sách hẹp (30k - 50k), không biết nấu gì nhanh và đủ chất. | Đề xuất mâm trứng chiên canh rau muống, mì xào xúc xích cải ngọt... | Tiết kiệm tiền bạc, có bữa ăn ngon trong 10 phút. |
-| **Gia đình nhiều thế hệ** | Khẩu vị phức tạp, cần đổi món thường xuyên. | Gợi ý 3 thực đơn đa dạng: Kho tàu, sườn chua ngọt, gà rim, canh mướp... | Bữa cơm gia đình ấm cúng chuẩn vị Cookpad. |
-| **Nhân viên thu mua** | Tính toán tồn kho và đặt hàng thủ công tốn hàng giờ. | Tự động quét ngưỡng `MinStockLevel` và lập đơn nhập kho nháp. | Nhanh chóng, chính xác, không lo cạn hàng. |
+| **Gia đình / Người nội trợ** | Cần mua sắm đồ dùng gia đình (nước giặt, nước rửa chén can to, giấy vệ sinh) và lo bữa cơm hàng ngày. | Phân tích dung tích tiết kiệm, gợi ý sản phẩm bền đẹp và đề xuất thực đơn gia đình trong tầm giá. | Tiết kiệm chi phí sinh hoạt hàng tháng, mua sắm nhanh gọn. |
+| **Sinh viên & Người đi làm** | Ngân sách giới hạn, cần tìm đồ gia dụng rẻ mà bền (nồi cơm mini 200k-500k, chảo nhỏ), bữa ăn nhanh 30k-50k. | Lọc chính xác theo ngân sách, phân tích ưu/nhược điểm các dòng sản phẩm bình dân. | Mua đúng đồ dùng hợp túi tiền, không lo vượt ngân sách. |
+| **Khách hàng quan tâm sức khỏe / Mẹ & Bé** | Tìm hóa mỹ phẩm không kích ứng, đồ em bé an toàn, tã bỉm lành tính. | Tra cứu thành phần, ưu tiên thương hiệu uy tín đạt chuẩn an toàn. | Yên tâm tuyệt đối về chất lượng hàng tiêu dùng. |
+| **Nhân viên thu mua & Thủ kho** | Quản lý hàng nghìn mã hàng đa ngành, tránh tồn ứ thiết bị và hàng cận hạn. | Tự động quét ngưỡng `MinStockLevel` và lập đơn nhập kho nháp. | Nhanh chóng, chính xác, không lo cạn hàng hoặc tồn kho chết. |
 
 ---
 
-## 5. NGUYÊN TẮC ĐỊNH HƯỚNG (GUIDING PRINCIPLES)
+## 6. NGUYÊN TẮC ĐỊNH HƯỚNG (GUIDING PRINCIPLES)
 
-1. **Grounding trên dữ liệu thật (Truthfulness)**: Mọi nguyên liệu đề xuất phải tồn tại thật trong kho siêu thị với đúng đơn giá niêm yết.
-2. **Tôn trọng văn hóa giao tiếp (Respectful Persona)**: Xưng là `"mình"`, gọi khách là `"bạn"`, tuyệt đối không dùng đại từ không trang trọng.
-3. **Thiết kế trực quan, căn lề trái (Usability First)**: Toàn bộ bong bóng chat và thẻ card phải căn lề trái tự nhiên, không lặp lại văn bản thừa thãi.
-4. **Không gián đoạn vận hành (High Availability)**: Luôn có chuỗi dự phòng 3 lớp đảm bảo hệ thống phản hồi mượt mà trong mọi tình huống.
+1. **Retail-First Mindset**: Luôn tôn trọng bản chất siêu thị bách hóa tổng hợp. Sản phẩm tiêu dùng, thiết bị gia dụng và hóa mỹ phẩm có vị thế ưu tiên ngang bằng hoặc cao hơn thực phẩm tươi sống.
+2. **Grounding trên dữ liệu thật (Truthfulness)**: Mọi sản phẩm, đơn giá và số lượng tồn kho bắt buộc lấy từ Database thật, tuyệt đối không bịa giá, không bịa tồn kho, không tạo voucher giả.
+3. **Phân tích Khách quan theo Phân khúc (Tier Clarity)**: Khi người dùng hỏi đồ dùng gia đình (nồi cơm, chảo, dầu gội...), phải chỉ rõ trade-off (loại rẻ thì công năng cơ bản, loại cao cấp thì bền bỉ chống dính lâu hơn).
+4. **Tôn trọng văn hóa giao tiếp**: Luôn tự xưng là `"mình"`, gọi khách là `"bạn"`, phục vụ tận tâm, lịch sự, chuyên nghiệp.
+5. **Không gián đoạn vận hành (High Availability)**: Đảm bảo có bộ đệm Redis và bộ quy tắc Fallback cục bộ giúp hệ thống hoạt động ổn định 24/7.

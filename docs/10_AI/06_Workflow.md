@@ -1,247 +1,108 @@
 # 06_Workflow.md
 
-# Conversation Update Workflow
+# AI Shopping Concierge: End-to-End Workflows
 
-Version: 1.1
-
----
-
-## A. Luồng tổng quát
-
-User message  
-→ Read current conversation state  
-→ Detect intent  
-→ Classify update type  
-→ Load relevant tools  
-→ Recalculate plan  
-→ Validate budget  
-→ Render response
+Version: 2.0 (Omni-category Supermarket & Retail-First)
 
 ---
 
-## B. Phân loại intent
+## 1. LUỒNG ĐIỀU PHỐI TỔNG QUÁT (GLOBAL ORCHESTRATION PIPELINE)
 
-### 1. CreatePlan
-Người dùng muốn tạo mâm cơm / kế hoạch mới.
-
-Ví dụ:
-- “Mình có 300k, nấu lẩu bò cho 4 người.”
-
-Xử lý:
-- gọi RecipeTool
-- gọi InventoryTool
-- gọi PromotionTool
-- gọi BudgetTool
-- tạo plan mới
-- chọn phương án tốt nhất trong ngân sách
-
----
-
-### 2. ReplaceIngredient
-Người dùng muốn thay nguyên liệu.
-
-Ví dụ:
-- “Đổi bò Úc thành bò ta.”
-
-Xử lý:
-- lấy plan hiện tại
-- xác định item cần thay
-- gọi ProductTool / InventoryTool nếu cần
-- thay nguyên liệu
-- tính lại total
-- render plan mới
+```mermaid
+flowchart TD
+    User([Người dùng gửi tin nhắn]) --> Context[Tải Conversation Context từ Redis]
+    Context --> Intent[Phân tích Intent & Thực thể]
+    
+    Intent --> IsCart{Hành động Giỏ hàng?}
+    IsCart -- Có --> CartFlow[Quy trình Giỏ hàng: CartAgent & CartTool]
+    
+    IsCart -- Không --> IsFAQ{Chính sách / FAQ?}
+    IsFAQ -- Có --> FAQFlow[Tra cứu KnowledgeBase: Đổi trả, Bảo hành, Thành viên]
+    
+    IsFAQ -- Không --> IsRetail{Hỏi về Vật dụng / Gia dụng / Hóa phẩm?}
+    IsRetail -- Có --> RetailFlow[Quy trình Retail Shopping Intelligence]
+    
+    IsRetail -- Không --> IsMeal{Có từ khóa Món ăn / Nấu nướng?}
+    IsMeal -- Có --> MealFlow[Quy trình Meal & Grocery Planning]
+    
+    IsMeal -- Không --> FallbackFlow[Clarification Fallback: Hỏi rõ nhu cầu]
+    
+    RetailFlow --> UpdateCtx[Cập nhật Conversation State vào Redis]
+    MealFlow --> UpdateCtx
+    CartFlow --> UpdateCtx
+    FAQFlow --> Render[Render phản hồi trực quan]
+    UpdateCtx --> Render
+    Render --> UserResponse([Gửi câu trả lời về Client])
+```
 
 ---
 
-### 3. RemoveIngredient
-Người dùng muốn bỏ nguyên liệu.
+## 2. QUY TRÌNH 1: RETAIL SHOPPING INTELLIGENCE (TƯ VẤN SẢN PHẨM BÁCH HÓA)
 
-Ví dụ:
-- “Bỏ nấm.”
+*Áp dụng khi người dùng hỏi mua thiết bị gia dụng, đồ dùng nhà bếp, hóa mỹ phẩm, đồ chăm sóc cá nhân, đồ mẹ & bé, giấy vệ sinh, quần áo...*
 
-Xử lý:
-- lấy plan hiện tại
-- xóa nguyên liệu khỏi list
-- tính lại total
-- nếu recipe bị thiếu thành phần quan trọng thì đề xuất thay thế
+### Các Intent chính:
+1. `ProductRecommendation`: Hỏi mua sản phẩm cụ thể (*"nồi cơm điện loại nào tốt"*, *"mua dầu gội nào ổn"*).
+2. `BudgetShopping`: Tìm kiếm theo giới hạn ngân sách (*"có nồi cơm 500k không"*, *"mua chảo dưới 300k"*).
+3. `DurableProductSearch`: Tìm sản phẩm bền bỉ, dùng lâu dài (*"nồi cơm nào dùng bền"*, *"chảo chống dính loại nào bền"*).
+4. `ValueForMoneyShopping`: Tìm sản phẩm tiết kiệm, đáng tiền nhất (*"nước rửa chén nào tiết kiệm mà tốt"*, *"giấy vệ sinh loại nào đáng tiền"*).
+5. `TierComparison`: So sánh giữa các phân khúc (*"nên mua loại rẻ hay loại cao cấp"*).
 
----
-
-### 4. UpdateBudget
-Người dùng thay đổi ngân sách.
-
-Ví dụ:
-- “Giảm còn 250k.”
-
-Xử lý:
-- lấy plan hiện tại
-- cập nhật budget mới
-- chạy lại budget optimization
-- sắp xếp lại options
-- ưu tiên option trong ngân sách
-
----
-
-### 5. QueryPromotion
-Người dùng hỏi khuyến mãi.
-
-Ví dụ:
-- “Có flash sale nào không?”
-
-Xử lý:
-- gọi PromotionTool
-- lọc promotion đang active
-- kiểm tra điều kiện áp dụng
-- gắn kết quả vào plan hiện tại
+### Các bước xử lý chi tiết:
+1. **Trích xuất thông số**:
+   - `Category`: Đồ dùng gia đình / Hóa phẩm / Chăm sóc cá nhân / v.v.
+   - `Keyword`: Tên sản phẩm cần tìm.
+   - `BudgetLimit`: Số tiền tối đa (nếu có).
+   - `Criteria`: Độ bền (`durable`), Giá rẻ (`cheap`), Đáng tiền (`value`).
+2. **Gọi Tool**:
+   - `ProductTool.SearchProducts(category, keyword, maxPrice)`
+   - `InventoryTool.CheckStock(productIds)`
+   - `PromotionTool.GetDiscounts(productIds)`
+3. **Phân tích và Xếp hạng Phân khúc**:
+   - Nhóm kết quả thành 3 phân khúc: **Budget (Tiết kiệm)**, **Best Value (Đáng tiền nhất)**, **Durable/Premium (Bền bỉ/Cao cấp)**.
+   - Tính toán đơn giá quy chuẩn (giá/lít, giá/kg, giá/cuộn).
+   - Đánh giá trade-off (ưu điểm, nhược điểm từng loại).
+4. **Trả kết quả**:
+   - Trả thẻ card sản phẩm kèm phân tích rõ ràng, nút bấm thêm vào giỏ hàng.
 
 ---
 
-### 6. QueryInventory
-Người dùng hỏi hàng còn hay không.
+## 3. QUY TRÌNH 2: MEAL & GROCERY PLANNING (TƯ VẤN THỰC ĐƠN BỮA ĂN)
 
-Ví dụ:
-- “Món này còn hàng không?”
+*Chỉ kích hoạt khi câu hỏi có từ khóa món ăn hoặc nấu nướng rõ rệt.*
 
-Xử lý:
-- gọi InventoryTool
-- kiểm tra stock / batch / near-expiry
-- trả về dữ liệu thật
-- không đoán
-
----
-
-### 7. AddToCart
-Người dùng muốn thêm vào giỏ.
-
-Ví dụ:
-- “Thêm tất cả vào giỏ.”
-
-Xử lý:
-- lấy plan hiện tại
-- gọi CartTool
-- thêm toàn bộ item hợp lệ
-- xác nhận lại kết quả
+### Các Intent cập nhật trạng thái:
+1. `CreatePlan`: Bắt đầu lên mâm cơm mới (*"Có 300k, nấu lẩu bò cho 4 người"*).
+   - Gọi `RecipeTool` $\rightarrow$ `InventoryTool` $\rightarrow$ `PromotionTool` $\rightarrow$ `BudgetTool`.
+   - Sinh 3 phương án mâm cơm (Tiết kiệm, Tiêu chuẩn, Thịnh soạn).
+2. `ReplaceIngredient`: Đổi một nguyên liệu cụ thể (*"Đổi bò Úc thành bò ta"*).
+   - Giữ nguyên toàn bộ mâm cơm, chỉ đổi mã hàng của nguyên liệu yêu cầu.
+   - Tính lại tổng tiền và kiểm tra tính khả thi của ngân sách.
+3. `RemoveIngredient`: Bỏ một nguyên liệu (*"Bỏ nấm"*).
+   - Xóa nguyên liệu khỏi danh sách, tính lại tiền. Nếu nguyên liệu bắt buộc, đề xuất món thay thế.
+4. `UpdateBudget`: Đổi mức ngân sách (*"Giảm còn 250k"*).
+   - Chạy lại thuật toán tối ưu ngân sách, ưu tiên các option $\le 250k$.
 
 ---
 
-### 8. EstimateCart
-Người dùng muốn tính lại giỏ.
+## 4. QUY TRÌNH 3: CART ACTION (THAO TÁC GIỎ HÀNG)
 
-Ví dụ:
-- “Tính lại tổng tiền.”
+*Áp dụng khi khách hàng muốn chốt sản phẩm vào giỏ.*
 
-Xử lý:
-- gọi CartTool / BudgetTool
-- tính tổng mới
-- so sánh ngân sách
-- render kết quả
+1. **Khách chat**: *"Thêm nồi cơm này vào giỏ"* hoặc *"Thêm tất cả vào giỏ"*.
+2. `CartAgent` trích xuất `ProductId` và số lượng từ context đang thảo luận.
+3. Gọi `CartTool.AddToCart(items)`.
+4. Gọi `CartTool.EstimateCart(cartId)` để cập nhật tổng tiền sau voucher.
+5. Phản hồi xác nhận đã thêm thành công, hiển thị tổng tiền giỏ hàng hiện tại và link mở `/cart`.
 
 ---
 
-## C. Workflow chi tiết cho hội thoại nhiều lượt
+## 5. QUY TRÌNH 4: CHÍNH SÁCH BẢO HÀNH & ĐỔI TRẢ (STORE POLICY / FAQ)
 
-### Bước 1: Nhận message mới
-Ví dụ:
-- “Mình có 300k, nấu lẩu bò cho 4 người.”
-
-### Bước 2: Tạo plan ban đầu
-- RecipeTool tìm recipe phù hợp
-- InventoryTool kiểm tra tồn kho
-- PromotionTool kiểm tra khuyến mãi
-- BudgetTool tính tổng
-
-### Bước 3: Người dùng sửa plan
-Ví dụ:
-- “Đổi bò Úc thành bò ta.”
-
-Xử lý:
-- không tạo plan mới từ đầu
-- chỉ cập nhật ingredient liên quan
-- tính lại tổng
-
-### Bước 4: Người dùng xoá thành phần
-Ví dụ:
-- “Bỏ nấm.”
-
-Xử lý:
-- xóa nấm khỏi plan hiện tại
-- nếu thiếu cân bằng món thì đề xuất thay thế
-
-### Bước 5: Người dùng đổi ngân sách
-Ví dụ:
-- “Giảm còn 250k.”
-
-Xử lý:
-- chạy lại budget optimization
-- sắp xếp lại options
-- option nào phù hợp ngân sách đưa lên đầu
-
-### Bước 6: Người dùng hỏi flash sale
-Ví dụ:
-- “Có flash sale nào không?”
-
-Xử lý:
-- kiểm tra promotion
-- trả kết quả thật
-- không làm mất plan hiện tại
-
-### Bước 7: Người dùng chốt giỏ
-Ví dụ:
-- “Thêm tất cả vào giỏ.”
-
-Xử lý:
-- thêm item hợp lệ
-- trả tổng tiền cuối cùng
-- giữ context cho checkout
-
----
-
-## D. Output order rule
-
-Mỗi response phải theo thứ tự:
-
-1. Phương án khuyến nghị chính
-2. Phương án thay thế
-3. Phương án vượt ngân sách nếu có
-4. Tổng tiền
-5. Trạng thái ngân sách
-6. Gợi ý hành động tiếp theo
-
----
-
-## E. Error handling workflow
-
-### Nếu thiếu context
-- hỏi lại người dùng
-- không tự đoán
-
-### Nếu tool lỗi
-- thông báo ngắn gọn
-- không bịa dữ liệu
-
-### Nếu không có phương án phù hợp ngân sách
-- nói rõ không có phương án phù hợp
-- đề xuất giảm chi phí hoặc thay nguyên liệu
-
----
-
-## F. Validation checklist trước khi render
-
-Trước khi trả response, phải kiểm tra:
-- có đang dùng plan hiện tại không
-- có cập nhật đúng yêu cầu người dùng không
-- có bỏ nguyên liệu đúng chưa
-- có tính lại total chưa
-- có ưu tiên đúng ngân sách chưa
-- có gắn nhãn `Vượt ngân sách` chưa
-- có bịa dữ liệu không
-
----
-
-## G. Required behavior summary
-
-- Không reset plan nếu user chỉ sửa một phần
-- Không giữ nguyên nguyên liệu cũ sau khi user yêu cầu thay thế
-- Không trả option vượt ngân sách như option chính
-- Không bỏ qua intent mới
-- Không trả lời như một request độc lập nếu đang có hội thoại trước đó
+- **Hàng gia dụng & Thiết bị** (Nồi cơm, ấm siêu tốc, bếp từ):
+  - Hỗ trợ đổi mới trong 7 ngày nếu lỗi nhà sản xuất.
+  - Bảo hành chính hãng 12 - 24 tháng theo phiếu bảo hành kèm theo.
+- **Hàng hóa phẩm & Đồ dùng sinh hoạt**:
+  - Đổi trả trong 48 giờ nếu bao bì bị rách, xì nổ khi giao.
+- **Hàng thực phẩm tươi sống**:
+  - Khiếu nại và đổi trả trong 24 giờ kèm ảnh chụp hóa đơn.
