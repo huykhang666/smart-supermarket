@@ -5,6 +5,7 @@
 .idea/
 *.user
 *.suo
+*.userprefs
 
 # Configuration & Sensitive Secrets
 appsettings.json
@@ -19,6 +20,12 @@ appsettings.*.json
 *.cert
 secrets.json
 *.bak
+
+# Temporary Dumps, Scratch & Redundant
+OrderModule_Code.txt
+*_Code.txt
+Smart-SuperMarket/
+*.http
 
 # Logs
 logs/
