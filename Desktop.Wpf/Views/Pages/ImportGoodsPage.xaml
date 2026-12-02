@@ -1,0 +1,202 @@
+<Page x:Class="SmartSupermarket.POS.Views.Pages.ImportGoodsPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+      Title="Nhập Hàng &amp; Đối Soát"
+      Background="{StaticResource AppBackgroundBrush}"
+      TextOptions.TextFormattingMode="Display"
+      TextOptions.TextRenderingMode="ClearType"
+      TextOptions.TextHintingMode="Fixed"
+      UseLayoutRounding="True"
+      SnapsToDevicePixels="True"
+      FontFamily="Segoe UI, Inter, Arial">
+
+    <Grid Background="{StaticResource AppBackgroundBrush}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Border Grid.Row="0" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1" Padding="20,14">
+            <Grid>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="Nhập Hàng &amp; Quét Mã Đối Soát" FontSize="20" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                    <TextBlock Text="Quét mã vạch kiện hàng, điều chỉnh số lượng thực nhận và xác nhận tăng tồn kho"
+                               FontSize="13" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,3,0,0"/>
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <Button Style="{StaticResource TechSecondaryBtn}" Margin="0,0,8,0" Click="BtnClearList_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <ui:SymbolIcon Symbol="Delete24" FontSize="14" Foreground="{StaticResource DangerBrush}" Margin="0,0,6,0"/>
+                            <TextBlock Text="Xóa danh sách"/>
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="BtnConfirmImport" Style="{StaticResource TechSuccessBtn}" Click="BtnConfirmImport_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <ui:SymbolIcon Symbol="CheckmarkCircle24" FontSize="15" Foreground="White" Margin="0,0,6,0"/>
+                            <TextBlock Text="Xác nhận nhập kho" Foreground="White"/>
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Barcode Scan & Summary Bar -->
+        <Border Grid.Row="1" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1" Padding="20,12">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="2*" MinWidth="220"/>
+                    <ColumnDefinition Width="10"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="16"/>
+                    <ColumnDefinition Width="200"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <Border Grid.Column="0" Style="{StaticResource ModernInputContainer}" Height="38" Padding="12,0">
+                    <Grid VerticalAlignment="Center">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <ui:SymbolIcon Grid.Column="0" Symbol="BarcodeScanner24" FontSize="16" Foreground="{StaticResource Primary600Brush}" Margin="0,0,8,0"/>
+                        <TextBox Grid.Column="1" x:Name="TxtScanBarcode" Style="{StaticResource CleanGhostTextBox}" KeyDown="TxtScanBarcode_KeyDown"/>
+                        <TextBlock Grid.Column="1" Text="Quét hoặc nhập mã vạch (Enter)..."
+                                   Foreground="{StaticResource TextMutedBrush}" FontSize="13" VerticalAlignment="Center" IsHitTestVisible="False">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding ElementName=TxtScanBarcode, Path=Text}" Value="">
+                                            <Setter Property="Visibility" Value="Visible"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </Grid>
+                </Border>
+
+                <Button Grid.Column="2" Style="{StaticResource TechPrimaryBtn}" Height="38" Content="Quét / Thêm" Click="BtnScanAdd_Click"/>
+
+                <Border Grid.Column="4" Style="{StaticResource ModernInputContainer}" Height="38" Padding="10,0">
+                    <TextBox x:Name="TxtImportNote" Text="Nhập hàng tại quầy nhân viên" Style="{StaticResource CleanGhostTextBox}"/>
+                </Border>
+
+                <Grid Grid.Column="5" Margin="12,0,0,0">
+                    <ComboBox x:Name="CbSupplier" DisplayMemberPath="SupplierName" IsEnabled="False"
+                              Foreground="{StaticResource TextPrimaryBrush}"
+                              ToolTip="Chọn nhà cung cấp" AutomationProperties.Name="Nhà cung cấp"/>
+                    <TextBlock x:Name="TxtSupplierPlaceholder" Text="Đang tải nhà cung cấp…"
+                               VerticalAlignment="Center" Margin="12,0,30,0" IsHitTestVisible="False"
+                               TextTrimming="CharacterEllipsis" Foreground="{StaticResource TextSecondaryBrush}">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding SelectedIndex, ElementName=CbSupplier}" Value="-1">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                </Grid>
+                <TextBlock Grid.Row="1" Grid.ColumnSpan="6" Margin="0,8,0,0" TextWrapping="Wrap" x:Name="TxtStatus" Text="Sẵn sàng quét mã vạch nhập hàng" FontSize="12.5" FontWeight="SemiBold"
+                           Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+            </Grid>
+        </Border>
+
+        <!-- Scanned Items Grid -->
+        <DataGrid Grid.Row="2" x:Name="DgvImportItems" CellEditEnding="DgvImportItems_CellEditEnding" AutoGenerateColumns="False" CanUserAddRows="False"
+                  HeadersVisibility="Column" GridLinesVisibility="None" RowHeight="44" Background="{StaticResource SurfaceBrush}" BorderThickness="0"
+                  Margin="20,12,20,12" SelectionUnit="FullRow"
+                  RowStyle="{StaticResource TechDataGridRow}" ColumnHeaderStyle="{StaticResource TechDataGridHeader}">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="MÃ VẠCH" Binding="{Binding Barcode}" Width="1.15*" MinWidth="125" IsReadOnly="True"/>
+                <DataGridTextColumn Header="TÊN SẢN PHẨM" Binding="{Binding ProductName}" Width="2.2*" MinWidth="170" IsReadOnly="True">
+                    <DataGridTextColumn.ElementStyle>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="VerticalAlignment" Value="Center"/>
+                            <Setter Property="Padding" Value="12,0"/>
+                            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                            <Setter Property="ToolTip" Value="{Binding ProductName}"/>
+                        </Style>
+                    </DataGridTextColumn.ElementStyle>
+                </DataGridTextColumn>
+                <DataGridTextColumn Header="ĐVT" Binding="{Binding Unit}" Width="0.55*" MinWidth="60" IsReadOnly="True"
+                                    HeaderStyle="{StaticResource TechCenterDataGridHeader}">
+                    <DataGridTextColumn.ElementStyle>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="TextAlignment" Value="Center"/>
+                            <Setter Property="VerticalAlignment" Value="Center"/>
+                        </Style>
+                    </DataGridTextColumn.ElementStyle>
+                </DataGridTextColumn>
+                <DataGridTemplateColumn Header="SL THỰC NHẬN" Width="1.2*" MinWidth="130" HeaderStyle="{StaticResource TechCenterDataGridHeader}">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <Button Content="–" Width="26" Height="26" Click="BtnDecQty_Click" Tag="{Binding}" Cursor="Hand"/>
+                                <TextBox Text="{Binding ScannedQty, UpdateSourceTrigger=PropertyChanged}" Width="40" TextAlignment="Center" VerticalAlignment="Center" FontWeight="Bold" FontSize="13"/>
+                                <Button Content="+" Width="26" Height="26" Click="BtnIncQty_Click" Tag="{Binding}" Cursor="Hand"/>
+                            </StackPanel>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTextColumn Header="GIÁ NHẬP" Binding="{Binding CostPrice, StringFormat=N0}" Width="1*" MinWidth="100"
+                                    HeaderStyle="{StaticResource TechCenterDataGridHeader}">
+                    <DataGridTextColumn.ElementStyle>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="TextAlignment" Value="Center"/>
+                            <Setter Property="VerticalAlignment" Value="Center"/>
+                            <Setter Property="Padding" Value="4,0"/>
+                        </Style>
+                    </DataGridTextColumn.ElementStyle>
+                </DataGridTextColumn>
+                <DataGridTemplateColumn Header="HẠN SỬ DỤNG" Width="1.3*" MinWidth="144" HeaderStyle="{StaticResource TechCenterDataGridHeader}">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <DatePicker SelectedDate="{Binding ExpiryDate, Mode=TwoWay}" Language="en-GB" SelectedDateFormat="Short" Width="128" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTextColumn Header="THÀNH TIỀN" Binding="{Binding FormattedLineTotal}" Width="1.1*" MinWidth="116" IsReadOnly="True"
+                                    HeaderStyle="{StaticResource TechCenterDataGridHeader}">
+                    <DataGridTextColumn.ElementStyle>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="TextAlignment" Value="Center"/>
+                            <Setter Property="VerticalAlignment" Value="Center"/>
+                            <Setter Property="Padding" Value="4,0"/>
+                        </Style>
+                    </DataGridTextColumn.ElementStyle>
+                </DataGridTextColumn>
+                <DataGridTemplateColumn Header="XÓA" Width="60" HeaderStyle="{StaticResource TechCenterDataGridHeader}">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <Button HorizontalAlignment="Center" VerticalAlignment="Center" Background="Transparent" BorderThickness="0" Click="BtnRemoveRow_Click" Tag="{Binding}" Cursor="Hand">
+                                <ui:SymbolIcon Symbol="Delete20" FontSize="15" Foreground="{StaticResource DangerBrush}"/>
+                            </Button>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <!-- Footer -->
+        <Border Grid.Row="3" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0" Padding="20,12">
+            <Grid>
+                <TextBlock x:Name="TxtSummaryCount" Text="Tổng mặt hàng: 0 SKU • Tổng số lượng: 0" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}"/>
+                <TextBlock x:Name="TxtSummaryValue" Text="Tổng giá trị nhập: 0 đ" FontSize="14" FontWeight="Bold" Foreground="{StaticResource Primary600Brush}" HorizontalAlignment="Right"/>
+            </Grid>
+        </Border>
+    </Grid>
+</Page>

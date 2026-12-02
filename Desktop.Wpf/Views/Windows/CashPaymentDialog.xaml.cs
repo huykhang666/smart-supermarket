@@ -71,8 +71,13 @@ public partial class CashPaymentDialog : FluentWindow
         }
     }
 
+    private bool _isSubmitted = false;
+
     private void BtnConfirm_Click(object sender, RoutedEventArgs e)
     {
+        if (_isSubmitted || CashGiven < TotalPayable) return;
+        _isSubmitted = true;
+        BtnConfirm.IsEnabled = false;
         DialogResult = true;
         Close();
     }

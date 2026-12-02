@@ -139,11 +139,11 @@
                         </StackPanel>
                     </Button>
 
-                    <!-- Xuất Excel / CSV -->
+                    <!-- Xuất CSV -->
                     <Button Style="{StaticResource TechSecondaryBtn}" Margin="0,0,8,0" Click="BtnExportExcel_Click">
                         <StackPanel Orientation="Horizontal">
                             <ui:SymbolIcon Symbol="Document24" FontSize="14" Foreground="{StaticResource SuccessBrush}" Margin="0,0,6,0"/>
-                            <TextBlock Text="Xuất Excel"/>
+                            <TextBlock Text="Xuất CSV"/>
                         </StackPanel>
                     </Button>
 
@@ -293,7 +293,7 @@
 
                 <!-- Final Amount: Centered with bold font, Proportional -->
                 <DataGridTextColumn Header="TỔNG TIỀN" Binding="{Binding FormattedFinalAmount}" Width="1.3*" MinWidth="120"
-                                    HeaderStyle="{StaticResource CenterHeaderStyle}">
+                                    HeaderStyle="{StaticResource TechCenterDataGridHeader}">
                     <DataGridTextColumn.ElementStyle>
                         <Style TargetType="TextBlock">
                             <Setter Property="TextAlignment" Value="Center"/>

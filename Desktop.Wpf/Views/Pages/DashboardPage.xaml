@@ -86,8 +86,8 @@
 
                     <!-- Title & Description -->
                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                        <TextBlock Text="Tổng Quan Ca Làm Việc &amp; Doanh Thu" FontSize="20" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,4"/>
-                        <TextBlock Text="Theo dõi doanh thu, số lượng đơn hàng và trạng thái kho trong ca trực siêu thị."
+                        <TextBlock x:Name="TxtDashboardTitle" Text="Tổng Quan Ca Làm Việc &amp; Doanh Thu" FontSize="20" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,4"/>
+                        <TextBlock x:Name="TxtDashboardSubtitle" Text="Theo dõi doanh thu, số lượng đơn hàng và trạng thái kho trong ca trực siêu thị."
                                    FontSize="13" Foreground="{StaticResource TextSecondaryBrush}"/>
                     </StackPanel>
 
@@ -131,11 +131,11 @@
                 <Border Style="{StaticResource LightKpiCard}" Margin="4,0,4,0">
                     <StackPanel>
                         <Grid Margin="0,0,0,10">
-                            <TextBlock Text="KHÁCH THÀNH VIÊN" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}"/>
+                            <TextBlock x:Name="TxtKpi3Title" Text="KHÁCH THÀNH VIÊN" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}"/>
                             <ui:SymbolIcon Symbol="PeopleCommunity24" FontSize="20" Foreground="{StaticResource Primary600Brush}" HorizontalAlignment="Right"/>
                         </Grid>
                         <TextBlock x:Name="TxtTotalCustomers" Text="0 thành viên" FontSize="24" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,4"/>
-                        <TextBlock Text="● Tích lũy điểm thưởng" FontSize="12" Foreground="{StaticResource Primary600Brush}"/>
+                        <TextBlock x:Name="TxtKpi3Sub" Text="● Tích lũy điểm thưởng" FontSize="12" Foreground="{StaticResource Primary600Brush}"/>
                     </StackPanel>
                 </Border>
 
@@ -217,11 +217,13 @@
                             </DataGridTextColumn>
 
                             <!-- Cashier: Left Aligned with Margin -->
-                            <DataGridTextColumn Header="THU NGÂN" Binding="{Binding CashierName}" Width="160">
+                            <DataGridTextColumn Header="THU NGÂN" Binding="{Binding EmployeeName}" Width="2*" MinWidth="180">
                                 <DataGridTextColumn.ElementStyle>
                                     <Style TargetType="TextBlock">
                                         <Setter Property="TextAlignment" Value="Left"/>
-                                        <Setter Property="Padding" Value="12,0,0,0"/>
+                                        <Setter Property="Padding" Value="12,0,12,0"/>
+                                        <Setter Property="TextWrapping" Value="Wrap"/>
+                                        <Setter Property="ToolTip" Value="{Binding EmployeeName}"/>
                                         <Setter Property="FontWeight" Value="SemiBold"/>
                                         <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
                                         <Setter Property="VerticalAlignment" Value="Center"/>
@@ -230,7 +232,7 @@
                             </DataGridTextColumn>
 
                             <!-- Payment Method: Centered -->
-                            <DataGridTextColumn Header="PHƯƠNG THỨC" Binding="{Binding PaymentMethod}" Width="120"
+                            <DataGridTextColumn Header="PHƯƠNG THỨC" Binding="{Binding PaymentMethod}" Width="1*" MinWidth="125"
                                                 HeaderStyle="{StaticResource CenterHeaderStyle}">
                                 <DataGridTextColumn.ElementStyle>
                                     <Style TargetType="TextBlock">
@@ -242,7 +244,7 @@
                             </DataGridTextColumn>
 
                             <!-- Total: Centered -->
-                            <DataGridTextColumn Header="TỔNG TIỀN" Binding="{Binding FormattedTotal}" Width="*"
+                            <DataGridTextColumn Header="TỔNG TIỀN" Binding="{Binding FormattedTotal}" Width="1*" MinWidth="120"
                                                 HeaderStyle="{StaticResource CenterHeaderStyle}">
                                 <DataGridTextColumn.ElementStyle>
                                     <Style TargetType="TextBlock">
@@ -270,6 +272,38 @@
                     </DataGrid>
                 </StackPanel>
             </Border>
+
+            <!-- ══ 4. Staff Section: Top Products & Shift Checklist (Visible for Staff role) ══ -->
+            <Grid x:Name="PnlStaffSection" Margin="0,18,0,0" Visibility="Collapsed">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="1.2*"/>
+                    <ColumnDefinition Width="16"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <Border Grid.Column="0" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="12" Padding="18,16">
+                    <StackPanel>
+                        <TextBlock Text="Top Sản Phẩm Bán Chạy Hôm Nay" FontSize="15" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,12"/>
+                        <DataGrid x:Name="DgvTopProducts" AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True"
+                                  HeadersVisibility="Column" GridLinesVisibility="None" RowHeight="40" FontSize="13" BorderThickness="0" Background="Transparent"
+                                  RowStyle="{StaticResource TechDataGridRow}" ColumnHeaderStyle="{StaticResource TechDataGridHeader}">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="HẠNG" Binding="{Binding Rank}" Width="65" ElementStyle="{StaticResource TechTableCenteredText}" HeaderStyle="{StaticResource TechCenterDataGridHeader}"/>
+                                <DataGridTextColumn Header="SẢN PHẨM" Binding="{Binding ProductName}" Width="*" MinWidth="120" ElementStyle="{StaticResource TechTableText}"/>
+                                <DataGridTextColumn Header="ĐÃ BÁN" Binding="{Binding QtyText}" Width="90" ElementStyle="{StaticResource TechTableCenteredText}" HeaderStyle="{StaticResource TechCenterDataGridHeader}"/>
+                                <DataGridTextColumn Header="DOANH THU" Binding="{Binding RevenueText}" Width="120" ElementStyle="{StaticResource TechTableCenteredText}" HeaderStyle="{StaticResource TechCenterDataGridHeader}"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="2" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="12" Padding="18,16">
+                    <StackPanel>
+                        <TextBlock Text="Checklist Công Việc Ca Trực (Hôm Nay)" FontSize="15" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,12"/>
+                        <StackPanel x:Name="PnlStaffChecklist"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
 
         </StackPanel>
     </ScrollViewer>

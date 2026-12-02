@@ -1,0 +1,164 @@
+<ui:FluentWindow x:Class="SmartSupermarket.POS.Views.Windows.ManagerApprovalDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+        Title="Phê Duyệt PIN Quản Lý"
+        Height="640" Width="480"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        ExtendsContentIntoTitleBar="True"
+        WindowBackdropType="None"
+        TextOptions.TextFormattingMode="Display"
+        TextOptions.TextRenderingMode="ClearType"
+        TextOptions.TextHintingMode="Fixed"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        FontFamily="Segoe UI, Inter, Arial"
+        Background="{StaticResource SurfaceBrush}"
+        PreviewKeyDown="Window_PreviewKeyDown">
+
+    <ui:FluentWindow.Resources>
+        <Style x:Key="PinNumBtn" TargetType="Button">
+            <Setter Property="Height" Value="40"/>
+            <Setter Property="Margin" Value="3"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Background" Value="{StaticResource SurfaceSecondaryBrush}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BorderStrongBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+            <Setter Property="FontSize" Value="16"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="bg" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="8">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bg" Property="Background" Value="{StaticResource Primary50Brush}"/>
+                                <Setter TargetName="bg" Property="BorderBrush" Value="{StaticResource Primary600Brush}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="bg" Property="Background" Value="{StaticResource Primary100Brush}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </ui:FluentWindow.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="40"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- TitleBar -->
+        <Border Grid.Row="0" Background="{StaticResource DangerBgBrush}" BorderBrush="#FECACA" BorderThickness="0,0,0,1"
+                MouseLeftButtonDown="TitleBar_MouseDown" Cursor="SizeAll">
+            <Grid>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="14,0,0,0">
+                    <ui:SymbolIcon Symbol="ShieldKeyhole24" FontSize="16" Foreground="{StaticResource DangerBrush}" Margin="0,0,8,0"/>
+                    <TextBlock Text="Yêu Cầu Phê Duyệt Quản Lý" FontSize="13" FontWeight="Bold" Foreground="{StaticResource DangerBrush}" VerticalAlignment="Center"/>
+                </StackPanel>
+                <Button Width="42" Height="38" HorizontalAlignment="Right" Background="Transparent" BorderThickness="0" Click="BtnCancel_Click" Cursor="Hand">
+                    <ui:SymbolIcon Symbol="Dismiss16" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"/>
+                </Button>
+            </Grid>
+        </Border>
+
+        <!-- Action Info Banner -->
+        <Border Grid.Row="1" Background="{StaticResource DangerBgBrush}" BorderBrush="#FECACA" BorderThickness="0,0,0,1" Padding="18,12">
+            <StackPanel>
+                <TextBlock x:Name="TxtActionTitle" Text="Xác nhận thao tác nhạy cảm" FontSize="14" FontWeight="Bold" Foreground="{StaticResource DangerBrush}"/>
+                <TextBlock x:Name="TxtActionDetails" Text="Chi tiết món hàng hoặc giỏ hàng cần quản lý duyệt" FontSize="12.5" Foreground="{StaticResource TextPrimaryBrush}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Body -->
+        <StackPanel Grid.Row="2" Margin="22,14,22,10">
+            <!-- Reason -->
+            <TextBlock Text="Lý do thao tác:" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
+            <Border Background="{StaticResource SurfaceSecondaryBrush}" BorderBrush="{StaticResource BorderStrongBrush}" BorderThickness="1" CornerRadius="8" Height="36" Margin="0,0,0,10">
+                <ComboBox x:Name="CbReason" Background="Transparent" BorderThickness="0" Foreground="{StaticResource TextPrimaryBrush}" FontSize="12.5" Padding="10,0" VerticalContentAlignment="Center">
+                    <ComboBoxItem Content="Khách hàng đổi ý, không mua món này nữa" IsSelected="True"/>
+                    <ComboBoxItem Content="Thu ngân quét nhầm / trùng mã Barcode"/>
+                    <ComboBoxItem Content="Bao bì sản phẩm bị rách hoặc hư hỏng"/>
+                    <ComboBoxItem Content="Khách không đủ tiền thanh toán"/>
+                    <ComboBoxItem Content="Món hàng hết date / cận date không đạt chuẩn"/>
+                    <ComboBoxItem Content="Nhập sai số lượng sản phẩm"/>
+                    <ComboBoxItem Content="Lý do khác"/>
+                </ComboBox>
+            </Border>
+
+            <!-- Note -->
+            <TextBlock Text="Ghi chú thêm (tùy chọn):" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
+            <Border Style="{StaticResource ModernInputContainer}" Height="34" Padding="10,0" Margin="0,0,0,12">
+                <TextBox x:Name="TxtNote" Style="{StaticResource CleanGhostTextBox}" FontSize="12.5"/>
+            </Border>
+
+            <!-- 6 PIN Boxes -->
+            <TextBlock Text="Nhập mã PIN Quản lý (6 số):" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Center" Margin="0,0,0,8"/>
+            <UniformGrid Columns="6" Width="324" HorizontalAlignment="Center" Margin="0,0,0,10">
+                <Border Background="{StaticResource SurfaceSecondaryBrush}" BorderBrush="{StaticResource BorderStrongBrush}" BorderThickness="1.5" CornerRadius="8" Height="44" Margin="3">
+                    <TextBlock x:Name="PinDigit0" FontSize="20" FontWeight="Bold" Foreground="{StaticResource Primary600Brush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
+                <Border Background="{StaticResource SurfaceSecondaryBrush}" BorderBrush="{StaticResource BorderStrongBrush}" BorderThickness="1.5" CornerRadius="8" Height="44" Margin="3">
+                    <TextBlock x:Name="PinDigit1" FontSize="20" FontWeight="Bold" Foreground="{StaticResource Primary600Brush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
+                <Border Background="{StaticResource SurfaceSecondaryBrush}" BorderBrush="{StaticResource BorderStrongBrush}" BorderThickness="1.5" CornerRadius="8" Height="44" Margin="3">
+                    <TextBlock x:Name="PinDigit2" FontSize="20" FontWeight="Bold" Foreground="{StaticResource Primary600Brush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
+                <Border Background="{StaticResource SurfaceSecondaryBrush}" BorderBrush="{StaticResource BorderStrongBrush}" BorderThickness="1.5" CornerRadius="8" Height="44" Margin="3">
+                    <TextBlock x:Name="PinDigit3" FontSize="20" FontWeight="Bold" Foreground="{StaticResource Primary600Brush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
+                <Border Background="{StaticResource SurfaceSecondaryBrush}" BorderBrush="{StaticResource BorderStrongBrush}" BorderThickness="1.5" CornerRadius="8" Height="44" Margin="3">
+                    <TextBlock x:Name="PinDigit4" FontSize="20" FontWeight="Bold" Foreground="{StaticResource Primary600Brush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
+                <Border Background="{StaticResource SurfaceSecondaryBrush}" BorderBrush="{StaticResource BorderStrongBrush}" BorderThickness="1.5" CornerRadius="8" Height="44" Margin="3">
+                    <TextBlock x:Name="PinDigit5" FontSize="20" FontWeight="Bold" Foreground="{StaticResource Primary600Brush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
+            </UniformGrid>
+
+            <!-- Numpad -->
+            <UniformGrid Columns="3" Width="324" HorizontalAlignment="Center">
+                <Button Content="1" Style="{StaticResource PinNumBtn}" Click="BtnNum_Click" Tag="1"/>
+                <Button Content="2" Style="{StaticResource PinNumBtn}" Click="BtnNum_Click" Tag="2"/>
+                <Button Content="3" Style="{StaticResource PinNumBtn}" Click="BtnNum_Click" Tag="3"/>
+                <Button Content="4" Style="{StaticResource PinNumBtn}" Click="BtnNum_Click" Tag="4"/>
+                <Button Content="5" Style="{StaticResource PinNumBtn}" Click="BtnNum_Click" Tag="5"/>
+                <Button Content="6" Style="{StaticResource PinNumBtn}" Click="BtnNum_Click" Tag="6"/>
+                <Button Content="7" Style="{StaticResource PinNumBtn}" Click="BtnNum_Click" Tag="7"/>
+                <Button Content="8" Style="{StaticResource PinNumBtn}" Click="BtnNum_Click" Tag="8"/>
+                <Button Content="9" Style="{StaticResource PinNumBtn}" Click="BtnNum_Click" Tag="9"/>
+                <Button Content="Xóa" Style="{StaticResource PinNumBtn}" FontSize="12" Click="BtnClearPin_Click"/>
+                <Button Content="0" Style="{StaticResource PinNumBtn}" Click="BtnNum_Click" Tag="0"/>
+                <Button Content="⌫" Style="{StaticResource PinNumBtn}" FontSize="14" Click="BtnBackspace_Click"/>
+            </UniformGrid>
+
+            <!-- Status Feedback -->
+            <TextBlock x:Name="TxtStatus" Text="Trạng thái: Đang chờ nhập PIN quản lý" FontSize="12.5" FontWeight="SemiBold"
+                       Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Center" Margin="0,10,0,0" TextWrapping="Wrap"/>
+        </StackPanel>
+
+        <!-- Footer -->
+        <Border Grid.Row="3" Background="{StaticResource SurfaceSecondaryBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0" Padding="22,12">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="12"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Button Grid.Column="0" Style="{StaticResource TechSecondaryBtn}" Content="Từ chối / Hủy" Click="BtnCancel_Click"/>
+                <Button Grid.Column="2" x:Name="BtnApprove" Style="{StaticResource TechPrimaryBtn}" Content="Xác nhận duyệt" Click="BtnApprove_Click"/>
+            </Grid>
+        </Border>
+    </Grid>
+</ui:FluentWindow>

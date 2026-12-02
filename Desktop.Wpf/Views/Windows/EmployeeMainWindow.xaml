@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
         Title="KATQ Supermarket"
-        Height="900" Width="1440" MinHeight="700" MinWidth="1200"
+        Height="900" Width="1440" MinHeight="700" MinWidth="1024"
         WindowStartupLocation="CenterScreen"
         WindowState="Maximized"
         ExtendsContentIntoTitleBar="True"
@@ -17,37 +17,31 @@
         Background="{StaticResource AppBackgroundBrush}">
 
     <Window.Resources>
-        <!-- Modern Clean White Sidebar NavItem Style (Matching Logout Button Exactly: FontSize 13, SemiBold) -->
         <Style x:Key="ModernLightSidebarNavItemStyle" TargetType="RadioButton">
-            <Setter Property="Height" Value="42"/>
-            <Setter Property="Margin" Value="10,3,10,3"/>
+            <Setter Property="Height" Value="40"/>
+            <Setter Property="Margin" Value="10,2,10,2"/>
             <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Foreground" Value="#1E293B"/>
+            <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
             <Setter Property="FontSize" Value="13"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="RadioButton">
-                        <Border x:Name="bg" Background="Transparent" CornerRadius="21" Padding="14,0">
+                        <Border x:Name="bg" Background="Transparent" CornerRadius="20" Padding="14,0">
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                <!-- Icon slot via Tag -->
                                 <ContentPresenter x:Name="iconPresenter" Content="{TemplateBinding Tag}"
                                                   VerticalAlignment="Center" HorizontalAlignment="Left" Width="22"/>
-
-                                <!-- Text label matching EXACTLY the logout button style (FontSize 13, SemiBold) -->
                                 <TextBlock x:Name="txtLabel" Text="{TemplateBinding Content}"
                                            VerticalAlignment="Center" FontSize="13" FontWeight="SemiBold" Margin="6,0,0,0"
                                            Foreground="{TemplateBinding Foreground}"/>
                             </StackPanel>
                         </Border>
                         <ControlTemplate.Triggers>
-                            <!-- Hover state: subtle soft blue -->
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="bg" Property="Background" Value="{StaticResource Primary50Brush}"/>
                                 <Setter TargetName="txtLabel" Property="Foreground" Value="{StaticResource Primary600Brush}"/>
                                 <Setter Property="Foreground" Value="{StaticResource Primary600Brush}"/>
                             </Trigger>
-                            <!-- Checked state: Technology Blue Pill -->
                             <Trigger Property="IsChecked" Value="True">
                                 <Setter TargetName="bg" Property="Background" Value="{StaticResource Primary600Brush}"/>
                                 <Setter TargetName="txtLabel" Property="Foreground" Value="#FFFFFF"/>
@@ -59,10 +53,9 @@
             </Setter>
         </Style>
 
-        <!-- Window Control Button Style (Translucent Cyan/Dark Theme) -->
         <Style x:Key="TitleBarActionBtn" TargetType="Button">
-            <Setter Property="Width" Value="46"/>
-            <Setter Property="Height" Value="38"/>
+            <Setter Property="Width" Value="44"/>
+            <Setter Property="Height" Value="40"/>
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Cursor" Value="Hand"/>
@@ -85,10 +78,9 @@
             </Setter>
         </Style>
 
-        <!-- Window Close Button Style (Red Hover) -->
         <Style x:Key="TitleBarCloseActionBtn" TargetType="Button">
-            <Setter Property="Width" Value="46"/>
-            <Setter Property="Height" Value="38"/>
+            <Setter Property="Width" Value="44"/>
+            <Setter Property="Height" Value="40"/>
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Cursor" Value="Hand"/>
@@ -108,20 +100,43 @@
                 </Setter.Value>
             </Setter>
         </Style>
+
+        <Style x:Key="StatusChipBtn" TargetType="Button">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Background" Value="#90FFFFFF"/>
+            <Setter Property="BorderBrush" Value="#50FFFFFF"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Height" Value="26"/>
+            <Setter Property="Padding" Value="10,0"/>
+            <Setter Property="Margin" Value="0,0,6,0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="bg" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="13" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bg" Property="Background" Value="#FFFFFF"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
     </Window.Resources>
 
     <Grid Background="{StaticResource AppBackgroundBrush}">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
-            <!-- Top Header (Translucent Ice-to-Cyan Gradient) -->
             <RowDefinition Height="*"/>
-            <!-- Main Work Area (Sidebar + Content) -->
         </Grid.RowDefinitions>
 
-        <!-- ══════════════════════════════════════════════════════
-             ROW 0: Top Header / App Title Bar (Translucent Ice-to-Cyan Gradient Matching Design)
-             ══════════════════════════════════════════════════════ -->
-        <Border Grid.Row="0" BorderThickness="0,0,0,1" Height="38" MouseDown="TitleBar_MouseDown">
+        <!-- ROW 0: Top Title & Live Status Bar -->
+        <Border Grid.Row="0" BorderThickness="0,0,0,1" Height="40" MouseDown="TitleBar_MouseDown">
             <Border.Background>
                 <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
                     <GradientStop Color="#C8E8F8FD" Offset="0.0"/>
@@ -138,20 +153,71 @@
                     <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
 
-                <!-- Left: App Title with Brand Cyan Cart Icon -->
+                <!-- Left: App Title -->
                 <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
                     <ui:SymbolIcon Symbol="Cart24" FontSize="18" Foreground="{StaticResource Primary600Brush}" Margin="0,0,8,0" VerticalAlignment="Center"/>
-
                     <TextBlock Text="KATQ Supermarket POS" FontSize="13" FontWeight="SemiBold" Foreground="#0F172A" VerticalAlignment="Center"/>
                 </StackPanel>
 
                 <!-- Center Drag Region -->
                 <Rectangle Grid.Column="1" Fill="Transparent"/>
 
-                <!-- Right: Window Action Controls -->
-                <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right">
+                <!-- Live Workstation Status Indicators -->
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,8,0">
+                    <!-- Shift Status -->
+                    <Button x:Name="BtnShiftStatusChip" Style="{StaticResource StatusChipBtn}" Click="BtnShiftStatusChip_Click" ToolTip="Xem hoặc mở/chốt ca làm việc">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Ellipse x:Name="DotShiftStatus" Width="7" Height="7" Fill="#DC2626" Margin="0,0,6,0"/>
+                            <TextBlock x:Name="TxtShiftStatus" Text="Ca: Chưa mở" FontSize="11.5" FontWeight="SemiBold" Foreground="#0F172A"/>
+                        </StackPanel>
+                    </Button>
+
+                    <!-- Import Count -->
+                    <Button Style="{StaticResource StatusChipBtn}" Click="NavImport_Click" ToolTip="Đơn nhập hàng cần xử lý">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <ui:SymbolIcon Symbol="ArrowDownload16" FontSize="12" Foreground="#0284C7" Margin="0,0,5,0"/>
+                            <TextBlock x:Name="TxtImportCountBadge" Text="Đơn nhập: 0" FontSize="11.5" FontWeight="SemiBold" Foreground="#0F172A"/>
+                        </StackPanel>
+                    </Button>
+
+                    <!-- Low Stock Indicator -->
+                    <Button Style="{StaticResource StatusChipBtn}" Click="NavProducts_Click" ToolTip="Sản phẩm tồn thấp / sắp hết">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <ui:SymbolIcon Symbol="Warning16" FontSize="12" Foreground="#D97706" Margin="0,0,5,0"/>
+                            <TextBlock x:Name="TxtLowStockBadge" Text="Tồn thấp: 0" FontSize="11.5" FontWeight="SemiBold" Foreground="#0F172A"/>
+                        </StackPanel>
+                    </Button>
+
+                    <!-- Notification Bell -->
+                    <Button x:Name="BtnNotifications" Style="{StaticResource StatusChipBtn}" Click="BtnNotifications_Click" ToolTip="Thông báo hệ thống">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <ui:SymbolIcon Symbol="Alert16" FontSize="13" Foreground="#0284C7" Margin="0,0,5,0"/>
+                            <TextBlock x:Name="TxtNotificationCount" Text="0" FontSize="11.5" FontWeight="Bold" Foreground="#0F172A"/>
+                        </StackPanel>
+                    </Button>
+
+                    <!-- Staff Name -->
+                    <Border Background="#90FFFFFF" CornerRadius="13" Padding="10,0" Height="26" Margin="0,0,6,0">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <ui:SymbolIcon Symbol="Person16" FontSize="12" Foreground="#0F172A" Margin="0,0,5,0"/>
+                            <TextBlock x:Name="TxtCurrentStaffName" Text="Nhân viên" FontSize="11.5" FontWeight="SemiBold" Foreground="#0F172A"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Realtime Clock -->
+                    <Border Background="#90FFFFFF" CornerRadius="13" Padding="10,0" Height="26">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <ui:SymbolIcon Symbol="Clock16" FontSize="12" Foreground="#0284C7" Margin="0,0,5,0"/>
+                            <TextBlock x:Name="TxtLiveClock" Text="00:00:00" FontSize="11.5" FontWeight="Bold" Foreground="#0F172A" Typography.NumeralAlignment="Tabular"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- Right: Window Controls -->
+                <StackPanel Grid.Column="3" Orientation="Horizontal" HorizontalAlignment="Right">
                     <Button Style="{StaticResource TitleBarActionBtn}" Click="BtnMinimize_Click" ToolTip="Thu nhỏ">
                         <ui:SymbolIcon Symbol="Subtract16" FontSize="14" Foreground="#0F172A"/>
                     </Button>
@@ -165,40 +231,29 @@
             </Grid>
         </Border>
 
-        <!-- ══════════════════════════════════════════════════════
-             ROW 1: Sidebar (Modern White with Original Logo) + Content Area
-             ══════════════════════════════════════════════════════ -->
+        <!-- ROW 1: Sidebar + Content -->
         <Grid Grid.Row="1" Background="{StaticResource AppBackgroundBrush}">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition x:Name="ColSidebar" Width="240"/>
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
 
-            <!-- ── Modern White Sidebar Matching the Uploaded Design Image ── -->
-            <Border Grid.Column="0" Background="#FFFFFF" BorderBrush="#E2E8F0" BorderThickness="0,0,1,0">
+            <!-- Sidebar -->
+            <Border Grid.Column="0" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,1,0">
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
-                        <!-- Logo & Status Header -->
                         <RowDefinition Height="*"/>
-                        <!-- Main Menu Navigation -->
                         <RowDefinition Height="Auto"/>
-                        <!-- Footer Logout Action -->
                     </Grid.RowDefinitions>
 
-                    <!-- 1. Sidebar Header with TikTok-style Collapse / Expand Interaction -->
-                    <!-- State A: Expanded Header (Logo giữ nguyên size, khoảng trắng vừa vặn thông thoáng) -->
+                    <!-- Expanded Header -->
                     <Grid Grid.Row="0" x:Name="PnlSidebarExpandedHeader" Height="52" Margin="8,6,8,8">
-                        <!-- Logo: giữ nguyên size đẹp (Width 102px), căn chính giữa với khoảng thở vừa vặn -->
                         <Image Source="pack://application:,,,/Assets/Images/katq_logo_original.png"
-                               Width="102"
-                               Stretch="Uniform"
-                               HorizontalAlignment="Center"
-                               VerticalAlignment="Center"
-                               Margin="0,4,0,4"
-                               RenderOptions.BitmapScalingMode="HighQuality"/>
+                               Width="102" Stretch="Uniform"
+                               HorizontalAlignment="Center" VerticalAlignment="Center"
+                               Margin="0,4,0,4" RenderOptions.BitmapScalingMode="HighQuality"/>
 
-                        <!-- TikTok-style Panel Collapse Button [| ] đặt góc phải -->
                         <Button x:Name="BtnCollapseSidebar" Click="BtnCollapseSidebar_Click"
                                 Width="30" Height="30" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,4,0"
                                 Cursor="Hand" ToolTip="Thu nhỏ thanh điều hướng"
@@ -210,8 +265,7 @@
                                             <Canvas Width="24" Height="24">
                                                 <Rectangle Canvas.Left="3" Canvas.Top="3" Width="18" Height="18" RadiusX="3" RadiusY="3"
                                                            Stroke="#64748B" StrokeThickness="1.8" Fill="Transparent"/>
-                                                <Line X1="9" Y1="3" X2="9" Y2="21"
-                                                      Stroke="#64748B" StrokeThickness="1.8"/>
+                                                <Line X1="9" Y1="3" X2="9" Y2="21" Stroke="#64748B" StrokeThickness="1.8"/>
                                             </Canvas>
                                         </Viewbox>
                                     </Border>
@@ -228,23 +282,18 @@
                         </Button>
                     </Grid>
 
-                    <!-- State B: Collapsed Header (Mini Logo, shows Expand Button on MouseOver - TikTok Style) -->
+                    <!-- Collapsed Header -->
                     <Grid Grid.Row="0" x:Name="PnlSidebarCollapsedHeader" Height="52" Margin="0,6,0,8"
                           Visibility="Collapsed" Cursor="Hand"
                           MouseEnter="PnlSidebarCollapsedHeader_MouseEnter"
                           MouseLeave="PnlSidebarCollapsedHeader_MouseLeave"
                           MouseLeftButtonDown="BtnExpandSidebar_Click"
                           ToolTip="Nhấp để phóng to thanh điều hướng">
-                        
-                        <!-- Mini Emblem Logo (Visible by default in collapsed mode) -->
                         <Image x:Name="ImgMiniLogo"
                                Source="pack://application:,,,/Assets/Images/katq_logo_mini.png"
-                               Width="32" Height="32"
-                               Stretch="Uniform"
+                               Width="32" Height="32" Stretch="Uniform"
                                HorizontalAlignment="Center" VerticalAlignment="Center"
                                RenderOptions.BitmapScalingMode="HighQuality"/>
-
-                        <!-- Expand Icon (Appears on MouseOver) -->
                         <Border x:Name="BorderExpandIcon"
                                 Width="34" Height="34" CornerRadius="8"
                                 Background="#E0F2FE" BorderBrush="#BAE6FD" BorderThickness="1"
@@ -254,9 +303,7 @@
                                 <Canvas Width="24" Height="24">
                                     <Rectangle Canvas.Left="3" Canvas.Top="3" Width="18" Height="18" RadiusX="3" RadiusY="3"
                                                Stroke="#0284C7" StrokeThickness="1.8" Fill="Transparent"/>
-                                    <Line X1="9" Y1="3" X2="9" Y2="21"
-                                          Stroke="#0284C7" StrokeThickness="1.8"/>
-                                    <!-- Right arrow indicating expand -->
+                                    <Line X1="9" Y1="3" X2="9" Y2="21" Stroke="#0284C7" StrokeThickness="1.8"/>
                                     <Path Data="M 12,12 L 16,12 M 14,10 L 16.5,12 L 14,14"
                                           Stroke="#0284C7" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
                                 </Canvas>
@@ -264,40 +311,76 @@
                         </Border>
                     </Grid>
 
-                    <!-- 2. Main Navigation Items (Pill Style, giữ nguyên các tên chức năng cũ) -->
+                    <!-- Navigation Items -->
                     <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
-                        <StackPanel Margin="0,6,0,0">
-                            <!-- POS Bán Hàng (Active mặc định) -->
+                        <StackPanel Margin="0,4,0,0">
                             <RadioButton x:Name="NavPos" Style="{StaticResource ModernLightSidebarNavItemStyle}"
                                          Content="POS Bán Hàng" GroupName="NavGroup" IsChecked="True"
-                                         Click="NavPos_Click">
+                                         ToolTip="POS Bán Hàng" Click="NavPos_Click">
                                 <RadioButton.Tag>
                                     <ui:SymbolIcon Symbol="Cart24" FontSize="18" Foreground="{Binding RelativeSource={RelativeSource AncestorType=RadioButton}, Path=Foreground}"/>
                                 </RadioButton.Tag>
                             </RadioButton>
 
-                            <!-- Đơn Hàng Tại Quầy -->
+                            <RadioButton x:Name="NavDashboard" Style="{StaticResource ModernLightSidebarNavItemStyle}"
+                                         Content="Dashboard" GroupName="NavGroup"
+                                         ToolTip="Dashboard Nhân Viên" Click="NavDashboard_Click">
+                                <RadioButton.Tag>
+                                    <ui:SymbolIcon Symbol="DataTrending24" FontSize="18" Foreground="{Binding RelativeSource={RelativeSource AncestorType=RadioButton}, Path=Foreground}"/>
+                                </RadioButton.Tag>
+                            </RadioButton>
+
+                            <RadioButton x:Name="NavShift" Style="{StaticResource ModernLightSidebarNavItemStyle}"
+                                         Content="Ca Làm Việc" GroupName="NavGroup"
+                                         ToolTip="Quản lý Ca làm việc &amp; Chốt ca" Click="NavShift_Click">
+                                <RadioButton.Tag>
+                                    <ui:SymbolIcon Symbol="Clock24" FontSize="18" Foreground="{Binding RelativeSource={RelativeSource AncestorType=RadioButton}, Path=Foreground}"/>
+                                </RadioButton.Tag>
+                            </RadioButton>
+
                             <RadioButton x:Name="NavOrders" Style="{StaticResource ModernLightSidebarNavItemStyle}"
                                          Content="Đơn Hàng Tại Quầy" GroupName="NavGroup"
-                                         Click="NavOrders_Click">
+                                         ToolTip="Lịch sử Đơn hàng" Click="NavOrders_Click">
                                 <RadioButton.Tag>
                                     <ui:SymbolIcon Symbol="Receipt24" FontSize="18" Foreground="{Binding RelativeSource={RelativeSource AncestorType=RadioButton}, Path=Foreground}"/>
                                 </RadioButton.Tag>
                             </RadioButton>
 
-                            <!-- Tra Cứu Giá & Hàng -->
                             <RadioButton x:Name="NavProducts" Style="{StaticResource ModernLightSidebarNavItemStyle}"
-                                         Content="Tra Cứu Giá &amp; Hàng" GroupName="NavGroup"
-                                         Click="NavProducts_Click">
+                                         Content="Kho &amp; HSD" GroupName="NavGroup"
+                                         ToolTip="Kho hàng &amp; Hạn sử dụng" Click="NavProducts_Click">
                                 <RadioButton.Tag>
-                                    <ui:SymbolIcon Symbol="Search24" FontSize="18" Foreground="{Binding RelativeSource={RelativeSource AncestorType=RadioButton}, Path=Foreground}"/>
+                                    <ui:SymbolIcon Symbol="Box24" FontSize="18" Foreground="{Binding RelativeSource={RelativeSource AncestorType=RadioButton}, Path=Foreground}"/>
                                 </RadioButton.Tag>
                             </RadioButton>
 
-                            <!-- Cài Đặt -->
+                            <RadioButton x:Name="NavImport" Style="{StaticResource ModernLightSidebarNavItemStyle}"
+                                         Content="Nhập Hàng" GroupName="NavGroup"
+                                         ToolTip="Quét mã Nhập hàng" Click="NavImport_Click">
+                                <RadioButton.Tag>
+                                    <ui:SymbolIcon Symbol="ArrowDownload24" FontSize="18" Foreground="{Binding RelativeSource={RelativeSource AncestorType=RadioButton}, Path=Foreground}"/>
+                                </RadioButton.Tag>
+                            </RadioButton>
+
+                            <RadioButton x:Name="NavAudit" Style="{StaticResource ModernLightSidebarNavItemStyle}"
+                                         Content="Kiểm Kê" GroupName="NavGroup"
+                                         ToolTip="Kiểm kê &amp; Đối soát kho" Click="NavAudit_Click">
+                                <RadioButton.Tag>
+                                    <ui:SymbolIcon Symbol="ClipboardCheckmark24" FontSize="18" Foreground="{Binding RelativeSource={RelativeSource AncestorType=RadioButton}, Path=Foreground}"/>
+                                </RadioButton.Tag>
+                            </RadioButton>
+
+                            <RadioButton x:Name="NavAi" Style="{StaticResource ModernLightSidebarNavItemStyle}"
+                                         Content="Trợ Lý AI" GroupName="NavGroup"
+                                         ToolTip="Trợ lý AI Bán lẻ" Click="NavAi_Click">
+                                <RadioButton.Tag>
+                                    <ui:SymbolIcon Symbol="Sparkle24" FontSize="18" Foreground="{Binding RelativeSource={RelativeSource AncestorType=RadioButton}, Path=Foreground}"/>
+                                </RadioButton.Tag>
+                            </RadioButton>
+
                             <RadioButton x:Name="NavSettings" Style="{StaticResource ModernLightSidebarNavItemStyle}"
                                          Content="Cài Đặt" GroupName="NavGroup"
-                                         Click="NavSettings_Click">
+                                         ToolTip="Cài đặt quầy thu ngân" Click="NavSettings_Click">
                                 <RadioButton.Tag>
                                     <ui:SymbolIcon Symbol="Settings24" FontSize="18" Foreground="{Binding RelativeSource={RelativeSource AncestorType=RadioButton}, Path=Foreground}"/>
                                 </RadioButton.Tag>
@@ -305,33 +388,48 @@
                         </StackPanel>
                     </ScrollViewer>
 
-                    <!-- 3. Bottom Logout Action -->
-                    <Border Grid.Row="2" Padding="12,10" BorderBrush="#E2E8F0" BorderThickness="0,1,0,0">
-                        <Button x:Name="BtnLogout" Background="#FEF2F2" BorderBrush="#FECACA" BorderThickness="1"
-                                Height="38" Cursor="Hand" Click="BtnLogout_Click" HorizontalAlignment="Stretch"
-                                ToolTip="Đăng xuất ca trực">
-                            <Button.Template>
-                                <ControlTemplate TargetType="Button">
-                                    <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
-                                            BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="19">
-                                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                    </Border>
-                                </ControlTemplate>
-                            </Button.Template>
-                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                <ui:SymbolIcon Symbol="ArrowExit20" FontSize="15" Foreground="#EF4444"/>
-                                <TextBlock x:Name="TxtLogoutLabel" Text="Đăng xuất ca trực" FontSize="13" FontWeight="SemiBold" Foreground="#EF4444" Margin="6,0,0,0"
-                                           RenderOptions.ClearTypeHint="Enabled"
-                                           TextOptions.TextFormattingMode="Display"
-                                           TextOptions.TextRenderingMode="ClearType"
-                                           SnapsToDevicePixels="True" UseLayoutRounding="True"/>
-                            </StackPanel>
-                        </Button>
+                    <!-- Bottom Actions: Separate Close Shift & Logout -->
+                    <Border Grid.Row="2" Padding="10,10" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0">
+                        <StackPanel>
+                            <Button x:Name="BtnCloseShiftFooter" Background="{StaticResource Primary50Brush}" BorderBrush="{StaticResource Primary200Brush}" BorderThickness="1"
+                                    Height="36" Cursor="Hand" Click="BtnCloseShift_Click" HorizontalAlignment="Stretch" Margin="0,0,0,6"
+                                    ToolTip="Chốt ca &amp; Đối soát két tiền">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="18">
+                                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Border>
+                                    </ControlTemplate>
+                                </Button.Template>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <ui:SymbolIcon Symbol="MoneyHand20" FontSize="15" Foreground="{StaticResource Primary700Brush}"/>
+                                    <TextBlock x:Name="TxtCloseShiftLabel" Text="Chốt ca làm việc" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource Primary700Brush}" Margin="6,0,0,0"/>
+                                </StackPanel>
+                            </Button>
+
+                            <Button x:Name="BtnLogout" Background="#FEF2F2" BorderBrush="#FECACA" BorderThickness="1"
+                                    Height="36" Cursor="Hand" Click="BtnLogout_Click" HorizontalAlignment="Stretch"
+                                    ToolTip="Đăng xuất tài khoản">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="18">
+                                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Border>
+                                    </ControlTemplate>
+                                </Button.Template>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <ui:SymbolIcon Symbol="ArrowExit20" FontSize="15" Foreground="#EF4444"/>
+                                    <TextBlock x:Name="TxtLogoutLabel" Text="Đăng xuất" FontSize="12.5" FontWeight="SemiBold" Foreground="#EF4444" Margin="6,0,0,0"/>
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
                     </Border>
                 </Grid>
             </Border>
 
-            <!-- ── Content Frame (Clean Light Canvas #F4F7FB) ── -->
+            <!-- Content Frame -->
             <Border Grid.Column="1" Background="{StaticResource AppBackgroundBrush}">
                 <Frame x:Name="MainFrame"
                        NavigationUIVisibility="Hidden"

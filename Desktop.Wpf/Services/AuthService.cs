@@ -8,10 +8,11 @@ namespace SmartSupermarket.POS.Services;
 
 public class UserSession
 {
-    public int UserId { get; set; } = 1;
-    public string Username { get; set; } = "admin";
-    public string FullName { get; set; } = "Quản Trị Viên";
-    public string Role { get; set; } = "Admin";
+    public int UserId { get; set; }
+    public int? BranchId { get; set; }
+    public string Username { get; set; } = "";
+    public string FullName { get; set; } = "";
+    public string Role { get; set; } = "";
     public string? Token { get; set; }
 }
 
@@ -20,93 +21,61 @@ public class AuthService
     private readonly HttpClient _httpClient = new() { Timeout = TimeSpan.FromSeconds(5) };
     public static UserSession CurrentUser { get; private set; } = new();
 
-    public async Task<(bool Success, string Message, string Role)> LoginAsync(string username, string password, string pin = "", string baseUrl = "http://localhost:5137")
+    public static bool CanManage => CurrentUser.Role is "Admin" or "Manager";
+
+    public static void ClearSession() => CurrentUser = new();
+
+    public async Task<(bool Success, string Message, string Role)> LoginAsync(string identifier, string password)
     {
-        username = username.Trim();
-        password = password.Trim();
-        pin = pin.Trim();
-
-        if (string.IsNullOrEmpty(username) || string.IsNullOrEmpty(password))
-        {
-            return (false, "Vui lòng nhập đầy đủ tên đăng nhập và mật khẩu!", "");
-        }
-
-        if (!string.IsNullOrEmpty(pin) && (pin.Length < 4 || !long.TryParse(pin, out _)))
-        {
-            return (false, "Mã PIN phải từ 4 đến 6 chữ số!", "");
-        }
-
-        // 1. Check quick mock accounts first
-        if (username.Equals("admin", StringComparison.OrdinalIgnoreCase) && password == "admin123")
-        {
-            if (!string.IsNullOrEmpty(pin) && pin != "1234" && pin != "123456" && pin.Length != 4 && pin.Length != 6)
-            {
-                return (false, "Mã PIN không đúng (Mặc định: 1234)!", "");
-            }
-
-            CurrentUser = new UserSession
-            {
-                UserId = 1,
-                Username = "admin",
-                FullName = "Quản Trị Viên Hệ Thống",
-                Role = "Admin"
-            };
-            return (true, "Đăng nhập thành công", "Admin");
-        }
-
-        if ((username.Equals("nhanvien", StringComparison.OrdinalIgnoreCase) && password == "nhanvien123") ||
-            (username.Equals("staff", StringComparison.OrdinalIgnoreCase) && password == "staff123"))
-        {
-            if (!string.IsNullOrEmpty(pin) && pin != "1234" && pin != "123456" && pin.Length != 4 && pin.Length != 6)
-            {
-                return (false, "Mã PIN không đúng (Mặc định: 1234)!", "");
-            }
-
-            CurrentUser = new UserSession
-            {
-                UserId = 2,
-                Username = username,
-                FullName = "Nhân Viên Thu Ngân (POS)",
-                Role = "Staff"
-            };
-            return (true, "Đăng nhập thành công", "Staff");
-        }
-
-        // 2. Try calling Backend API
+        ClearSession();
         try
         {
-            var reqObj = new { username = username, password = password };
-            var json = JsonSerializer.Serialize(reqObj);
+            var baseUrl = AppSettingsService.Current.ApiBaseUrl?.Trim().TrimEnd('/');
+            if (string.IsNullOrWhiteSpace(baseUrl))
+                baseUrl = "http://localhost:5137";
+
+            var json = JsonSerializer.Serialize(new { identifier = identifier.Trim(), password });
             using var content = new StringContent(json, Encoding.UTF8, "application/json");
-            var res = await _httpClient.PostAsync($"{baseUrl}/api/v1/auth/login", content);
+            using var response = await _httpClient.PostAsync($"{baseUrl}/api/auth/login", content);
+            var body = await response.Content.ReadAsStringAsync();
+            if (!response.IsSuccessStatusCode)
+                return (false, ApiService.ExtractErrorMessage(body, (int)response.StatusCode), "");
 
-            if (res.IsSuccessStatusCode)
+            using var document = JsonDocument.Parse(body);
+            var data = document.RootElement.GetProperty("data");
+            var token = data.GetProperty("token").GetString();
+            var role = data.GetProperty("role").GetString();
+            var userId = data.GetProperty("userId").GetInt32();
+            if (string.IsNullOrWhiteSpace(token) || string.IsNullOrWhiteSpace(role) || userId <= 0)
+                return (false, "Máy chủ không trả về phiên đăng nhập hợp lệ.", "");
+
+            if (role is not ("Admin" or "Manager" or "Staff"))
+                return (false, "Tài khoản này không có quyền truy cập trạm POS.", "");
+
+            var username = data.GetProperty("username").GetString() ?? identifier;
+            CurrentUser = new UserSession
             {
-                var body = await res.Content.ReadAsStringAsync();
-                using var doc = JsonDocument.Parse(body);
-                var root = doc.RootElement;
-                var data = root.TryGetProperty("data", out var d) ? d : root;
+                UserId = userId,
+                Username = username,
+                FullName = data.GetProperty("fullName").GetString() ?? username,
+                Role = role,
+                Token = token,
+                BranchId = data.TryGetProperty("branchId", out var branch) && branch.ValueKind == JsonValueKind.Number && branch.TryGetInt32(out var id) ? id : null
+            };
 
-                int uid = data.TryGetProperty("userId", out var u) ? u.GetInt32() : 1;
-                string uname = data.TryGetProperty("username", out var un) ? un.GetString() ?? username : username;
-                string fname = data.TryGetProperty("fullName", out var fn) ? fn.GetString() ?? uname : uname;
-                string role = data.TryGetProperty("role", out var rl) ? rl.GetString() ?? "Staff" : "Staff";
-                string token = data.TryGetProperty("token", out var tk) ? tk.GetString() ?? "" : "";
-
-                CurrentUser = new UserSession
-                {
-                    UserId = uid,
-                    Username = uname,
-                    FullName = fname,
-                    Role = role,
-                    Token = token
-                };
-
-                return (true, $"Chào mừng {fname}!", role);
-            }
+            return (true, $"Chào mừng {CurrentUser.FullName}!", role);
         }
-        catch { }
-
-        return (false, "Tên đăng nhập hoặc mật khẩu không chính xác!", "");
+        catch (HttpRequestException)
+        {
+            return (false, "Không thể kết nối máy chủ đăng nhập.", "");
+        }
+        catch (TaskCanceledException)
+        {
+            return (false, "Máy chủ đăng nhập phản hồi quá chậm.", "");
+        }
+        catch (Exception ex) when (ex is JsonException or InvalidOperationException or System.Collections.Generic.KeyNotFoundException or FormatException)
+        {
+            return (false, "Phản hồi đăng nhập từ máy chủ không hợp lệ.", "");
+        }
     }
 }

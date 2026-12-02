@@ -21,6 +21,8 @@ public partial class AdminMainWindow : FluentWindow
         var confirm = System.Windows.MessageBox.Show("Xác nhận đăng xuất khỏi tài khoản Quản trị?", "Đăng xuất", System.Windows.MessageBoxButton.YesNo, System.Windows.MessageBoxImage.Question);
         if (confirm == System.Windows.MessageBoxResult.Yes)
         {
+            PosSessionState.ResetAllOnLogout();
+            AuthService.ClearSession();
             var login = new LoginWindow();
             Application.Current.MainWindow = login;
             login.Show();

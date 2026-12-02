@@ -1,10 +1,15 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
+using Microsoft.Win32;
 using SmartSupermarket.POS.Models;
 using SmartSupermarket.POS.Services;
+using SmartSupermarket.POS.Views.Windows;
 
 namespace SmartSupermarket.POS.Views.Pages;
 
@@ -12,6 +17,7 @@ public partial class ProductsPage : Page
 {
     private readonly ApiService _apiService = new();
     private List<ProductItem> _allProducts = new();
+    private List<InventoryBatchItem> _allBatches = new();
     private bool _isInitialized = false;
 
     public ProductsPage()
@@ -26,19 +32,23 @@ public partial class ProductsPage : Page
         try
         {
             _allProducts = await _apiService.GetProductsAsync();
+            var batchRes = await _apiService.GetInventoryBatchesAsync();
+            _allBatches = batchRes.Success ? batchRes.Data : new List<InventoryBatchItem>();
 
-            // Tính toán định mức tồn kho thực tế từ CSDL
             if (TxtTotalProductsCount != null)
                 TxtTotalProductsCount.Text = $"{_allProducts.Count:N0}";
 
             if (TxtLowStockCount != null)
-                TxtLowStockCount.Text = $"{_allProducts.Count(p => p.Stock < 10):N0}";
+                TxtLowStockCount.Text = $"{_allProducts.Count(p => p.Stock > 0 && p.Stock < 10):N0}";
 
+            int nearExpCount = _allBatches.Count(b => b.Status.Contains("Đỏ", StringComparison.OrdinalIgnoreCase) || b.Status.Contains("Cam", StringComparison.OrdinalIgnoreCase));
+            if (nearExpCount == 0) nearExpCount = _allProducts.Count(p => p.IsNearExpiry);
             if (TxtNearExpiryCount != null)
-                TxtNearExpiryCount.Text = $"{_allProducts.Count(p => p.Stock <= 25):N0}";
+                TxtNearExpiryCount.Text = $"{nearExpCount:N0}";
 
+            int expiredCount = _allProducts.Count(p => p.IsExpired);
             if (TxtExpiredCount != null)
-                TxtExpiredCount.Text = "0";
+                TxtExpiredCount.Text = $"{expiredCount:N0}";
 
             ApplyFilter();
         }
@@ -56,16 +66,31 @@ public partial class ProductsPage : Page
         string cat = (CbCategory?.SelectedItem as ComboBoxItem)?.Tag?.ToString() ?? "";
         if (cat == "ALL") cat = "";
 
+        string stockFilter = (CbStockFilter?.SelectedItem as ComboBoxItem)?.Tag?.ToString() ?? "ALL";
+
         var filtered = _allProducts.Where(p =>
         {
             bool matchCat = string.IsNullOrEmpty(cat) || p.CategoryName.Contains(cat, StringComparison.OrdinalIgnoreCase);
             bool matchQuery = string.IsNullOrEmpty(query) ||
                               p.ProductName.ToLowerInvariant().Contains(query) ||
                               p.Barcode.Contains(query);
-            return matchCat && matchQuery;
+            bool matchStock = stockFilter switch
+            {
+                "IN_STOCK" => p.Stock >= 10,
+                "LOW_STOCK" => p.Stock > 0 && p.Stock < 10,
+                "OUT_OF_STOCK" => p.Stock <= 0,
+                _ => true
+            };
+            return matchCat && matchQuery && matchStock;
         }).ToList();
 
         DgvProducts.ItemsSource = filtered;
+
+        var filteredBatches = _allBatches.Where(b =>
+            string.IsNullOrEmpty(query) ||
+            b.ProductName.ToLowerInvariant().Contains(query) ||
+            b.BatchCode.ToLowerInvariant().Contains(query)).ToList();
+        DgvBatches.ItemsSource = filteredBatches;
     }
 
     private void TxtSearch_TextChanged(object sender, TextChangedEventArgs e)
@@ -78,23 +103,77 @@ public partial class ProductsPage : Page
         if (_isInitialized) ApplyFilter();
     }
 
-    private void BtnAddProduct_Click(object sender, RoutedEventArgs e)
+    private void CbStockFilter_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        MessageBox.Show("Mở form thêm sản phẩm mới vào cơ sở dữ liệu.", "Thêm Sản Phẩm", MessageBoxButton.OK, MessageBoxImage.Information);
+        if (_isInitialized) ApplyFilter();
     }
 
-    private async void BtnRefresh_Click(object sender, RoutedEventArgs e)
+    private void BtnTabProducts_Click(object sender, RoutedEventArgs e)
     {
-        await LoadProductsAsync();
+        DgvProducts.Visibility = Visibility.Visible;
+        DgvBatches.Visibility = Visibility.Collapsed;
+        BtnTabProducts.Style = (Style)FindResource("TechPrimaryBtn");
+        BtnTabBatches.Style = (Style)FindResource("TechSecondaryBtn");
     }
+
+    private void BtnTabBatches_Click(object sender, RoutedEventArgs e)
+    {
+        DgvProducts.Visibility = Visibility.Collapsed;
+        DgvBatches.Visibility = Visibility.Visible;
+        BtnTabProducts.Style = (Style)FindResource("TechSecondaryBtn");
+        BtnTabBatches.Style = (Style)FindResource("TechPrimaryBtn");
+    }
+
+    private async void BtnRefresh_Click(object sender, RoutedEventArgs e) => await LoadProductsAsync();
 
     private void BtnCreateImportOrder_Click(object sender, RoutedEventArgs e)
     {
-        MessageBox.Show("Khởi tạo phiếu nhập hàng vào kho siêu thị.", "Nhập Kho", MessageBoxButton.OK, MessageBoxImage.Information);
+        if (Window.GetWindow(this) is EmployeeMainWindow mainWin)
+        {
+            mainWin.NavigateToImport();
+        }
+    }
+
+    private void BtnQuickAudit_Click(object sender, RoutedEventArgs e)
+    {
+        if (Window.GetWindow(this) is EmployeeMainWindow mainWin)
+        {
+            mainWin.NavigateToAudit();
+        }
     }
 
     private void BtnExportExpiryReport_Click(object sender, RoutedEventArgs e)
     {
-        MessageBox.Show($"Đã trích xuất danh sách {_allProducts.Count} sản phẩm trong kho ra định dạng Excel thành công.", "Xuất Báo Cáo", MessageBoxButton.OK, MessageBoxImage.Information);
+        var items = DgvProducts.ItemsSource as List<ProductItem> ?? _allProducts;
+        if (!items.Any())
+        {
+            MessageBox.Show("Không có dữ liệu kho hàng để xuất.", "Thông báo", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+
+        var dlg = new SaveFileDialog
+        {
+            Filter = "CSV File (*.csv)|*.csv",
+            FileName = $"BaoCao_KhoHang_{DateTime.Now:yyyyMMdd_HHmm}.csv"
+        };
+
+        if (dlg.ShowDialog() == true)
+        {
+            try
+            {
+                var sb = new StringBuilder();
+                sb.AppendLine("Mã Vạch,Tên Hàng Hóa,Danh Mục,Đơn Giá,Tồn Kho,Đơn Vị,Trạng Thái");
+                foreach (var p in items)
+                {
+                    sb.AppendLine($"\"{p.Barcode}\",\"{p.ProductName}\",\"{p.CategoryName}\",\"{p.Price}\",\"{p.Stock}\",\"{p.Unit}\",\"{p.StockStatusLabel}\"");
+                }
+                File.WriteAllText(dlg.FileName, sb.ToString(), new UTF8Encoding(true));
+                MessageBox.Show($"Đã xuất thành công {items.Count} sản phẩm ra file CSV:\n{dlg.FileName}", "Xuất báo cáo kho", MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Lỗi xuất file CSV: {ex.Message}", "Lỗi", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
     }
 }

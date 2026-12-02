@@ -58,6 +58,9 @@
                 <ui:NavigationViewItem Content="Đơn Hàng &amp; HĐ"
                                        Icon="{ui:SymbolIcon Receipt24}"
                                        TargetPageType="{x:Type pages:OrdersPage}" />
+                <ui:NavigationViewItem Content="Nhập Hàng" TargetPageType="{x:Type pages:ImportGoodsPage}" />
+                <ui:NavigationViewItem Content="Kiểm Kê" TargetPageType="{x:Type pages:StockAuditPage}" />
+                <ui:NavigationViewItem Content="Trợ Lý AI" TargetPageType="{x:Type pages:AiCopilotPage}" />
             </ui:NavigationView.MenuItems>
 
             <!-- Footer Navigation Items -->
