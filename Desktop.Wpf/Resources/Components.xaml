@@ -39,7 +39,7 @@
                             <Setter TargetName="bg" Property="Background" Value="{StaticResource Primary800Brush}"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter TargetName="bg" Property="Background" Value="{StaticResource Disabled}"/>
+                            <Setter TargetName="bg" Property="Background" Value="{StaticResource DisabledBrush}"/>
                             <Setter Property="Foreground" Value="{StaticResource TextMutedBrush}"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
@@ -200,6 +200,18 @@
 
     <Style x:Key="TechCenterDataGridHeader" TargetType="DataGridColumnHeader" BasedOn="{StaticResource TechDataGridHeader}">
         <Setter Property="HorizontalContentAlignment" Value="Center"/>
+    </Style>
+
+    <Style x:Key="TechTableText" TargetType="TextBlock">
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="Padding" Value="12,0"/>
+        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+        <Setter Property="ToolTip" Value="{Binding Text, RelativeSource={RelativeSource Self}}"/>
+    </Style>
+
+    <Style x:Key="TechTableCenteredText" TargetType="TextBlock" BasedOn="{StaticResource TechTableText}">
+        <Setter Property="Padding" Value="4,0"/>
+        <Setter Property="TextAlignment" Value="Center"/>
     </Style>
 
     <!-- ══ Clean Ghost TextBox (Zero default WPF harsh focus rectangle, smooth caret) ══ -->
