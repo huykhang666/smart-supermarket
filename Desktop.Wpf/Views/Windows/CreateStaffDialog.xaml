@@ -1,0 +1,85 @@
+<ui:FluentWindow x:Class="SmartSupermarket.POS.Views.Windows.CreateStaffDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+        Title="Cấp Tài Khoản Nhân Viên / Quản Lý"
+        Height="530" Width="460"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
+        ExtendsContentIntoTitleBar="True" WindowBackdropType="None"
+        FontFamily="Segoe UI, Inter, Arial" Background="{StaticResource SurfaceBrush}">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="40"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <Border Grid.Row="0" Background="{StaticResource SurfaceSecondaryBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1"
+                MouseLeftButtonDown="TitleBar_MouseDown" Cursor="SizeAll">
+            <Grid>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0">
+                    <ui:SymbolIcon Symbol="PersonAdd24" FontSize="16" Foreground="{StaticResource Primary600Brush}" Margin="0,0,8,0"/>
+                    <TextBlock Text="Cấp Tài Khoản Staff / Manager Mới" FontSize="13.5" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                </StackPanel>
+                <Button Width="40" Height="38" HorizontalAlignment="Right" Background="Transparent" BorderThickness="0" Click="BtnCancel_Click" Cursor="Hand">
+                    <ui:SymbolIcon Symbol="Dismiss16" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"/>
+                </Button>
+            </Grid>
+        </Border>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="20,14">
+                <TextBlock Text="Họ và tên (*):" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
+                <Border Style="{StaticResource ModernInputContainer}" Height="36" Padding="10,0" Margin="0,0,0,10">
+                    <TextBox x:Name="TxtFullName" Style="{StaticResource CleanGhostTextBox}"/>
+                </Border>
+
+                <TextBlock Text="Tên đăng nhập (*):" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
+                <Border Style="{StaticResource ModernInputContainer}" Height="36" Padding="10,0" Margin="0,0,0,10">
+                    <TextBox x:Name="TxtUsername" Style="{StaticResource CleanGhostTextBox}"/>
+                </Border>
+
+                <TextBlock Text="Mật khẩu (* tối thiểu 6 ký tự):" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
+                <Border Style="{StaticResource ModernInputContainer}" Height="36" Padding="10,0" Margin="0,0,0,10">
+                    <PasswordBox x:Name="TxtPassword" Background="Transparent" BorderThickness="0" VerticalContentAlignment="Center" FontSize="13"/>
+                </Border>
+
+                <Grid Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="10"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="Số điện thoại:" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
+                        <Border Style="{StaticResource ModernInputContainer}" Height="36" Padding="10,0">
+                            <TextBox x:Name="TxtPhone" Style="{StaticResource CleanGhostTextBox}"/>
+                        </Border>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="Vai trò (*):" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
+                        <Border Background="{StaticResource SurfaceSecondaryBrush}" BorderBrush="{StaticResource BorderStrongBrush}" BorderThickness="1" CornerRadius="8" Height="36">
+                            <ComboBox x:Name="CbRole" Background="Transparent" BorderThickness="0" Foreground="{StaticResource TextPrimaryBrush}" FontSize="13" Padding="10,0" VerticalContentAlignment="Center">
+                                <ComboBoxItem Content="Staff (Thu ngân / Kho)" Tag="2" IsSelected="True"/>
+                                <ComboBoxItem Content="Manager (Quản lý ca)" Tag="1"/>
+                            </ComboBox>
+                        </Border>
+                    </StackPanel>
+                </Grid>
+
+                <TextBlock Text="Email:" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
+                <Border Style="{StaticResource ModernInputContainer}" Height="36" Padding="10,0" Margin="0,0,0,10">
+                    <TextBox x:Name="TxtEmail" Style="{StaticResource CleanGhostTextBox}"/>
+                </Border>
+
+                <TextBlock x:Name="TxtStatus" Text="" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource DangerBrush}" TextWrapping="Wrap"/>
+            </StackPanel>
+        </ScrollViewer>
+
+        <Border Grid.Row="2" Background="{StaticResource SurfaceSecondaryBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0" Padding="20,12">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Style="{StaticResource TechSecondaryBtn}" Content="Hủy" Click="BtnCancel_Click" Margin="0,0,10,0"/>
+                <Button x:Name="BtnSubmit" Style="{StaticResource TechPrimaryBtn}" Content="Cấp tài khoản" Click="BtnSubmit_Click"/>
+            </StackPanel>
+        </Border>
+    </Grid>
+</ui:FluentWindow>

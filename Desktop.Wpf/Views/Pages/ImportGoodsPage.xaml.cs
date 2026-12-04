@@ -25,6 +25,7 @@ public partial class ImportGoodsPage : Page
         InitializeComponent();
         DgvImportItems.ItemsSource = _items;
         BtnConfirmImport.IsEnabled = false;
+        BtnReceipts.Visibility = AuthService.CanManage ? Visibility.Visible : Visibility.Collapsed;
         Loaded += async (s, e) =>
         {
             _catalog = await _apiService.GetProductsAsync();
@@ -191,9 +192,11 @@ public partial class ImportGoodsPage : Page
         try
         {
             string note = TxtImportNote.Text?.Trim() ?? "Nhập hàng tại quầy";
-            var (success, message, _) = await _apiService.SubmitImportItemsAsync(supplier.SupplierId, note, _items.ToList());
+            var (success, message, receiptId) = await _apiService.SubmitImportItemsAsync(supplier.SupplierId, note, _items.ToList());
             if (!success)
             {
+                if (receiptId > 0)
+                    message += $" Kiểm tra phiếu #{receiptId} trong Phiếu nhập gần đây trước khi gửi lại.";
                 TxtStatus.Text = message;
                 TxtStatus.Foreground = (Brush)FindResource("DangerBrush");
                 MessageBox.Show($"Không thể xác nhận nhập kho:\n{message}", "Lỗi nhập kho", MessageBoxButton.OK, MessageBoxImage.Error);
@@ -211,5 +214,94 @@ public partial class ImportGoodsPage : Page
             _isSubmitting = false;
             BtnConfirmImport.IsEnabled = true;
         }
+    }
+
+    private async void BtnReceipts_Click(object sender, RoutedEventArgs e)
+    {
+        BtnReceipts.IsEnabled = false;
+        try
+        {
+            var (success, message, receipts) = await _apiService.GetImportReceiptsAsync();
+            if (!success)
+            {
+                MessageBox.Show(message);
+                return;
+            }
+
+            foreach (var receipt in receipts)
+            {
+                receipt.Status = receipt.Status switch
+                {
+                    "1" or "Draft" => "Nháp",
+                    "2" or "Confirmed" => "Đã xác nhận",
+                    "3" or "Cancelled" => "Đã hủy",
+                    _ => receipt.Status
+                };
+            }
+
+            var dialog = new Windows.AdminDataWindow(this, "20 phiếu nhập gần đây", receipts,
+                ("Mã phiếu", "ReceiptCode", true, null), ("Nhà cung cấp", "SupplierName", false, null),
+                ("Ngày nhập", "CreatedAt", true, "dd/MM/yyyy HH:mm"), ("Trạng thái", "Status", true, null));
+            dialog.AddAction("Xem chi tiết", async (button, _) =>
+            {
+                if (dialog.Table.SelectedItem is not ImportReceiptSummary receipt)
+                {
+                    MessageBox.Show(dialog, "Chọn một phiếu nhập.");
+                    return;
+                }
+
+                var action = (Button)button;
+                action.IsEnabled = false;
+                try
+                {
+                    var (data, error) = await _apiService.GetImportDetailsAsync(receipt.ImportReceiptId);
+                    if (data is null)
+                    {
+                        MessageBox.Show(dialog, error);
+                        return;
+                    }
+
+                    var details = new Windows.AdminDataWindow(dialog, "Chi tiết · " + receipt.ReceiptCode, data.ImportDetailsItems,
+                        ("Sản phẩm", "ProductName", false, null), ("Số lượng", "Quantity", true, null),
+                        ("Giá nhập", "CostPrice", true, "{0:N0} đ"), ("Hạn dùng", "ExpiryDate", true, "dd/MM/yyyy"),
+                        ("Thành tiền", "SubTotal", true, "{0:N0} đ"));
+                    if (receipt.Status == "Nháp")
+                    {
+                        details.AddAction("Xác nhận nhập", async (_, _) => await ChangeDraftAsync(details, dialog, receipt, true));
+                        details.AddAction("Hủy phiếu nháp", async (_, _) => await ChangeDraftAsync(details, dialog, receipt, false));
+                    }
+                    details.ShowDialog();
+                }
+                finally
+                {
+                    action.IsEnabled = true;
+                }
+            });
+            dialog.ShowDialog();
+        }
+        finally
+        {
+            BtnReceipts.IsEnabled = true;
+        }
+    }
+
+    private async Task ChangeDraftAsync(Window details, Window list, ImportReceiptSummary receipt, bool confirm)
+    {
+        var action = confirm ? "Xác nhận nhập" : "Hủy phiếu nháp";
+        if (MessageBox.Show(details, $"{action} {receipt.ReceiptCode}? Hãy kiểm tra các dòng hàng trên phiếu trước khi tiếp tục.", action, MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+            return;
+
+        details.IsEnabled = false;
+        var (success, message) = await _apiService.ChangeDraftReceiptAsync(receipt.ImportReceiptId, confirm);
+        details.IsEnabled = true;
+        if (!success)
+        {
+            MessageBox.Show(details, message);
+            return;
+        }
+
+        MessageBox.Show(details, $"{action} thành công.");
+        details.Close();
+        list.Close();
     }
 }

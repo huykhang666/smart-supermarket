@@ -24,6 +24,11 @@ public partial class ProductsPage : Page
     {
         InitializeComponent();
         _isInitialized = true;
+        var role = AuthService.CurrentUser.Role ?? "Staff";
+        if (role.Equals("Admin", StringComparison.OrdinalIgnoreCase) || role.Equals("Manager", StringComparison.OrdinalIgnoreCase))
+        {
+            PnlAdminProductActions.Visibility = Visibility.Visible;
+        }
         Loaded += async (s, e) => await LoadProductsAsync();
     }
 
@@ -128,18 +133,53 @@ public partial class ProductsPage : Page
 
     private void BtnCreateImportOrder_Click(object sender, RoutedEventArgs e)
     {
-        if (Window.GetWindow(this) is EmployeeMainWindow mainWin)
-        {
-            mainWin.NavigateToImport();
-        }
+        var win = Window.GetWindow(this);
+        if (win is EmployeeMainWindow mainWin) mainWin.NavigateToImport();
+        else if (win is AdminMainWindow adminWin) adminWin.NavigateTo("Import");
     }
 
     private void BtnQuickAudit_Click(object sender, RoutedEventArgs e)
     {
-        if (Window.GetWindow(this) is EmployeeMainWindow mainWin)
+        var win = Window.GetWindow(this);
+        if (win is EmployeeMainWindow mainWin) mainWin.NavigateToAudit();
+        else if (win is AdminMainWindow adminWin) adminWin.NavigateTo("Audit");
+    }
+
+    private async void BtnAddProduct_Click(object sender, RoutedEventArgs e)
+    {
+        var dlg = new ProductEditDialog { Owner = Window.GetWindow(this) };
+        if (dlg.ShowDialog() == true) await LoadProductsAsync();
+    }
+
+    private async void BtnEditProduct_Click(object sender, RoutedEventArgs e)
+    {
+        if (DgvProducts.SelectedItem is not ProductItem prod)
         {
-            mainWin.NavigateToAudit();
+            MessageBox.Show("Vui lòng chọn một sản phẩm trong bảng để sửa.", "Thông báo", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
         }
+        var dlg = new ProductEditDialog(prod) { Owner = Window.GetWindow(this) };
+        if (dlg.ShowDialog() == true) await LoadProductsAsync();
+    }
+
+    private async void BtnDeleteProduct_Click(object sender, RoutedEventArgs e)
+    {
+        if (DgvProducts.SelectedItem is not ProductItem prod)
+        {
+            MessageBox.Show("Vui lòng chọn một sản phẩm trong bảng để xóa.", "Thông báo", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+        if (MessageBox.Show($"Xác nhận xóa sản phẩm [{prod.ProductName}]?", "Xóa sản phẩm", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
+            return;
+
+        var (ok, msg) = await _apiService.DeleteProductAsync(prod.ProductId);
+        if (!ok)
+        {
+            MessageBox.Show(msg, "Lỗi xóa sản phẩm", MessageBoxButton.OK, MessageBoxImage.Error);
+            return;
+        }
+        await LoadProductsAsync();
+        MessageBox.Show(msg, "Thành công", MessageBoxButton.OK, MessageBoxImage.Information);
     }
 
     private void BtnExportExpiryReport_Click(object sender, RoutedEventArgs e)

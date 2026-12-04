@@ -274,3 +274,135 @@ public class PosSettingsModel
 }
 
 public sealed record SupplierOption(int SupplierId, string SupplierName);
+
+public class CategoryTreeItem
+{
+    public int CategoryId { get; set; }
+    public string CategoryName { get; set; } = string.Empty;
+    public string Slug { get; set; } = string.Empty;
+    public string? Description { get; set; }
+    public int? ParentId { get; set; }
+    public int ProductCount { get; set; }
+    public bool IsActive { get; set; } = true;
+    public List<CategoryTreeItem> Children { get; set; } = new();
+}
+
+public class SupplierItem
+{
+    public int SupplierId { get; set; }
+    public string SupplierName { get; set; } = string.Empty;
+    public string ContactName { get; set; } = string.Empty;
+    public string Phone { get; set; } = string.Empty;
+    public string Email { get; set; } = string.Empty;
+    public string Address { get; set; } = string.Empty;
+    public byte Status { get; set; } = 1;
+    public string? TaxCode { get; set; }
+    public bool IsActive => Status == 1;
+    public int ProductCount { get; set; }
+    public string StatusLabel => IsActive ? "Đang hợp tác" : "Ngưng hợp tác";
+}
+
+public class AdminEmployeeItem
+{
+    public int EmployeeId { get; set; }
+    public string EmployeeCode { get; set; } = string.Empty;
+    public string FullName { get; set; } = string.Empty;
+    public string Phone { get; set; } = string.Empty;
+    public string Role { get; set; } = "Staff";
+    public string ShiftName { get; set; } = string.Empty;
+    public string Department { get; set; } = string.Empty;
+    public string Status { get; set; } = "Active";
+    public bool IsOnline { get; set; }
+    public string CurrentMachine { get; set; } = "N/A";
+    public string OnlineLabel => IsOnline ? "Online" : "Offline";
+}
+
+public class AdminUserAccountItem
+{
+    public int UserId { get; set; }
+    public string Username { get; set; } = string.Empty;
+    public string FullName { get; set; } = string.Empty;
+    public string Email { get; set; } = string.Empty;
+    public string PhoneNumber { get; set; } = string.Empty;
+    public string Role { get; set; } = "Staff";
+    public string Status { get; set; } = "Active";
+    public int? BranchId { get; set; }
+}
+
+public class OnlineWorkstationItem
+{
+    public int UserId { get; set; }
+    public string Username { get; set; } = string.Empty;
+    public string FullName { get; set; } = string.Empty;
+    public string Role { get; set; } = string.Empty;
+    public string WorkstationName { get; set; } = string.Empty;
+    public bool IsOnline { get; set; }
+    public int? ActiveSessionId { get; set; }
+    public string ActiveShiftName { get; set; } = string.Empty;
+    public decimal CurrentSessionRevenue { get; set; }
+    public int CurrentSessionOrdersCount { get; set; }
+    public string OnlineLabel => IsOnline ? "Đang Online" : "Offline";
+    public string FormattedRevenue => $"{CurrentSessionRevenue:N0} đ";
+}
+
+public class AttendanceItem
+{
+    public string EmployeeCode { get; set; } = string.Empty;
+    public string FullName { get; set; } = string.Empty;
+    public string ShiftName { get; set; } = string.Empty;
+    public string CheckIn { get; set; } = string.Empty;
+    public string CheckOut { get; set; } = string.Empty;
+    public string WorkingHours { get; set; } = string.Empty;
+    public int LateMinute { get; set; }
+    public string Status { get; set; } = string.Empty;
+}
+
+public class DiscountRuleItem
+{
+    public int RuleId { get; set; }
+    public string RuleName { get; set; } = string.Empty;
+    public int DaysBeforeExpiry { get; set; }
+    public decimal DiscountPercent { get; set; }
+    public bool IsActive { get; set; } = true;
+    public string FormattedDiscount => $"Giảm {DiscountPercent:0.#}%";
+    public string FormattedCondition => $"Còn ≤ {DaysBeforeExpiry} ngày";
+}
+
+public class ExpiringProductItem
+{
+    public int ProductId { get; set; }
+    public string ProductName { get; set; } = string.Empty;
+    public string Barcode { get; set; } = string.Empty;
+    public int DaysRemaining { get; set; }
+    public decimal OriginalPrice { get; set; }
+    public decimal SuggestedDiscountPercent { get; set; }
+    public decimal DiscountedPrice { get; set; }
+    public string FormattedOriginalPrice => $"{OriginalPrice:N0} đ";
+    public string FormattedDiscountedPrice => $"{DiscountedPrice:N0} đ";
+    public string FormattedDays => $"{DaysRemaining} ngày";
+}
+
+public class RevenueProfitSummary
+{
+    public int TotalOrders { get; set; }
+    public decimal TotalRevenue { get; set; }
+    public decimal TotalCost { get; set; }
+    public decimal TotalLoss { get; set; }
+    public decimal GrossProfit { get; set; }
+    public decimal ProfitMargin { get; set; }
+    public decimal AvgOrderValue { get; set; }
+    public decimal CashSales { get; set; }
+    public decimal QrSales { get; set; }
+    public decimal CardSales { get; set; }
+}
+
+public class BestSellerReportItem
+{
+    public int Rank { get; set; }
+    public string Barcode { get; set; } = string.Empty;
+    public string ProductName { get; set; } = string.Empty;
+    public string CategoryName { get; set; } = string.Empty;
+    public int TotalQuantity { get; set; }
+    public decimal TotalRevenue { get; set; }
+    public string FormattedRevenue => $"{TotalRevenue:N0} đ";
+}

@@ -107,12 +107,19 @@
                     </Button>
 
                     <!-- Xuất Báo Cáo CSV -->
-                    <Button Style="{StaticResource TechSecondaryBtn}" Click="BtnExportExpiryReport_Click">
+                    <Button Style="{StaticResource TechSecondaryBtn}" Click="BtnExportExpiryReport_Click" Margin="0,0,8,0">
                         <StackPanel Orientation="Horizontal">
                             <ui:SymbolIcon Symbol="Document24" FontSize="14" Foreground="{StaticResource SuccessBrush}" Margin="0,0,6,0"/>
                             <TextBlock Text="Xuất CSV kho"/>
                         </StackPanel>
                     </Button>
+
+                    <!-- Admin CRUD Actions -->
+                    <StackPanel x:Name="PnlAdminProductActions" Orientation="Horizontal" Visibility="Collapsed">
+                        <Button Style="{StaticResource TechPrimaryBtn}" Content="+ Thêm SP" Click="BtnAddProduct_Click" Margin="0,0,6,0"/>
+                        <Button Style="{StaticResource TechSecondaryBtn}" Content="Sửa SP" Click="BtnEditProduct_Click" Margin="0,0,6,0"/>
+                        <Button Style="{StaticResource TechDangerBtn}" Content="Xóa SP" Click="BtnDeleteProduct_Click"/>
+                    </StackPanel>
                 </StackPanel>
             </Grid>
         </Border>

@@ -35,6 +35,8 @@
                             <TextBlock Text="Xóa danh sách"/>
                         </StackPanel>
                     </Button>
+                    <Button x:Name="BtnReceipts" Style="{StaticResource TechSecondaryBtn}" Content="Phiếu nhập gần đây"
+                            Margin="0,0,8,0" Click="BtnReceipts_Click"/>
                     <Button x:Name="BtnConfirmImport" Style="{StaticResource TechSuccessBtn}" Click="BtnConfirmImport_Click">
                         <StackPanel Orientation="Horizontal">
                             <ui:SymbolIcon Symbol="CheckmarkCircle24" FontSize="15" Foreground="White" Margin="0,0,6,0"/>

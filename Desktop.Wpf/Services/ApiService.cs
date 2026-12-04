@@ -13,7 +13,7 @@ using SmartSupermarket.POS.Models;
 
 namespace SmartSupermarket.POS.Services;
 
-public class ApiService
+public partial class ApiService
 {
     private static readonly HttpClient _httpClient = new() { Timeout = TimeSpan.FromSeconds(12) };
     private static readonly HttpClient _aiHttpClient = new() { Timeout = TimeSpan.FromSeconds(90) };
@@ -884,7 +884,7 @@ public class ApiService
         var list = new List<ImportReceiptSummary>();
         try
         {
-            using var req = CreateRequest(HttpMethod.Get, $"{BaseUrl}/api/import-receipts?page=1&pageSize=20");
+            using var req = CreateRequest(HttpMethod.Get, $"{BaseUrl}/api/import-receipts?page=1&pageSize=20{ReportBranchFilter}");
             var res = await _httpClient.SendAsync(req);
             var body = await res.Content.ReadAsStringAsync();
             if (!res.IsSuccessStatusCode)
@@ -899,9 +899,10 @@ public class ApiService
                     {
                         ImportReceiptId = el.TryGetProperty("importReceiptId", out var id) ? id.GetInt32() : 0,
                         ReceiptCode = el.TryGetProperty("receiptCode", out var rc) ? rc.GetString() ?? "" : "",
-                        SupplierName = el.TryGetProperty("supplierName", out var sn) ? sn.GetString() ?? "" : "",
+                        SupplierName = el.TryGetProperty("supplier", out var supplier) && supplier.ValueKind == JsonValueKind.Object
+                            && supplier.TryGetProperty("supplierName", out var sn) ? sn.GetString() ?? "" : "",
                         Status = el.TryGetProperty("status", out var st) ? st.ToString() : "",
-                        CreatedAt = el.TryGetProperty("createdAt", out var ca) && DateTime.TryParse(ca.GetString(), out var dt) ? dt.ToLocalTime() : DateTime.Now
+                        CreatedAt = el.TryGetProperty("importDate", out var ca) && DateTime.TryParse(ca.GetString(), out var dt) ? dt.ToLocalTime() : default
                     });
                 }
             }
@@ -915,6 +916,7 @@ public class ApiService
 
     public async Task<(bool Success, string Message, int ReceiptId)> SubmitImportItemsAsync(int supplierId, string note, List<ImportScanItem> items)
     {
+        int receiptId = 0;
         try
         {
             using var createReq = CreateRequest(HttpMethod.Post, $"{BaseUrl}/api/import-receipts", new
@@ -928,7 +930,6 @@ public class ApiService
             if (!createRes.IsSuccessStatusCode)
                 return (false, ExtractErrorMessage(createBody, (int)createRes.StatusCode), 0);
 
-            int receiptId = 0;
             using (var doc = JsonDocument.Parse(createBody))
             {
                 if (doc.RootElement.TryGetProperty("data", out var data) && data.TryGetProperty("importReceiptId", out var idProp))
@@ -965,7 +966,7 @@ public class ApiService
         }
         catch (Exception ex)
         {
-            return (false, $"Lỗi xác nhận nhập kho: {ex.Message}", 0);
+            return (false, $"Lỗi xác nhận nhập kho: {ex.Message}", receiptId);
         }
     }
 
