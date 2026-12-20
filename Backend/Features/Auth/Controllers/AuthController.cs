@@ -111,6 +111,29 @@ public class AuthController : ControllerBase
         }
     }
 
+    [HttpPut("profile")]
+    [Authorize]
+    public async Task<IActionResult> UpdateProfile([FromBody] UpdateMyProfileRequest request)
+    {
+        var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+        if (!int.TryParse(userIdClaim, out int userId))
+            return Unauthorized(ApiResult<UserProfileResponse>.Failure("Mã định danh Token không hợp lệ."));
+
+        try
+        {
+            var profile = await _authService.UpdateMyProfileAsync(userId, request);
+            return Ok(ApiResult<UserProfileResponse>.Success(profile, "Cập nhật hồ sơ thành công."));
+        }
+        catch (KeyNotFoundException ex)
+        {
+            return NotFound(ApiResult<UserProfileResponse>.Failure(ex.Message));
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(ApiResult<UserProfileResponse>.Failure(ex.Message));
+        }
+    }
+
     /// <summary>
     /// Đổi mật khẩu tài khoản hiện tại (Yêu cầu Token)
     /// </summary>

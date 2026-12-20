@@ -28,11 +28,10 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
     {
-        // Register EF Core DbContext with PostgreSQL
+        // Runtime uses the configured PostgreSQL database, matching appsettings and migrations.
         var connectionString = configuration.GetConnectionString("DefaultConnection");
         services.AddDbContext<AppDbContext>(options =>
-            options.UseInMemoryDatabase("SmartSupermarketDb")
-                   .ConfigureWarnings(w => w.Ignore(Microsoft.EntityFrameworkCore.Diagnostics.RelationalEventId.PendingModelChangesWarning)));
+            options.UseNpgsql(connectionString));
 
         // Register Security Services & JWT Authentication / Authorization
         services.AddJwtAuthentication(configuration);

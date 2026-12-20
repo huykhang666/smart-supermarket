@@ -173,13 +173,16 @@ public class ShiftSessionService : IShiftSessionService
         return await BuildSessionResponseAsync(session, cancellationToken);
     }
 
-    public async Task<List<ShiftSessionResponse>> GetSessionHistoryAsync(int branchId, DateTime? fromDate = null, DateTime? toDate = null, CancellationToken cancellationToken = default)
+    public async Task<List<ShiftSessionResponse>> GetSessionHistoryAsync(int branchId, DateTime? fromDate = null, DateTime? toDate = null, CancellationToken cancellationToken = default, int? employeeId = null)
     {
         var query = _context.ShiftSessions
             .Include(s => s.Shift)
             .Include(s => s.Employee)
             .Include(s => s.ManagerApprovedBy)
             .Where(s => s.BranchId == branchId);
+
+        if (employeeId.HasValue)
+            query = query.Where(s => s.EmployeeId == employeeId.Value);
 
         if (fromDate.HasValue)
         {
@@ -291,7 +294,7 @@ public class ShiftSessionService : IShiftSessionService
     {
         var orders = await _context.Orders
             .Include(o => o.Customer)
-                .ThenInclude(c => c.User)
+                .ThenInclude(c => c!.User)
             .Include(o => o.Payments)
             .Where(o => o.ShiftSessionId == sessionId)
             .OrderByDescending(o => o.OrderDate)

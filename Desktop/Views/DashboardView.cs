@@ -25,7 +25,7 @@ public class DashboardView : UserControl
     private Label lblAiAnalysisBody = null!;
 
     private readonly HttpClient _httpClient = new();
-    private readonly string _apiBaseUrl = "http://localhost:5137";
+    private readonly string _apiBaseUrl = AppTheme.ApiBaseUrl;
 
     public DashboardView()
     {

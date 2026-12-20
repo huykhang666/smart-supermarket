@@ -14,6 +14,7 @@ public interface IAuthService
     Task<AuthResponse> RegisterAsync(RegisterRequest request);
     Task<AuthResponse> RefreshTokenAsync(RefreshTokenRequest request);
     Task<UserProfileResponse> GetProfileAsync(int userId);
+    Task<UserProfileResponse> UpdateMyProfileAsync(int userId, UpdateMyProfileRequest request);
     Task<UserProfileResponse> CreateStaffAsync(CreateStaffRequest request);
     Task<PagedResult<UserProfileResponse>> GetUsersPagedAsync(UserRole? role, int? branchId, string? search, int page, int pageSize);
     Task<UserProfileResponse> UpdateUserAsync(int userId, UpdateUserRequest request);
@@ -191,6 +192,28 @@ public class AuthService : IAuthService
             throw new KeyNotFoundException("Không tìm thấy thông tin người dùng.");
         }
 
+        return MapToUserProfileResponse(user);
+    }
+
+    public async Task<UserProfileResponse> UpdateMyProfileAsync(int userId, UpdateMyProfileRequest request)
+    {
+        var user = await _userRepository.GetByIdAsync(userId);
+        if (user == null) throw new KeyNotFoundException("Không tìm thấy thông tin người dùng.");
+
+        var email = request.Email?.Trim();
+        if (!string.IsNullOrWhiteSpace(email))
+        {
+            var existing = await _userRepository.GetByEmailAsync(email);
+            if (existing != null && existing.UserId != userId)
+                throw new InvalidOperationException("Email này đã được sử dụng.");
+            user.Email = email;
+        }
+
+        user.FullName = request.FullName.Trim();
+        user.PhoneNumber = string.IsNullOrWhiteSpace(request.PhoneNumber) ? null : request.PhoneNumber.Trim();
+        user.UpdatedAt = DateTime.UtcNow;
+        _userRepository.UpdateUser(user);
+        await _userRepository.SaveChangesAsync();
         return MapToUserProfileResponse(user);
     }
 

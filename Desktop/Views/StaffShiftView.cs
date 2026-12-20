@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Net.Http;
 using System.Net.Http.Json;
+using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
@@ -37,6 +38,7 @@ public class StaffShiftView : UserControl
     private Button btnCloseShift = null!;
     private Button btnPrintReport = null!;
     private Button btnRefreshData = null!;
+    private Button btnMyHistory = null!;
     private DataGridView _dgvOrdersInShift = null!;
 
     private readonly HttpClient _httpClient = new();
@@ -108,9 +110,21 @@ public class StaffShiftView : UserControl
         AppTheme.ApplySecondaryButton(btnRefreshData, radius: 6);
         btnRefreshData.Click += async (s, e) => await LoadCurrentSessionAsync();
 
+        btnMyHistory = new Button
+        {
+            Text = "Lịch sử ca của tôi",
+            Size = new Size(160, 34),
+            Location = new Point(this.Width - 360, 10),
+            Anchor = AnchorStyles.Top | AnchorStyles.Right,
+            Cursor = Cursors.Hand
+        };
+        AppTheme.ApplySecondaryButton(btnMyHistory, radius: 6);
+        btnMyHistory.Click += async (s, e) => await ShowMyShiftHistoryAsync();
+
         pnlHeader.Controls.Add(lblTitle);
         pnlHeader.Controls.Add(lblSub);
         pnlHeader.Controls.Add(btnRefreshData);
+        pnlHeader.Controls.Add(btnMyHistory);
 
         // --- 2. Main 2-Column Grid ---
         var pnlMain = new TableLayoutPanel
@@ -583,6 +597,47 @@ public class StaffShiftView : UserControl
         finally
         {
             btnRefreshData.Enabled = true;
+        }
+    }
+
+    private async Task ShowMyShiftHistoryAsync()
+    {
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Get, $"{_apiBaseUrl}/api/v1/shifts/sessions/my-history?branchId=1");
+            if (!string.IsNullOrWhiteSpace(CurrentSession.Token))
+                request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", CurrentSession.Token);
+            using var response = await _httpClient.SendAsync(request);
+            var json = await response.Content.ReadAsStringAsync();
+            if (!response.IsSuccessStatusCode)
+            {
+                MessageBox.Show("Không tải được lịch sử ca của tài khoản hiện tại. Hãy đăng nhập lại và kiểm tra kết nối API.", "Lịch sử ca", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            using var doc = JsonDocument.Parse(json);
+            var rows = new List<(string Start, string End, string Status, string Orders, string Revenue)>();
+            if (doc.RootElement.TryGetProperty("data", out var data) && data.ValueKind == JsonValueKind.Array)
+            {
+                foreach (var item in data.EnumerateArray())
+                {
+                    string Read(string key) => item.TryGetProperty(key, out var value) ? value.ToString() : "";
+                    string start = DateTime.TryParse(Read("startTime"), out var dt) ? dt.ToLocalTime().ToString("dd/MM/yyyy HH:mm") : Read("startTime");
+                    string end = DateTime.TryParse(Read("endTime"), out var de) ? de.ToLocalTime().ToString("dd/MM/yyyy HH:mm") : "Đang mở";
+                    rows.Add((start, end, Read("status"), Read("totalOrdersCount"), Read("totalRevenue")));
+                }
+            }
+
+            using var dialog = new Form { Text = $"Lịch sử ca — {CurrentSession.FullName}", StartPosition = FormStartPosition.CenterParent, Size = new Size(820, 420), MinimumSize = new Size(650, 300) };
+            var grid = new DataGridView { Dock = DockStyle.Fill, ReadOnly = true, AllowUserToAddRows = false, AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill, RowHeadersVisible = false };
+            grid.Columns.Add("Start", "Bắt đầu"); grid.Columns.Add("End", "Kết thúc"); grid.Columns.Add("Status", "Trạng thái"); grid.Columns.Add("Orders", "Số hóa đơn"); grid.Columns.Add("Revenue", "Doanh thu");
+            foreach (var row in rows) grid.Rows.Add(row.Start, row.End, row.Status, row.Orders, row.Revenue);
+            dialog.Controls.Add(grid);
+            dialog.ShowDialog(this);
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show($"Không thể tải lịch sử ca: {ex.Message}", "Lịch sử ca", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 
