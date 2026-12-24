@@ -1,0 +1,224 @@
+<Page x:Class="SmartSupermarket.POS.Views.Pages.InventoryPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+      Title="Quản Lý Tồn Kho &amp; HSD"
+      Background="{StaticResource AppBackgroundBrush}"
+      TextOptions.TextFormattingMode="Display"
+      TextOptions.TextRenderingMode="ClearType"
+      TextOptions.TextHintingMode="Fixed"
+      UseLayoutRounding="True"
+      SnapsToDevicePixels="True"
+      FontFamily="Segoe UI, Inter, Arial">
+
+    <Page.Resources>
+        <Style TargetType="DataGridRow" BasedOn="{StaticResource TechDataGridRow}"/>
+        <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource TechDataGridHeader}"/>
+        <Style x:Key="CenterHeaderStyle" TargetType="DataGridColumnHeader" BasedOn="{StaticResource TechCenterDataGridHeader}"/>
+        <Style TargetType="DataGridCell">
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="12,0"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+    </Page.Resources>
+
+    <Grid Background="{StaticResource AppBackgroundBrush}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1" Padding="20,14">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,12,0">
+                    <TextBlock Text="Quản Lý Tồn Kho &amp; Lô Hàng Hạn Sử Dụng" FontSize="20" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock Text="Giám sát định mức tồn kho an toàn, lô cận hạn, vị trí kệ và lối vào kiểm kê nhanh"
+                               FontSize="13" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,3,0,0" TextTrimming="CharacterEllipsis"/>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Style="{StaticResource TechSecondaryBtn}" Margin="0,0,8,0" Content="Làm mới" Click="BtnRefresh_Click"/>
+                    <Button Style="{StaticResource TechSecondaryBtn}" Margin="0,0,8,0" Content="Kiểm kê nhanh" Click="BtnQuickAudit_Click"/>
+                    <Button Style="{StaticResource TechPrimaryBtn}" Content="Xuất CSV tồn kho" Click="BtnExportCsv_Click"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <UniformGrid Grid.Row="1" Columns="4" Margin="20,14,20,10">
+            <Border Style="{StaticResource TechCard}" Padding="14,12" Margin="0,0,6,0">
+                <StackPanel>
+                    <TextBlock Text="TỔNG MẶT HÀNG" FontSize="11" FontWeight="Bold" Foreground="{StaticResource Primary600Brush}"/>
+                    <TextBlock x:Name="TxtTotalSku" Text="0" FontSize="20" FontWeight="Bold" Foreground="{StaticResource Primary600Brush}" Margin="0,4,0,0"/>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource TechCard}" Padding="14,12" Margin="3,0,3,0">
+                <StackPanel>
+                    <TextBlock Text="ĐỦ HÀNG (≥ 10)" FontSize="11" FontWeight="Bold" Foreground="{StaticResource SuccessBrush}"/>
+                    <TextBlock x:Name="TxtInStock" Text="0" FontSize="20" FontWeight="Bold" Foreground="{StaticResource SuccessBrush}" Margin="0,4,0,0"/>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource TechCard}" Padding="14,12" Margin="3,0,3,0">
+                <StackPanel>
+                    <TextBlock Text="SẮP HẾT (&lt; 10)" FontSize="11" FontWeight="Bold" Foreground="{StaticResource WarningBrush}"/>
+                    <TextBlock x:Name="TxtLowStock" Text="0" FontSize="20" FontWeight="Bold" Foreground="{StaticResource WarningBrush}" Margin="0,4,0,0"/>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource TechCard}" Padding="14,12" Margin="6,0,0,0">
+                <StackPanel>
+                    <TextBlock Text="HẾT HÀNG / CẬN HSD" FontSize="11" FontWeight="Bold" Foreground="{StaticResource DangerBrush}"/>
+                    <TextBlock x:Name="TxtAlertCount" Text="0" FontSize="20" FontWeight="Bold" Foreground="{StaticResource DangerBrush}" Margin="0,4,0,0"/>
+                </StackPanel>
+            </Border>
+        </UniformGrid>
+
+        <Border Grid.Row="2" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,1" Padding="20,10">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="280"/>
+                    <ColumnDefinition Width="10"/>
+                    <ColumnDefinition Width="180"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <Border Grid.Column="0" Style="{StaticResource ModernInputContainer}" Height="38" Padding="10,0">
+                    <TextBox x:Name="TxtSearch" Style="{StaticResource CleanGhostTextBox}" TextChanged="TxtSearch_TextChanged"/>
+                </Border>
+
+                <Border Grid.Column="2" Background="{StaticResource SurfaceSecondaryBrush}" BorderBrush="{StaticResource BorderStrongBrush}" BorderThickness="1" CornerRadius="8" Height="38">
+                    <ComboBox x:Name="CbStockStatus" Background="Transparent" BorderThickness="0" Foreground="{StaticResource TextPrimaryBrush}" FontSize="13" Padding="10,0" VerticalContentAlignment="Center" SelectionChanged="CbStockStatus_SelectionChanged">
+                        <ComboBoxItem Content="Tất cả tồn kho" Tag="ALL" IsSelected="True"/>
+                        <ComboBoxItem Content="Đủ hàng (≥ 10)" Tag="IN_STOCK"/>
+                        <ComboBoxItem Content="Sắp hết (&lt; 10)" Tag="LOW_STOCK"/>
+                        <ComboBoxItem Content="Hết hàng (= 0)" Tag="OUT_OF_STOCK"/>
+                    </ComboBox>
+                </Border>
+
+                <StackPanel Grid.Column="4" Orientation="Horizontal">
+                    <Button x:Name="BtnTabStock" Style="{StaticResource TechPrimaryBtn}" Height="34" Content="Danh sách tồn" Click="BtnTab_Click" Tag="0" Margin="0,0,6,0"/>
+                    <Button x:Name="BtnTabBatches" Style="{StaticResource TechSecondaryBtn}" Height="34" Content="Lô hàng &amp; HSD" Click="BtnTab_Click" Tag="1"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <Border Grid.Row="3" Background="{StaticResource SurfaceSecondaryBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1" Padding="20,7">
+            <TextBlock x:Name="TxtStatus" Text="Đang tải dữ liệu tồn kho..." FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}"/>
+        </Border>
+
+        <Border Grid.Row="4" Style="{StaticResource TechCard}" Margin="20,12,20,16" Padding="16">
+            <Grid>
+                <DataGrid x:Name="DgvStock" AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True"
+                          HeadersVisibility="Column" GridLinesVisibility="None" RowHeight="46" FontSize="13" Background="Transparent" BorderThickness="0">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="MÃ VẠCH" Binding="{Binding Barcode}" Width="1.3*" MinWidth="125" HeaderStyle="{StaticResource CenterHeaderStyle}">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="TextAlignment" Value="Center"/>
+                                    <Setter Property="FontWeight" Value="SemiBold"/>
+                                    <Setter Property="Foreground" Value="{StaticResource Primary600Brush}"/>
+                                    <Setter Property="VerticalAlignment" Value="Center"/>
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Header="TÊN SẢN PHẨM" Binding="{Binding ProductName}" Width="2.6*" MinWidth="210">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Padding" Value="10,0,0,0"/>
+                                    <Setter Property="FontWeight" Value="SemiBold"/>
+                                    <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                                    <Setter Property="ToolTip" Value="{Binding ProductName}"/>
+                                    <Setter Property="VerticalAlignment" Value="Center"/>
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Header="ĐƠN GIÁ" Binding="{Binding FormattedPrice}" Width="1.2*" MinWidth="115" HeaderStyle="{StaticResource CenterHeaderStyle}">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="TextAlignment" Value="Center"/>
+                                    <Setter Property="FontWeight" Value="Bold"/>
+                                    <Setter Property="VerticalAlignment" Value="Center"/>
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Header="TỒN KHO" Binding="{Binding FormattedStock}" Width="1.1*" MinWidth="105" HeaderStyle="{StaticResource CenterHeaderStyle}">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="TextAlignment" Value="Center"/>
+                                    <Setter Property="FontWeight" Value="SemiBold"/>
+                                    <Setter Property="VerticalAlignment" Value="Center"/>
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Header="TRẠNG THÁI" Binding="{Binding StockStatusLabel}" Width="1.1*" MinWidth="110" HeaderStyle="{StaticResource CenterHeaderStyle}">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="TextAlignment" Value="Center"/>
+                                    <Setter Property="FontWeight" Value="SemiBold"/>
+                                    <Setter Property="VerticalAlignment" Value="Center"/>
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+
+                <DataGrid x:Name="DgvBatches" Visibility="Collapsed" AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True"
+                          HeadersVisibility="Column" GridLinesVisibility="None" RowHeight="46" FontSize="13" Background="Transparent" BorderThickness="0">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="MÃ LÔ" Binding="{Binding BatchCode}" Width="1.1*" MinWidth="110" HeaderStyle="{StaticResource CenterHeaderStyle}">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="TextAlignment" Value="Center"/>
+                                    <Setter Property="FontWeight" Value="SemiBold"/>
+                                    <Setter Property="Foreground" Value="{StaticResource Primary600Brush}"/>
+                                    <Setter Property="VerticalAlignment" Value="Center"/>
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Header="SẢN PHẨM" Binding="{Binding ProductName}" Width="2.4*" MinWidth="200">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Padding" Value="10,0,0,0"/>
+                                    <Setter Property="FontWeight" Value="SemiBold"/>
+                                    <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                                    <Setter Property="ToolTip" Value="{Binding ProductName}"/>
+                                    <Setter Property="VerticalAlignment" Value="Center"/>
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Header="SỐ LƯỢNG" Binding="{Binding Quantity}" Width="1.0*" MinWidth="100" HeaderStyle="{StaticResource CenterHeaderStyle}">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="TextAlignment" Value="Center"/>
+                                    <Setter Property="VerticalAlignment" Value="Center"/>
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Header="HẠN DÙNG" Binding="{Binding ExpiryDate}" Width="1.1*" MinWidth="110" HeaderStyle="{StaticResource CenterHeaderStyle}">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="TextAlignment" Value="Center"/>
+                                    <Setter Property="VerticalAlignment" Value="Center"/>
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Header="VỊ TRÍ KỆ" Binding="{Binding Location}" Width="1.2*" MinWidth="115" HeaderStyle="{StaticResource CenterHeaderStyle}">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="TextAlignment" Value="Center"/>
+                                    <Setter Property="VerticalAlignment" Value="Center"/>
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Header="TRẠNG THÁI HSD" Binding="{Binding Status}" Width="1.6*" MinWidth="150"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Grid>
+        </Border>
+    </Grid>
+</Page>

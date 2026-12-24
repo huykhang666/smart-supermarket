@@ -1,0 +1,329 @@
+<Page x:Class="SmartSupermarket.POS.Views.Pages.PromotionsPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+      Title="Khuyến Mãi &amp; Giảm Giá"
+      Background="{StaticResource AppBackgroundBrush}"
+      TextOptions.TextFormattingMode="Display"
+      TextOptions.TextRenderingMode="ClearType"
+      TextOptions.TextHintingMode="Fixed"
+      UseLayoutRounding="True"
+      SnapsToDevicePixels="True"
+      FontFamily="Segoe UI, Inter, Arial">
+
+    <Page.Resources>
+        <Style TargetType="DataGridRow" BasedOn="{StaticResource TechDataGridRow}"/>
+        <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource TechDataGridHeader}"/>
+        <Style x:Key="CenterHeaderStyle" TargetType="DataGridColumnHeader" BasedOn="{StaticResource TechCenterDataGridHeader}"/>
+        <Style TargetType="DataGridCell">
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="12,0"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Style.Triggers>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="Transparent"/>
+                    <Setter Property="Foreground" Value="{StaticResource Primary800Brush}"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+    </Page.Resources>
+
+    <Grid Background="{StaticResource AppBackgroundBrush}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1" Padding="20,14">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,12,0">
+                    <TextBlock Text="Quản Lý Khuyến Mãi, Voucher &amp; Giảm Giá Cận Hạn" FontSize="20" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock Text="Quản lý mã giảm giá POS và quy tắc tự động xả hàng cận date"
+                               FontSize="13" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,3,0,0" TextTrimming="CharacterEllipsis"/>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Style="{StaticResource TechSecondaryBtn}" Margin="0,0,8,0" Content="Làm mới" Click="BtnRefresh_Click"/>
+                    <Button Style="{StaticResource TechSecondaryBtn}" Content="Xuất CSV" Click="BtnExportCsv_Click"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <Border Grid.Row="1" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1" Padding="20,10">
+            <StackPanel Orientation="Horizontal">
+                <Button x:Name="BtnTabPromos" Style="{StaticResource TechPrimaryBtn}" Height="34" Content="Chương trình &amp; Voucher" Click="BtnTab_Click" Tag="0" Margin="0,0,8,0"/>
+                <Button x:Name="BtnTabExpiring" Style="{StaticResource TechSecondaryBtn}" Height="34" Content="Quy tắc &amp; Hàng cận hạn" Click="BtnTab_Click" Tag="1"/>
+            </StackPanel>
+        </Border>
+
+        <Border Grid.Row="2" Background="{StaticResource SurfaceSecondaryBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1" Padding="20,7">
+            <TextBlock x:Name="TxtStatus" Text="Đang tải dữ liệu khuyến mãi..." FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap"/>
+        </Border>
+
+        <Grid Grid.Row="3" Margin="20,14,20,18">
+            <!-- Tab 0: Promotions -->
+            <Grid x:Name="PnlPromotions">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="1.45*"/>
+                    <ColumnDefinition Width="16"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <Border Grid.Column="0" Style="{StaticResource TechCard}" Padding="16">
+                    <Grid>
+                        <DataGrid x:Name="DgvPromotions" AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True"
+                                  HeadersVisibility="Column" GridLinesVisibility="None" RowHeight="46" FontSize="13" Background="Transparent" BorderThickness="0">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="MÃ CODE" Binding="{Binding PromotionCode}" Width="1.1*" MinWidth="110" HeaderStyle="{StaticResource CenterHeaderStyle}">
+                                    <DataGridTextColumn.ElementStyle>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="TextAlignment" Value="Center"/>
+                                            <Setter Property="FontWeight" Value="Bold"/>
+                                            <Setter Property="Foreground" Value="{StaticResource Primary600Brush}"/>
+                                            <Setter Property="VerticalAlignment" Value="Center"/>
+                                        </Style>
+                                    </DataGridTextColumn.ElementStyle>
+                                </DataGridTextColumn>
+                                <DataGridTextColumn Header="TÊN CHƯƠNG TRÌNH" Binding="{Binding PromotionName}" Width="2.1*" MinWidth="180">
+                                    <DataGridTextColumn.ElementStyle>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Padding" Value="10,0,0,0"/>
+                                            <Setter Property="FontWeight" Value="SemiBold"/>
+                                            <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+                                            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                                            <Setter Property="ToolTip" Value="{Binding PromotionName}"/>
+                                            <Setter Property="VerticalAlignment" Value="Center"/>
+                                        </Style>
+                                    </DataGridTextColumn.ElementStyle>
+                                </DataGridTextColumn>
+                                <DataGridTextColumn Header="MỨC GIẢM" Binding="{Binding DiscountDisplay}" Width="1.3*" MinWidth="125" HeaderStyle="{StaticResource CenterHeaderStyle}">
+                                    <DataGridTextColumn.ElementStyle>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="TextAlignment" Value="Center"/>
+                                            <Setter Property="FontWeight" Value="Bold"/>
+                                            <Setter Property="Foreground" Value="{StaticResource SuccessBrush}"/>
+                                            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                                            <Setter Property="ToolTip" Value="{Binding DiscountDisplay}"/>
+                                            <Setter Property="VerticalAlignment" Value="Center"/>
+                                            <Setter Property="Typography.NumeralAlignment" Value="Tabular"/>
+                                        </Style>
+                                    </DataGridTextColumn.ElementStyle>
+                                </DataGridTextColumn>
+                                <DataGridTextColumn Header="ĐIỀU KIỆN" Binding="{Binding ConditionDisplay}" Width="1.5*" MinWidth="145">
+                                    <DataGridTextColumn.ElementStyle>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Padding" Value="10,0,0,0"/>
+                                            <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
+                                            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                                            <Setter Property="ToolTip" Value="{Binding ConditionDisplay}"/>
+                                            <Setter Property="VerticalAlignment" Value="Center"/>
+                                        </Style>
+                                    </DataGridTextColumn.ElementStyle>
+                                </DataGridTextColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                        <TextBlock x:Name="TxtPromosEmpty" Text="Chưa có chương trình khuyến mãi nào."
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="13" Foreground="{StaticResource TextMutedBrush}" Visibility="Collapsed"/>
+                    </Grid>
+                </Border>
+
+                <Border Grid.Column="2" Style="{StaticResource TechCard}" Padding="18">
+                    <StackPanel>
+                        <TextBlock Text="Tạo Chương Trình Khuyến Mãi" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,12"/>
+
+                        <TextBlock Text="Mã Voucher (*):" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
+                        <Border Style="{StaticResource ModernInputContainer}" Height="36" Padding="10,0" Margin="0,0,0,10">
+                            <TextBox x:Name="TxtPromoCode" Style="{StaticResource CleanGhostTextBox}"/>
+                        </Border>
+
+                        <TextBlock Text="Tên chương trình (*):" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
+                        <Border Style="{StaticResource ModernInputContainer}" Height="36" Padding="10,0" Margin="0,0,0,10">
+                            <TextBox x:Name="TxtPromoName" Style="{StaticResource CleanGhostTextBox}"/>
+                        </Border>
+
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="10"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="Loại giảm:" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
+                                <Border Background="{StaticResource SurfaceSecondaryBrush}" BorderBrush="{StaticResource BorderStrongBrush}" BorderThickness="1" CornerRadius="8" Height="36">
+                                    <ComboBox x:Name="CbPromoType" Background="Transparent" BorderThickness="0" Foreground="{StaticResource TextPrimaryBrush}" FontSize="12.5" Padding="8,0" VerticalContentAlignment="Center">
+                                        <ComboBoxItem Content="Phần trăm (%)" Tag="Percentage" IsSelected="True"/>
+                                        <ComboBoxItem Content="Số tiền (VNĐ)" Tag="FixedAmount"/>
+                                    </ComboBox>
+                                </Border>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="Giá trị giảm:" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
+                                <Border Style="{StaticResource ModernInputContainer}" Height="36" Padding="10,0">
+                                    <TextBox x:Name="TxtPromoVal" Text="10" Style="{StaticResource CleanGhostTextBox}" FontWeight="Bold"/>
+                                </Border>
+                            </StackPanel>
+                        </Grid>
+
+                        <TextBlock Text="Đơn tối thiểu (VNĐ):" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
+                        <Border Style="{StaticResource ModernInputContainer}" Height="36" Padding="10,0" Margin="0,0,0,14">
+                            <TextBox x:Name="TxtMinOrder" Text="100000" Style="{StaticResource CleanGhostTextBox}"/>
+                        </Border>
+
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                            <Button Style="{StaticResource TechDangerBtn}" Content="Xóa mã chọn" Click="BtnDeletePromo_Click" Margin="0,0,8,0"/>
+                            <Button Style="{StaticResource TechPrimaryBtn}" Content="Tạo khuyến mãi" Click="BtnCreatePromo_Click"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- Tab 1: Expiring Discount Rules -->
+            <Grid x:Name="PnlExpiring" Visibility="Collapsed">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="16"/>
+                    <ColumnDefinition Width="1.25*"/>
+                </Grid.ColumnDefinitions>
+
+                <Border Grid.Column="0" Style="{StaticResource TechCard}" Padding="16">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <TextBlock Text="Quy Tắc Giảm Giá Cận Hạn" FontSize="14.5" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,10"/>
+                        <Grid Grid.Row="1">
+                            <DataGrid x:Name="DgvRules" AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True"
+                                      HeadersVisibility="Column" GridLinesVisibility="None" RowHeight="44" FontSize="13" Background="Transparent" BorderThickness="0">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="TÊN QUY TẮC" Binding="{Binding RuleName}" Width="1.8*" MinWidth="150">
+                                        <DataGridTextColumn.ElementStyle>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Padding" Value="10,0,0,0"/>
+                                                <Setter Property="FontWeight" Value="SemiBold"/>
+                                                <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                                                <Setter Property="ToolTip" Value="{Binding RuleName}"/>
+                                                <Setter Property="VerticalAlignment" Value="Center"/>
+                                            </Style>
+                                        </DataGridTextColumn.ElementStyle>
+                                    </DataGridTextColumn>
+                                    <DataGridTextColumn Header="ĐIỀU KIỆN" Binding="{Binding FormattedCondition}" Width="1.1*" MinWidth="115" HeaderStyle="{StaticResource CenterHeaderStyle}">
+                                        <DataGridTextColumn.ElementStyle>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="TextAlignment" Value="Center"/>
+                                                <Setter Property="VerticalAlignment" Value="Center"/>
+                                            </Style>
+                                        </DataGridTextColumn.ElementStyle>
+                                    </DataGridTextColumn>
+                                    <DataGridTextColumn Header="MỨC GIẢM" Binding="{Binding FormattedDiscount}" Width="1.0*" MinWidth="105" HeaderStyle="{StaticResource CenterHeaderStyle}">
+                                        <DataGridTextColumn.ElementStyle>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="TextAlignment" Value="Center"/>
+                                                <Setter Property="FontWeight" Value="Bold"/>
+                                                <Setter Property="Foreground" Value="{StaticResource SuccessBrush}"/>
+                                                <Setter Property="VerticalAlignment" Value="Center"/>
+                                            </Style>
+                                        </DataGridTextColumn.ElementStyle>
+                                    </DataGridTextColumn>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                            <TextBlock x:Name="TxtRulesEmpty" Text="Chưa có quy tắc giảm giá cận hạn."
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="13" Foreground="{StaticResource TextMutedBrush}" Visibility="Collapsed"/>
+                        </Grid>
+                        <StackPanel Grid.Row="2" Margin="0,12,0,0">
+                            <Grid Margin="0,0,0,8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="8"/>
+                                    <ColumnDefinition Width="75"/>
+                                    <ColumnDefinition Width="8"/>
+                                    <ColumnDefinition Width="75"/>
+                                </Grid.ColumnDefinitions>
+                                <Border Grid.Column="0" Style="{StaticResource ModernInputContainer}" Height="36" Padding="8,0">
+                                    <TextBox x:Name="TxtRuleName" Text="Xả hàng cận date" Style="{StaticResource CleanGhostTextBox}"/>
+                                </Border>
+                                <Border Grid.Column="2" Style="{StaticResource ModernInputContainer}" Height="36" Padding="8,0">
+                                    <TextBox x:Name="TxtRuleDays" Text="7" Style="{StaticResource CleanGhostTextBox}" TextAlignment="Center"/>
+                                </Border>
+                                <Border Grid.Column="4" Style="{StaticResource ModernInputContainer}" Height="36" Padding="8,0">
+                                    <TextBox x:Name="TxtRulePercent" Text="30" Style="{StaticResource CleanGhostTextBox}" TextAlignment="Center"/>
+                                </Border>
+                            </Grid>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                <Button Style="{StaticResource TechDangerBtn}" Content="Xóa quy tắc" Click="BtnDeleteRule_Click" Margin="0,0,8,0"/>
+                                <Button Style="{StaticResource TechPrimaryBtn}" Content="Thêm quy tắc" Click="BtnCreateRule_Click"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <Border Grid.Column="2" Style="{StaticResource TechCard}" Padding="16">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <TextBlock Text="Sản Phẩm Cận Hạn Đề Xuất Giảm Giá" FontSize="14.5" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,10"/>
+                        <Grid Grid.Row="1">
+                            <DataGrid x:Name="DgvExpiring" AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True"
+                                      HeadersVisibility="Column" GridLinesVisibility="None" RowHeight="44" FontSize="13" Background="Transparent" BorderThickness="0">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="MÃ VẠCH" Binding="{Binding Barcode}" Width="1.2*" MinWidth="120" HeaderStyle="{StaticResource CenterHeaderStyle}">
+                                        <DataGridTextColumn.ElementStyle>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="TextAlignment" Value="Center"/>
+                                                <Setter Property="FontWeight" Value="SemiBold"/>
+                                                <Setter Property="Foreground" Value="{StaticResource Primary600Brush}"/>
+                                                <Setter Property="VerticalAlignment" Value="Center"/>
+                                            </Style>
+                                        </DataGridTextColumn.ElementStyle>
+                                    </DataGridTextColumn>
+                                    <DataGridTextColumn Header="SẢN PHẨM" Binding="{Binding ProductName}" Width="2.2*" MinWidth="180">
+                                        <DataGridTextColumn.ElementStyle>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Padding" Value="10,0,0,0"/>
+                                                <Setter Property="FontWeight" Value="SemiBold"/>
+                                                <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                                                <Setter Property="ToolTip" Value="{Binding ProductName}"/>
+                                                <Setter Property="VerticalAlignment" Value="Center"/>
+                                            </Style>
+                                        </DataGridTextColumn.ElementStyle>
+                                    </DataGridTextColumn>
+                                    <DataGridTextColumn Header="CÒN LẠI" Binding="{Binding FormattedDays}" Width="0.9*" MinWidth="85" HeaderStyle="{StaticResource CenterHeaderStyle}">
+                                        <DataGridTextColumn.ElementStyle>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="TextAlignment" Value="Center"/>
+                                                <Setter Property="FontWeight" Value="Bold"/>
+                                                <Setter Property="Foreground" Value="{StaticResource DangerBrush}"/>
+                                                <Setter Property="VerticalAlignment" Value="Center"/>
+                                            </Style>
+                                        </DataGridTextColumn.ElementStyle>
+                                    </DataGridTextColumn>
+                                    <DataGridTextColumn Header="GIÁ SAU GIẢM" Binding="{Binding FormattedDiscountedPrice}" Width="1.2*" MinWidth="115" HeaderStyle="{StaticResource CenterHeaderStyle}">
+                                        <DataGridTextColumn.ElementStyle>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="TextAlignment" Value="Center"/>
+                                                <Setter Property="FontWeight" Value="Bold"/>
+                                                <Setter Property="Foreground" Value="{StaticResource SuccessBrush}"/>
+                                                <Setter Property="VerticalAlignment" Value="Center"/>
+                                                <Setter Property="Typography.NumeralAlignment" Value="Tabular"/>
+                                            </Style>
+                                        </DataGridTextColumn.ElementStyle>
+                                    </DataGridTextColumn>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                            <TextBlock x:Name="TxtExpiringEmpty" Text="Không có sản phẩm cận hạn nào cần xả hàng."
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="13" Foreground="{StaticResource TextMutedBrush}" Visibility="Collapsed"/>
+                        </Grid>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Grid>
+    </Grid>
+</Page>

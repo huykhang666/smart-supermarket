@@ -14,7 +14,7 @@ namespace Desktop.Views;
 public class PosOrderForm : Form
 {
     private readonly HttpClient? _httpClient;
-    private readonly string _apiBaseUrl = "http://localhost:5137";
+    private readonly string _apiBaseUrl = AppTheme.ApiBaseUrl;
     private readonly int _employeeId = 1;
     private readonly int _branchId = 1;
 

@@ -79,6 +79,18 @@ public class ChangePasswordRequest
     public string NewPassword { get; set; } = string.Empty;
 }
 
+public class UpdateMyProfileRequest
+{
+    [Required(ErrorMessage = "Họ và tên là bắt buộc.")]
+    [MinLength(2, ErrorMessage = "Họ và tên phải có ít nhất 2 ký tự.")]
+    public string FullName { get; set; } = string.Empty;
+
+    [EmailAddress(ErrorMessage = "Email không hợp lệ.")]
+    public string? Email { get; set; }
+
+    public string? PhoneNumber { get; set; }
+}
+
 public class RefreshTokenRequest
 {
     [Required(ErrorMessage = "AccessToken là bắt buộc.")]

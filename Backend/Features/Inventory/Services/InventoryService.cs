@@ -46,7 +46,8 @@ public class InventoryService : IInventoryService
         if (string.IsNullOrWhiteSpace(note))
             throw new ArgumentException("Lý do điều chỉnh không được để trống.");
 
-        using var transaction = await _dbContext.Database.BeginTransactionAsync();
+        var isInMemory = _dbContext.Database.ProviderName == "Microsoft.EntityFrameworkCore.InMemory";
+        using var transaction = isInMemory ? null : await _dbContext.Database.BeginTransactionAsync();
         try
         {
             var inventory = await _inventoryRepository.GetByProductAndBranchAsync(productId, branchId) 
@@ -77,11 +78,11 @@ public class InventoryService : IInventoryService
 
             await _inventoryRepository.AddStockHistoryAsync(history);
             await _inventoryRepository.SaveChangesAsync();
-            await transaction.CommitAsync();
+            if (transaction != null) await transaction.CommitAsync();
         }
         catch
         {
-            await transaction.RollbackAsync();
+            if (transaction != null) await transaction.RollbackAsync();
             throw;
         }
     }

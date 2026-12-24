@@ -26,7 +26,7 @@ public class PaymentService
     /// <summary>
     /// Chuỗi kết nối CSDL SQL Server hiện tại
     /// </summary>
-    public string ConnectionString { get; set; } = PossibleConnectionStrings[0];
+    public string ConnectionString { get; set; } = DesktopConfiguration.PaymentSqlConnectionString ?? PossibleConnectionStrings[0];
 
     public SqlConnection GetOpenConnection()
     {

@@ -1,0 +1,49 @@
+<ui:FluentWindow x:Class="SmartSupermarket.POS.Views.Windows.SelectLossReasonDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+        Title="Ghi Lý Do Chênh Lệch"
+        Height="340" Width="440"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
+        ExtendsContentIntoTitleBar="True" WindowBackdropType="None"
+        FontFamily="Segoe UI, Inter, Arial" Background="{StaticResource SurfaceBrush}">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="40"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <Border Grid.Row="0" Background="{StaticResource SurfaceSecondaryBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1"
+                MouseLeftButtonDown="TitleBar_MouseDown" Cursor="SizeAll">
+            <Grid>
+                <TextBlock Text="Ghi Lý Do Chênh Lệch Kiểm Kê" FontSize="13.5" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center" Margin="16,0"/>
+                <Button Width="40" Height="38" HorizontalAlignment="Right" Background="Transparent" BorderThickness="0" Click="BtnCancel_Click" Cursor="Hand">
+                    <ui:SymbolIcon Symbol="Dismiss16" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"/>
+                </Button>
+            </Grid>
+        </Border>
+        <StackPanel Grid.Row="1" Margin="20,16">
+            <TextBlock x:Name="TxtProductInfo" Text="Sản phẩm" FontSize="13.5" FontWeight="Bold" Foreground="{StaticResource Primary600Brush}" Margin="0,0,0,12" TextTrimming="CharacterEllipsis"/>
+            <TextBlock Text="Lý do chênh lệch:" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
+            <Border Background="{StaticResource SurfaceSecondaryBrush}" BorderBrush="{StaticResource BorderStrongBrush}" BorderThickness="1" CornerRadius="8" Height="38" Margin="0,0,0,12">
+                <ComboBox x:Name="CbReason" Background="Transparent" BorderThickness="0" Foreground="{StaticResource TextPrimaryBrush}" FontSize="13" Padding="10,0" VerticalContentAlignment="Center">
+                    <ComboBoxItem Content="Thất thoát / Hư hỏng bao bì" IsSelected="True"/>
+                    <ComboBoxItem Content="Hết hạn sử dụng / Tiêu hủy"/>
+                    <ComboBoxItem Content="Nhầm lẫn kiểm đếm / Nhập liệu"/>
+                    <ComboBoxItem Content="Xuất nhầm / Chưa ghi nhận bán"/>
+                    <ComboBoxItem Content="Khác"/>
+                </ComboBox>
+            </Border>
+            <TextBlock Text="Ghi chú bổ sung:" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
+            <Border Style="{StaticResource ModernInputContainer}" Height="56" Padding="10,6">
+                <TextBox x:Name="TxtNotes" Style="{StaticResource CleanGhostTextBox}" TextWrapping="Wrap" AcceptsReturn="True" VerticalContentAlignment="Top"/>
+            </Border>
+        </StackPanel>
+        <Border Grid.Row="2" Background="{StaticResource SurfaceSecondaryBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0" Padding="20,12">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Style="{StaticResource TechSecondaryBtn}" Content="Hủy" Click="BtnCancel_Click" Margin="0,0,10,0"/>
+                <Button Style="{StaticResource TechPrimaryBtn}" Content="Lưu lý do" Click="BtnSave_Click"/>
+            </StackPanel>
+        </Border>
+    </Grid>
+</ui:FluentWindow>

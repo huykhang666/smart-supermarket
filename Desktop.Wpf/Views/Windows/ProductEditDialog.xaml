@@ -1,0 +1,105 @@
+<ui:FluentWindow x:Class="SmartSupermarket.POS.Views.Windows.ProductEditDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+        Title="Thông Tin Sản Phẩm"
+        Height="560" Width="480"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
+        ExtendsContentIntoTitleBar="True" WindowBackdropType="None"
+        FontFamily="Segoe UI, Inter, Arial" Background="{StaticResource SurfaceBrush}">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="40"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <Border Grid.Row="0" Background="{StaticResource SurfaceSecondaryBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1"
+                MouseLeftButtonDown="TitleBar_MouseDown" Cursor="SizeAll">
+            <Grid>
+                <TextBlock x:Name="TxtDialogTitle" Text="Thêm Sản Phẩm Mới" FontSize="13.5" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center" Margin="16,0"/>
+                <Button Width="40" Height="38" HorizontalAlignment="Right" Background="Transparent" BorderThickness="0" Click="BtnCancel_Click" Cursor="Hand">
+                    <ui:SymbolIcon Symbol="Dismiss16" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"/>
+                </Button>
+            </Grid>
+        </Border>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="20,14">
+                <TextBlock Text="Tên sản phẩm (*):" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
+                <Border Style="{StaticResource ModernInputContainer}" Height="36" Padding="10,0" Margin="0,0,0,10">
+                    <TextBox x:Name="TxtName" Style="{StaticResource CleanGhostTextBox}"/>
+                </Border>
+
+                <TextBlock Text="Mã vạch (Barcode):" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
+                <Grid Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="8"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <Border Grid.Column="0" Style="{StaticResource ModernInputContainer}" Height="36" Padding="10,0">
+                        <TextBox x:Name="TxtBarcode" Style="{StaticResource CleanGhostTextBox}"/>
+                    </Border>
+                    <Button Grid.Column="2" Style="{StaticResource TechSecondaryBtn}" Height="36" Content="Sinh mã" Click="BtnGenerateBarcode_Click"/>
+                </Grid>
+
+                <Grid Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="10"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="Danh mục (*):" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
+                        <Border Background="{StaticResource SurfaceSecondaryBrush}" BorderBrush="{StaticResource BorderStrongBrush}" BorderThickness="1" CornerRadius="8" Height="36">
+                            <ComboBox x:Name="CbCategory" Background="Transparent" BorderThickness="0" Foreground="{StaticResource TextPrimaryBrush}" FontSize="12.5" Padding="10,0" VerticalContentAlignment="Center"/>
+                        </Border>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="Nhà cung cấp:" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
+                        <Border Background="{StaticResource SurfaceSecondaryBrush}" BorderBrush="{StaticResource BorderStrongBrush}" BorderThickness="1" CornerRadius="8" Height="36">
+                            <ComboBox x:Name="CbSupplier" Background="Transparent" BorderThickness="0" Foreground="{StaticResource TextPrimaryBrush}" FontSize="12.5" Padding="10,0" VerticalContentAlignment="Center"/>
+                        </Border>
+                    </StackPanel>
+                </Grid>
+
+                <Grid Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="10"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="10"/>
+                        <ColumnDefinition Width="95"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="Giá bán (VNĐ) (*):" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
+                        <Border Style="{StaticResource ModernInputContainer}" Height="36" Padding="10,0">
+                            <TextBox x:Name="TxtPrice" Style="{StaticResource CleanGhostTextBox}" FontWeight="Bold"/>
+                        </Border>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="Giá vốn (VNĐ):" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
+                        <Border Style="{StaticResource ModernInputContainer}" Height="36" Padding="10,0">
+                            <TextBox x:Name="TxtCostPrice" Style="{StaticResource CleanGhostTextBox}"/>
+                        </Border>
+                    </StackPanel>
+                    <StackPanel Grid.Column="4">
+                        <TextBlock Text="Đơn vị:" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
+                        <Border Style="{StaticResource ModernInputContainer}" Height="36" Padding="10,0">
+                            <TextBox x:Name="TxtUnit" Text="Cái" Style="{StaticResource CleanGhostTextBox}"/>
+                        </Border>
+                    </StackPanel>
+                </Grid>
+
+                <TextBlock x:Name="TxtStatus" Text="" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource DangerBrush}" TextWrapping="Wrap"/>
+            </StackPanel>
+        </ScrollViewer>
+
+        <Border Grid.Row="2" Background="{StaticResource SurfaceSecondaryBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0" Padding="20,12">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Style="{StaticResource TechSecondaryBtn}" Content="Hủy" Click="BtnCancel_Click" Margin="0,0,10,0"/>
+                <Button x:Name="BtnSave" Style="{StaticResource TechPrimaryBtn}" Content="Lưu sản phẩm" Click="BtnSave_Click"/>
+            </StackPanel>
+        </Border>
+    </Grid>
+</ui:FluentWindow>

@@ -171,8 +171,12 @@ public class EmployeeMainForm : Form
             Font = AppTheme.FontBodyBold,
             ForeColor = AppTheme.TextPrimary,
             Margin = new Padding(8, 7, 8, 0),
-            AutoSize = true
+            AutoSize = true,
+            Cursor = Cursors.Hand
         };
+        _lblUser.Text = $"👤 {CurrentSession.FullName} ({CurrentSession.Role})";
+        _lblUser.Click += (s, e) => OpenAccountSettings();
+        _toolTip.SetToolTip(_lblUser, "Mở hồ sơ và đổi mật khẩu");
         // Badge 6: Clock
         lblClock = new Label
         {
@@ -475,6 +479,13 @@ public class EmployeeMainForm : Form
         };
 
         return btn;
+    }
+
+    private void OpenAccountSettings()
+    {
+        using var form = new AccountSettingsForm();
+        form.ShowDialog(this);
+        _lblUser.Text = $"👤 {CurrentSession.FullName} ({CurrentSession.Role})";
     }
 
     private void SelectNavButton(IconButton navBtn, UserControl view)

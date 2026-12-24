@@ -1,0 +1,48 @@
+<ui:FluentWindow x:Class="SmartSupermarket.POS.Views.Windows.CreateStockAuditDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+        Title="Tạo Phiên Kiểm Kê Mới"
+        Height="340" Width="440"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
+        ExtendsContentIntoTitleBar="True" WindowBackdropType="None"
+        FontFamily="Segoe UI, Inter, Arial" Background="{StaticResource SurfaceBrush}">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="40"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <Border Grid.Row="0" Background="{StaticResource SurfaceSecondaryBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1"
+                MouseLeftButtonDown="TitleBar_MouseDown" Cursor="SizeAll">
+            <Grid>
+                <TextBlock Text="Tạo Phiên Kiểm Kê Kho Mới" FontSize="13.5" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center" Margin="16,0"/>
+                <Button Width="40" Height="38" HorizontalAlignment="Right" Background="Transparent" BorderThickness="0" Click="BtnCancel_Click" Cursor="Hand">
+                    <ui:SymbolIcon Symbol="Dismiss16" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"/>
+                </Button>
+            </Grid>
+        </Border>
+        <StackPanel Grid.Row="1" Margin="20,16">
+            <TextBlock Text="Khu vực / Quầy kiểm kê:" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
+            <Border Background="{StaticResource SurfaceSecondaryBrush}" BorderBrush="{StaticResource BorderStrongBrush}" BorderThickness="1" CornerRadius="8" Height="38" Margin="0,0,0,12">
+                <ComboBox x:Name="CbZone" Background="Transparent" BorderThickness="0" Foreground="{StaticResource TextPrimaryBrush}" FontSize="13" Padding="10,0" VerticalContentAlignment="Center">
+                    <ComboBoxItem Content="Toàn bộ cửa hàng" IsSelected="True"/>
+                    <ComboBoxItem Content="Kệ Sữa &amp; Đồ Uống"/>
+                    <ComboBoxItem Content="Kệ Bánh Kẹo &amp; Đồ Khô"/>
+                    <ComboBoxItem Content="Tủ Mát / Thực Phẩm Tươi"/>
+                    <ComboBoxItem Content="Kho Tổng"/>
+                </ComboBox>
+            </Border>
+            <TextBlock Text="Ghi chú phiên kiểm kê:" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
+            <Border Style="{StaticResource ModernInputContainer}" Height="72" Padding="10,6">
+                <TextBox x:Name="TxtNotes" Text="Kiểm kê định kỳ cuối ca" Style="{StaticResource CleanGhostTextBox}" TextWrapping="Wrap" AcceptsReturn="True" VerticalContentAlignment="Top"/>
+            </Border>
+        </StackPanel>
+        <Border Grid.Row="2" Background="{StaticResource SurfaceSecondaryBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0" Padding="20,12">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Style="{StaticResource TechSecondaryBtn}" Content="Hủy" Click="BtnCancel_Click" Margin="0,0,10,0"/>
+                <Button Style="{StaticResource TechPrimaryBtn}" Content="Tạo phiên kiểm kê" Click="BtnCreate_Click"/>
+            </StackPanel>
+        </Border>
+    </Grid>
+</ui:FluentWindow>

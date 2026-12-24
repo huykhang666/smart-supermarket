@@ -1,0 +1,80 @@
+<ui:FluentWindow x:Class="SmartSupermarket.POS.Views.Windows.PromotionSelectDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+        Title="Chọn Chương Trình Khuyến Mãi"
+        Height="560" Width="760"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="CanResize" MinWidth="620" MinHeight="420"
+        ExtendsContentIntoTitleBar="True"
+        WindowBackdropType="None"
+        TextOptions.TextFormattingMode="Display"
+        TextOptions.TextRenderingMode="ClearType"
+        TextOptions.TextHintingMode="Fixed"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        FontFamily="Segoe UI, Inter, Arial"
+        Background="{StaticResource AppBackgroundBrush}">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="40"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- TitleBar -->
+        <Border Grid.Row="0" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1"
+                MouseLeftButtonDown="TitleBar_MouseDown" Cursor="SizeAll">
+            <Grid>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
+                    <ui:SymbolIcon Symbol="Tag24" FontSize="17" Foreground="{StaticResource Primary600Brush}" Margin="0,0,8,0"/>
+                    <TextBlock Text="Chương Trình Khuyến Mãi &amp; Voucher Đang Hiệu Lực" FontSize="13.5" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center"/>
+                </StackPanel>
+                <Button Width="42" Height="38" HorizontalAlignment="Right" Background="Transparent" BorderThickness="0" Click="BtnClose_Click" Cursor="Hand">
+                    <ui:SymbolIcon Symbol="Dismiss16" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"/>
+                </Button>
+            </Grid>
+        </Border>
+
+        <!-- Status / Cart Summary -->
+        <Border Grid.Row="1" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1" Padding="18,12">
+            <Grid>
+                <StackPanel>
+                    <TextBlock x:Name="TxtCartSummary" Text="Tổng tạm tính giỏ hàng: 0 đ" FontSize="13.5" FontWeight="Bold" Foreground="{StaticResource Primary600Brush}"/>
+                    <TextBlock x:Name="TxtStatus" Text="Đang tải danh sách khuyến mãi..." FontSize="12.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,3,0,0" TextWrapping="Wrap"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Promotions DataGrid -->
+        <DataGrid Grid.Row="2" x:Name="DgvPromotions" AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True"
+                  HeadersVisibility="Column" GridLinesVisibility="None" RowHeight="48" Background="{StaticResource SurfaceBrush}" BorderThickness="0"
+                  Margin="16,12,16,12" SelectionUnit="FullRow"
+                  RowStyle="{StaticResource TechDataGridRow}" ColumnHeaderStyle="{StaticResource TechDataGridHeader}">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="MÃ CODE" Binding="{Binding PromotionCode}" Width="110" ElementStyle="{StaticResource TechTableCenteredText}" HeaderStyle="{StaticResource TechCenterDataGridHeader}"/>
+                <DataGridTextColumn Header="CHƯƠNG TRÌNH" Binding="{Binding PromotionName}" Width="*" MinWidth="120" ElementStyle="{StaticResource TechTableText}"/>
+                <DataGridTextColumn Header="ĐIỀU KIỆN" Binding="{Binding ConditionDisplay}" Width="165" ElementStyle="{StaticResource TechTableText}"/>
+                <DataGridTextColumn Header="MỨC GIẢM" Binding="{Binding DiscountDisplay}" Width="150" ElementStyle="{StaticResource TechTableText}"/>
+                <DataGridTemplateColumn Header="THAO TÁC" Width="105" HeaderStyle="{StaticResource TechCenterDataGridHeader}">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <Button Style="{StaticResource TechPrimaryBtn}" Height="30" Padding="10,0" FontSize="12"
+                                    Content="Áp dụng" Click="BtnApplyRow_Click" Tag="{Binding}"/>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <!-- Footer -->
+        <Border Grid.Row="3" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0" Padding="18,12">
+            <Grid>
+                <Button HorizontalAlignment="Left" Style="{StaticResource TechSecondaryBtn}" Content="Làm mới" Click="BtnRefresh_Click"/>
+                <Button HorizontalAlignment="Right" Style="{StaticResource TechSecondaryBtn}" Content="Đóng" Click="BtnClose_Click"/>
+            </Grid>
+        </Border>
+    </Grid>
+</ui:FluentWindow>

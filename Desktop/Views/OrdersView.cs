@@ -166,11 +166,11 @@ public class OrdersView : UserControl
         pnlToolbar.Controls.Add(btnAll);
         pnlToolbar.Controls.Add(lblStatus);
 
-        // === PROGRESS BAR ===
+        // === PROGRESS BAR (HIỂN THỊ NỔI BẬT PHÍA TRÊN KHI XUẤT DỮ LIỆU) ===
         progressBar = new ProgressBar
         {
             Dock = DockStyle.Top,
-            Height = 5,
+            Height = 14,
             Minimum = 0,
             Maximum = 100,
             Value = 0,
@@ -224,8 +224,8 @@ public class OrdersView : UserControl
         pnlGrid.Controls.Add(dgvOrders);
 
         this.Controls.Add(pnlGrid);
-        this.Controls.Add(progressBar);
         this.Controls.Add(pnlToolbar);
+        this.Controls.Add(progressBar);
         this.Controls.Add(pnlHeader);
 
         // === KEYBOARD SHORTCUTS ===
@@ -487,7 +487,9 @@ public class OrdersView : UserControl
 
             await ExcelExportService.ExportOrdersToExcelAsync(_loadedOrders, targetPath, progress);
 
-            lblStatus.Text = "Xuất Excel thành công!";
+            // Đảm bảo thanh tiến độ hiển thị đầy 100% rõ ràng để người dùng quan sát
+            progressBar.Value = 100;
+            lblStatus.Text = $"Xuất Excel thành công! (100% - {_loadedOrders.Count} đơn)";
             Log.Information("Exported {Count} orders to Excel: {Path}", _loadedOrders.Count, targetPath);
 
             var result = MessageBox.Show(
@@ -684,6 +686,17 @@ public class OrdersView : UserControl
                         }
                     };
                 }
+            }
+
+            // Mở bản xem trước hóa đơn (PrintPreviewDialog) trước khi xuất PDF
+            var askPreview = MessageBox.Show(
+                $"Bạn có muốn XEM TRƯỚC hóa đơn (Print Preview) cho đơn {code} trước khi xuất file PDF không?",
+                "Xem trước hóa đơn",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Question);
+            if (askPreview == DialogResult.Yes)
+            {
+                ThermalBillPrinterService.PrintOrPreview(model, directPrint: false);
             }
 
             string pdfPath = InvoicePdfService.PrintOrPreview(model, autoOpen: true);

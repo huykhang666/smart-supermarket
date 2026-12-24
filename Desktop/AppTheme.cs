@@ -195,7 +195,7 @@ public static class AppTheme
     public const int Space6 = 24;
 
     // --- System Centralized API Base URL ---
-    public const string ApiBaseUrl = "http://localhost:5137";
+    public static string ApiBaseUrl => Desktop.Services.DesktopConfiguration.ApiBaseUrl;
 
     public static void ApplyOutlineButton(Button btn, int radius = 6)
     {

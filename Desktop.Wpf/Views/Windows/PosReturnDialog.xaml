@@ -1,0 +1,151 @@
+<ui:FluentWindow x:Class="SmartSupermarket.POS.Views.Windows.PosReturnDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+        Title="Đổi / Trả Hàng &amp; Hoàn Tiền (F7)"
+        Height="620" Width="860"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="CanResize" MinWidth="720" MinHeight="480"
+        ExtendsContentIntoTitleBar="True"
+        WindowBackdropType="None"
+        TextOptions.TextFormattingMode="Display"
+        TextOptions.TextRenderingMode="ClearType"
+        TextOptions.TextHintingMode="Fixed"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        FontFamily="Segoe UI, Inter, Arial"
+        Background="{StaticResource AppBackgroundBrush}">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="40"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- TitleBar -->
+        <Border Grid.Row="0" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1"
+                MouseLeftButtonDown="TitleBar_MouseDown" Cursor="SizeAll">
+            <Grid>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
+                    <ui:SymbolIcon Symbol="ArrowUndo24" FontSize="17" Foreground="{StaticResource DangerBrush}" Margin="0,0,8,0"/>
+                    <TextBlock Text="Đổi / Trả Hàng &amp; Hoàn Tiền Tại Quầy (F7)" FontSize="13.5" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center"/>
+                </StackPanel>
+                <Button Width="42" Height="38" HorizontalAlignment="Right" Background="Transparent" BorderThickness="0" Click="BtnClose_Click" Cursor="Hand">
+                    <ui:SymbolIcon Symbol="Dismiss16" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"/>
+                </Button>
+            </Grid>
+        </Border>
+
+        <!-- Search Order Bar -->
+        <Border Grid.Row="1" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1" Padding="18,14">
+            <StackPanel>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="320"/>
+                        <ColumnDefinition Width="10"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="16"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Border Grid.Column="0" Style="{StaticResource ModernInputContainer}" Height="38" Padding="12,0">
+                        <Grid VerticalAlignment="Center">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <ui:SymbolIcon Grid.Column="0" Symbol="Receipt24" FontSize="15" Foreground="{StaticResource Primary600Brush}" Margin="0,0,8,0"/>
+                            <TextBox Grid.Column="1" x:Name="TxtOrderCode" Style="{StaticResource CleanGhostTextBox}" KeyDown="TxtOrderCode_KeyDown"/>
+                            <TextBlock Grid.Column="1" Text="Nhập mã hóa đơn (VD: ORD-00012 hoặc 12)..."
+                                       Foreground="{StaticResource TextMutedBrush}" FontSize="12.5" VerticalAlignment="Center" IsHitTestVisible="False">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding ElementName=TxtOrderCode, Path=Text}" Value="">
+                                                <Setter Property="Visibility" Value="Visible"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </Grid>
+                    </Border>
+
+                    <Button Grid.Column="2" x:Name="BtnSearchOrder" Style="{StaticResource TechPrimaryBtn}" Content="Tìm hóa đơn" Click="BtnSearchOrder_Click"/>
+
+                    <StackPanel Grid.Column="4" VerticalAlignment="Center">
+                        <TextBlock x:Name="TxtOrderSummary" Text="Chưa nạp hóa đơn" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis"/>
+                        <TextBlock x:Name="TxtOrderStatus" Text="Quét mã hoặc nhập ID đơn hàng để tra cứu" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"/>
+                    </StackPanel>
+                </Grid>
+            </StackPanel>
+        </Border>
+
+        <!-- Items Grid -->
+        <Border Grid.Row="2" Style="{StaticResource TechCard}" Margin="18,14,18,14" Padding="14">
+            <DataGrid x:Name="DgvItems" AutoGenerateColumns="False" CanUserAddRows="False"
+                      HeadersVisibility="Column" GridLinesVisibility="None" RowHeight="44" Background="Transparent" BorderThickness="0"
+                      SelectionUnit="FullRow"
+                      RowStyle="{StaticResource TechDataGridRow}" ColumnHeaderStyle="{StaticResource TechDataGridHeader}">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="SẢN PHẨM" Binding="{Binding ProductName}" Width="*" MinWidth="120" IsReadOnly="True" ElementStyle="{StaticResource TechTableText}"/>
+                    <DataGridTextColumn Header="ĐƠN GIÁ" Binding="{Binding FormattedUnitPrice}" Width="110" IsReadOnly="True" ElementStyle="{StaticResource TechTableCenteredText}" HeaderStyle="{StaticResource TechCenterDataGridHeader}"/>
+                    <DataGridTextColumn Header="ĐÃ MUA" Binding="{Binding OriginalQty}" Width="75" IsReadOnly="True" ElementStyle="{StaticResource TechTableCenteredText}" HeaderStyle="{StaticResource TechCenterDataGridHeader}"/>
+                    <DataGridTemplateColumn Header="SL TRẢ" Width="120" HeaderStyle="{StaticResource TechCenterDataGridHeader}">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <Button Content="–" Width="26" Height="26" Click="BtnDecReturn_Click" Tag="{Binding}" Cursor="Hand"/>
+                                    <TextBlock Text="{Binding ReturnQty}" Width="32" TextAlignment="Center" VerticalAlignment="Center" FontWeight="Bold" FontSize="13" Foreground="{StaticResource TextPrimaryBrush}"/>
+                                    <Button Content="+" Width="26" Height="26" Click="BtnIncReturn_Click" Tag="{Binding}" Cursor="Hand"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTextColumn Header="TIỀN HOÀN" Binding="{Binding FormattedRefundSubTotal}" Width="120" IsReadOnly="True" ElementStyle="{StaticResource TechTableCenteredText}" HeaderStyle="{StaticResource TechCenterDataGridHeader}"/>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Border>
+
+        <!-- Footer -->
+        <Border Grid.Row="3" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0" Padding="18,14">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="12"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <Grid Grid.Row="0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="20"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="Lý do đổi / trả:" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
+                        <Border Style="{StaticResource ModernInputContainer}" Height="36" Padding="10,0">
+                            <TextBox x:Name="TxtReason" Text="Khách đổi trả hàng theo hóa đơn" Style="{StaticResource CleanGhostTextBox}"/>
+                        </Border>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" VerticalAlignment="Bottom" HorizontalAlignment="Right">
+                        <TextBlock Text="TỔNG TIỀN HOÀN DỰ KIẾN" FontSize="11" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Right"/>
+                        <TextBlock x:Name="TxtTotalRefund" Text="0 đ" FontSize="22" FontWeight="Bold" Foreground="{StaticResource DangerBrush}" HorizontalAlignment="Right" Typography.NumeralAlignment="Tabular"/>
+                    </StackPanel>
+                </Grid>
+
+                <Grid Grid.Row="2">
+                    <TextBlock x:Name="TxtActionMessage" Text="" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center" Foreground="{StaticResource TextSecondaryBrush}"/>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button Style="{StaticResource TechSecondaryBtn}" Content="Đóng" Click="BtnClose_Click" Margin="0,0,10,0"/>
+                        <Button x:Name="BtnConfirmRefund" Style="{StaticResource TechSuccessBtn}" Content="Xác nhận hoàn tiền &amp; nhập kho"
+                                IsEnabled="False" Click="BtnConfirmRefund_Click"/>
+                    </StackPanel>
+                </Grid>
+            </Grid>
+        </Border>
+    </Grid>
+</ui:FluentWindow>

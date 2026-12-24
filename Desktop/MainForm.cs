@@ -216,8 +216,11 @@ public class MainForm : Form
             ForeColor = AppTheme.TextPrimary,
             AutoSize = true,
             Margin = new Padding(8, 7, 8, 0),
-            Cursor = Cursors.Default
+            Cursor = Cursors.Hand
         };
+        lblAdminProfile.Text = $"👤 {CurrentSession.FullName} ({CurrentSession.Role})";
+        lblAdminProfile.Click += (s, e) => OpenAccountSettings();
+        _toolTip.SetToolTip(lblAdminProfile, "Mở hồ sơ và đổi mật khẩu");
 
         // Realtime Clock Label
         var lblHeaderClock = new Label
@@ -507,6 +510,13 @@ public class MainForm : Form
         };
 
         return btn;
+    }
+
+    private void OpenAccountSettings()
+    {
+        using var form = new AccountSettingsForm();
+        form.ShowDialog(this);
+        lblAdminProfile.Text = $"👤 {CurrentSession.FullName} ({CurrentSession.Role})";
     }
 
     private void SelectNavButton(IconButton navBtn, UserControl view)

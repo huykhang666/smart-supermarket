@@ -1,0 +1,47 @@
+<ui:FluentWindow x:Class="SmartSupermarket.POS.Views.Windows.AuditHistoryDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+        Title="Lịch Sử Phiên Kiểm Kê"
+        Height="500" Width="760"
+        WindowStartupLocation="CenterOwner" ResizeMode="CanResize" MinWidth="620" MinHeight="380"
+        ExtendsContentIntoTitleBar="True" WindowBackdropType="None"
+        FontFamily="Segoe UI, Inter, Arial" Background="{StaticResource AppBackgroundBrush}">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="40"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <Border Grid.Row="0" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1"
+                MouseLeftButtonDown="TitleBar_MouseDown" Cursor="SizeAll">
+            <Grid>
+                <TextBlock Text="Lịch Sử Các Phiên Kiểm Kê Kho" FontSize="13.5" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center" Margin="16,0"/>
+                <Button Width="40" Height="38" HorizontalAlignment="Right" Background="Transparent" BorderThickness="0" Click="BtnClose_Click" Cursor="Hand">
+                    <ui:SymbolIcon Symbol="Dismiss16" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"/>
+                </Button>
+            </Grid>
+        </Border>
+        <DataGrid Grid.Row="1" x:Name="DgvHistory" AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True"
+                  HeadersVisibility="Column" GridLinesVisibility="None" RowHeight="42" Background="{StaticResource SurfaceBrush}" BorderThickness="0"
+                  Margin="16,12,16,12" SelectionUnit="FullRow" MouseDoubleClick="DgvHistory_MouseDoubleClick"
+                  RowStyle="{StaticResource TechDataGridRow}" ColumnHeaderStyle="{StaticResource TechDataGridHeader}">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="MÃ PHIÊN" Binding="{Binding AuditCode}" Width="115" ElementStyle="{StaticResource TechTableCenteredText}" HeaderStyle="{StaticResource TechCenterDataGridHeader}"/>
+                <DataGridTextColumn Header="KHU VỰC" Binding="{Binding Zone}" Width="*" MinWidth="120" ElementStyle="{StaticResource TechTableText}"/>
+                <DataGridTextColumn Header="NGƯỜI TẠO" Binding="{Binding CreatedBy}" Width="130" ElementStyle="{StaticResource TechTableText}"/>
+                <DataGridTextColumn Header="THỜI GIAN" Binding="{Binding FormattedDate}" Width="144" ElementStyle="{StaticResource TechTableCenteredText}" HeaderStyle="{StaticResource TechCenterDataGridHeader}"/>
+                <DataGridTextColumn Header="TRẠNG THÁI" Binding="{Binding Status}" Width="126" ElementStyle="{StaticResource TechTableCenteredText}" HeaderStyle="{StaticResource TechCenterDataGridHeader}"/>
+            </DataGrid.Columns>
+        </DataGrid>
+        <Border Grid.Row="2" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0" Padding="16,12">
+            <Grid>
+                <TextBlock x:Name="TxtStatus" Text="" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Style="{StaticResource TechSecondaryBtn}" Content="Đóng" Click="BtnClose_Click" Margin="0,0,10,0"/>
+                    <Button x:Name="BtnOpenSelected" Style="{StaticResource TechPrimaryBtn}" Content="Mở phiên đã chọn" Click="BtnOpenSelected_Click"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</ui:FluentWindow>

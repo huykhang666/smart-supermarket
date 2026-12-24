@@ -526,6 +526,15 @@ namespace SmartSupermarket.Backend.Migrations
                     b.Property<int>("BranchId")
                         .HasColumnType("integer");
 
+                    b.Property<string>("CancelReason")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("CancelledAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("CancelledByUserId")
+                        .HasColumnType("integer");
+
                     b.Property<DateTime>("CreatedAt")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("timestamp with time zone")
@@ -548,10 +557,16 @@ namespace SmartSupermarket.Backend.Migrations
                     b.Property<decimal>("FinalAmount")
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<int?>("ManagerApprovedByUserId")
+                        .HasColumnType("integer");
+
                     b.Property<DateTime>("OrderDate")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("timestamp with time zone")
                         .HasDefaultValueSql("GETUTCDATE()");
+
+                    b.Property<int?>("ShiftSessionId")
+                        .HasColumnType("integer");
 
                     b.Property<int>("Status")
                         .HasColumnType("integer");
@@ -570,6 +585,8 @@ namespace SmartSupermarket.Backend.Migrations
 
                     b.HasIndex("EmployeeId");
 
+                    b.HasIndex("ShiftSessionId");
+
                     b.ToTable("Orders", (string)null);
                 });
 
@@ -580,6 +597,9 @@ namespace SmartSupermarket.Backend.Migrations
                         .HasColumnType("integer");
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("OrderDetailId"));
+
+                    b.Property<int>("ConversionRate")
+                        .HasColumnType("integer");
 
                     b.Property<int>("OrderId")
                         .HasColumnType("integer");
@@ -592,6 +612,9 @@ namespace SmartSupermarket.Backend.Migrations
 
                     b.Property<decimal>("SubTotal")
                         .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("UnitName")
+                        .HasColumnType("text");
 
                     b.Property<decimal>("UnitPrice")
                         .HasColumnType("decimal(18,2)");
@@ -901,6 +924,40 @@ namespace SmartSupermarket.Backend.Migrations
                     b.ToTable("ProductSupplier", (string)null);
                 });
 
+            modelBuilder.Entity("SmartSupermarket.Backend.Domain.Entities.ProductUnitConversion", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Barcode")
+                        .HasColumnType("text");
+
+                    b.Property<int>("ConversionRate")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("IsDefault")
+                        .HasColumnType("boolean");
+
+                    b.Property<decimal>("Price")
+                        .HasColumnType("numeric");
+
+                    b.Property<int>("ProductId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("UnitName")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProductId");
+
+                    b.ToTable("ProductUnitConversions");
+                });
+
             modelBuilder.Entity("SmartSupermarket.Backend.Domain.Entities.Promotion", b =>
                 {
                     b.Property<int>("PromotionId")
@@ -917,13 +974,17 @@ namespace SmartSupermarket.Backend.Migrations
 
                     b.Property<string>("DiscountType")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
 
                     b.Property<decimal>("DiscountValue")
                         .HasColumnType("decimal(18,2)");
 
                     b.Property<DateTime>("EndDate")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("GiftQuantity")
+                        .HasColumnType("integer");
 
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean");
@@ -944,8 +1005,20 @@ namespace SmartSupermarket.Backend.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
 
+                    b.Property<int?>("RequiredQuantity")
+                        .HasColumnType("integer");
+
                     b.Property<DateTime>("StartDate")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("TargetCategoryId")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("TargetProductId")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("TriggerProductId")
+                        .HasColumnType("integer");
 
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
@@ -987,6 +1060,93 @@ namespace SmartSupermarket.Backend.Migrations
                     b.HasKey("ShiftId");
 
                     b.ToTable("Shifts");
+                });
+
+            modelBuilder.Entity("SmartSupermarket.Backend.Domain.Entities.ShiftSession", b =>
+                {
+                    b.Property<int>("SessionId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("SessionId"));
+
+                    b.Property<decimal>("ActualCash")
+                        .HasColumnType("numeric");
+
+                    b.Property<int>("BranchId")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal>("CardSalesAmount")
+                        .HasColumnType("numeric");
+
+                    b.Property<decimal>("CashSalesAmount")
+                        .HasColumnType("numeric");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<decimal>("DifferenceAmount")
+                        .HasColumnType("numeric");
+
+                    b.Property<string>("DiscrepancyReason")
+                        .HasColumnType("text");
+
+                    b.Property<int>("EmployeeId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("EndTime")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<decimal>("ExpectedCash")
+                        .HasColumnType("numeric");
+
+                    b.Property<decimal>("InitialCash")
+                        .HasColumnType("numeric");
+
+                    b.Property<string>("IpAddress")
+                        .HasColumnType("text");
+
+                    b.Property<int?>("ManagerApprovedByUserId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("ManagerNote")
+                        .HasColumnType("text");
+
+                    b.Property<decimal>("QrSalesAmount")
+                        .HasColumnType("numeric");
+
+                    b.Property<int?>("ShiftId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("StartTime")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("TotalOrdersCount")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal>("TotalRevenue")
+                        .HasColumnType("numeric");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("WorkstationName")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("SessionId");
+
+                    b.HasIndex("EmployeeId");
+
+                    b.HasIndex("ManagerApprovedByUserId");
+
+                    b.HasIndex("ShiftId");
+
+                    b.ToTable("ShiftSessions");
                 });
 
             modelBuilder.Entity("SmartSupermarket.Backend.Domain.Entities.StockAudit", b =>
@@ -1196,6 +1356,12 @@ namespace SmartSupermarket.Backend.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasDefaultValueSql("CURRENT_TIMESTAMP");
 
+                    b.Property<string>("CurrentIpAddress")
+                        .HasColumnType("text");
+
+                    b.Property<string>("CurrentMachineName")
+                        .HasColumnType("text");
+
                     b.Property<DateTime?>("DateOfBirth")
                         .HasColumnType("timestamp with time zone");
 
@@ -1208,6 +1374,18 @@ namespace SmartSupermarket.Backend.Migrations
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
+
+                    b.Property<bool>("IsOnline")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime?>("LastActiveAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("LastLoginAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ManagerPin")
+                        .HasColumnType("text");
 
                     b.Property<string>("PasswordHash")
                         .IsRequired()
@@ -1480,9 +1658,15 @@ namespace SmartSupermarket.Backend.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("SmartSupermarket.Backend.Domain.Entities.ShiftSession", "ShiftSession")
+                        .WithMany("Orders")
+                        .HasForeignKey("ShiftSessionId");
+
                     b.Navigation("Customer");
 
                     b.Navigation("Employee");
+
+                    b.Navigation("ShiftSession");
                 });
 
             modelBuilder.Entity("SmartSupermarket.Backend.Domain.Entities.OrderDetail", b =>
@@ -1619,6 +1803,40 @@ namespace SmartSupermarket.Backend.Migrations
                     b.Navigation("Supplier");
                 });
 
+            modelBuilder.Entity("SmartSupermarket.Backend.Domain.Entities.ProductUnitConversion", b =>
+                {
+                    b.HasOne("SmartSupermarket.Backend.Domain.Entities.Product", "Product")
+                        .WithMany("UnitConversions")
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Product");
+                });
+
+            modelBuilder.Entity("SmartSupermarket.Backend.Domain.Entities.ShiftSession", b =>
+                {
+                    b.HasOne("SmartSupermarket.Backend.Domain.Entities.User", "Employee")
+                        .WithMany()
+                        .HasForeignKey("EmployeeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SmartSupermarket.Backend.Domain.Entities.User", "ManagerApprovedBy")
+                        .WithMany()
+                        .HasForeignKey("ManagerApprovedByUserId");
+
+                    b.HasOne("SmartSupermarket.Backend.Domain.Entities.Shift", "Shift")
+                        .WithMany()
+                        .HasForeignKey("ShiftId");
+
+                    b.Navigation("Employee");
+
+                    b.Navigation("ManagerApprovedBy");
+
+                    b.Navigation("Shift");
+                });
+
             modelBuilder.Entity("SmartSupermarket.Backend.Domain.Entities.StockAuditDetail", b =>
                 {
                     b.HasOne("SmartSupermarket.Backend.Domain.Entities.StockAudit", "StockAudit")
@@ -1715,11 +1933,18 @@ namespace SmartSupermarket.Backend.Migrations
                     b.Navigation("ProductCategories");
 
                     b.Navigation("ProductSuppliers");
+
+                    b.Navigation("UnitConversions");
                 });
 
             modelBuilder.Entity("SmartSupermarket.Backend.Domain.Entities.Shift", b =>
                 {
                     b.Navigation("Employees");
+                });
+
+            modelBuilder.Entity("SmartSupermarket.Backend.Domain.Entities.ShiftSession", b =>
+                {
+                    b.Navigation("Orders");
                 });
 
             modelBuilder.Entity("SmartSupermarket.Backend.Domain.Entities.StockAudit", b =>

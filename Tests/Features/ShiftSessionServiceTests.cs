@@ -39,6 +39,14 @@ public class ShiftSessionServiceTests : IDisposable
                 Role = UserRole.Manager,
                 Status = UserStatus.Active,
                 ManagerPin = "888888"
+            },
+            new User
+            {
+                UserId = 3,
+                Username = "staff2",
+                FullName = "Lê Thị Thu Ngân",
+                Role = UserRole.Staff,
+                Status = UserStatus.Active
             }
         );
 
@@ -61,6 +69,27 @@ public class ShiftSessionServiceTests : IDisposable
     {
         _context.Database.EnsureDeleted();
         _context.Dispose();
+    }
+
+    [Fact]
+    public async Task GetSessionHistoryAsync_WithEmployeeFilter_ShouldKeepTwoStaffAccountsSeparate()
+    {
+        await _service.OpenSessionAsync(new OpenShiftSessionRequest
+        {
+            EmployeeId = 1, ShiftId = 1, BranchId = 1, WorkstationName = "POS-01", InitialCash = 100000m
+        });
+        await _service.OpenSessionAsync(new OpenShiftSessionRequest
+        {
+            EmployeeId = 3, ShiftId = 1, BranchId = 1, WorkstationName = "POS-02", InitialCash = 200000m
+        });
+
+        var firstStaffHistory = await _service.GetSessionHistoryAsync(1, employeeId: 1);
+        var secondStaffHistory = await _service.GetSessionHistoryAsync(1, employeeId: 3);
+
+        Assert.Single(firstStaffHistory);
+        Assert.Equal(1, firstStaffHistory[0].EmployeeId);
+        Assert.Single(secondStaffHistory);
+        Assert.Equal(3, secondStaffHistory[0].EmployeeId);
     }
 
     [Fact]

@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using SmartSupermarket.Backend.Infrastructure.Persistence;
 
@@ -6,6 +7,7 @@ namespace SmartSupermarket.Backend.Features.Reports.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize(Roles = "Admin,Manager")]
 public class DashboardController : ControllerBase
 {
     private readonly AppDbContext _context;

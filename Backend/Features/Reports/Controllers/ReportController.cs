@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using SmartSupermarket.Backend.Common.Results;
 using SmartSupermarket.Backend.Domain.Enums;
@@ -9,6 +10,7 @@ namespace SmartSupermarket.Backend.Features.Reports.Controllers;
 
 [ApiController]
 [Route("api/v1/reports")]
+[Authorize(Roles = "Admin,Manager")]
 public class ReportController : ControllerBase
 {
     private readonly AppDbContext _context;

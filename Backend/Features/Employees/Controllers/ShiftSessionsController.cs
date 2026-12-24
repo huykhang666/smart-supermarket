@@ -1,4 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using System.Security.Claims;
 using SmartSupermarket.Backend.Common.Results;
 using SmartSupermarket.Backend.Features.Employees.DTOs;
 using SmartSupermarket.Backend.Features.Employees.Services;
@@ -91,6 +93,22 @@ public class ShiftSessionsController : ControllerBase
     {
         var result = await _sessionService.GetSessionHistoryAsync(branchId, fromDate, toDate, cancellationToken);
         return Ok(ApiResult<List<ShiftSessionResponse>>.Success(result, "Lấy lịch sử ca trực thành công."));
+    }
+
+    [HttpGet("my-history")]
+    [Authorize(Roles = "Staff,Admin,Manager")]
+    public async Task<ActionResult<ApiResult<List<ShiftSessionResponse>>>> GetMyHistory(
+        [FromQuery] int branchId = 1,
+        [FromQuery] DateTime? fromDate = null,
+        [FromQuery] DateTime? toDate = null,
+        CancellationToken cancellationToken = default)
+    {
+        var id = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+        if (!int.TryParse(id, out var employeeId))
+            return Unauthorized(ApiResult<List<ShiftSessionResponse>>.Failure("Mã định danh tài khoản không hợp lệ."));
+
+        var result = await _sessionService.GetSessionHistoryAsync(branchId, fromDate, toDate, cancellationToken, employeeId);
+        return Ok(ApiResult<List<ShiftSessionResponse>>.Success(result, "Lấy lịch sử ca của tài khoản thành công."));
     }
 
     /// <summary>
