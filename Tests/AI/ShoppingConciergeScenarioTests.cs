@@ -184,7 +184,7 @@ public class ShoppingConciergeScenarioTests
 
         Assert.NotNull(response);
         Assert.True(response.HasMealSuggestion);
-        Assert.Contains("Đã cập nhật ngân sách mới: 250,000 đ", response.AssistantMessage);
+        Assert.Contains($"Đã cập nhật ngân sách mới: {250000m:N0} đ", response.AssistantMessage);
 
         foreach (var opt in response.MealOptions)
         {

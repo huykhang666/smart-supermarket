@@ -88,6 +88,6 @@ public class BudgetIntegrationTests : IAsyncLifetime
 
         Assert.True(result.IsSuccess);
         Assert.Contains("Báo cáo cân đối chi tiêu", result.Output);
-        Assert.Contains("60,000", result.Output);
+        Assert.Contains($"Ngân sách mục tiêu**: {60000m:N0} đ", result.Output);
     }
 }

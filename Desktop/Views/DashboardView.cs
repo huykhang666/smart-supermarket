@@ -56,7 +56,7 @@ public class DashboardView : UserControl
         pnlHeaderBanner = new Panel
         {
             Dock = DockStyle.Top,
-            Height = 88,
+            Height = 100,
             BackColor = ThemeManager.CardBg,
             Padding = new Padding(18, 14, 18, 14),
             Margin = new Padding(0, 0, 0, 10)
@@ -69,13 +69,13 @@ public class DashboardView : UserControl
             AutoSize = true,
             FlowDirection = FlowDirection.RightToLeft,
             BackColor = Color.Transparent,
-            Padding = new Padding(0, 12, 0, 0)
+            Padding = new Padding(0, 4, 0, 0)
         };
 
         var btnRefreshRealtime = new Button
         {
             Text = "🔄 Làm Mới Dữ Liệu",
-            Size = new Size(160, 36)
+            Size = new Size(185, 42)
         };
         ThemeManager.ApplyPrimaryButton(btnRefreshRealtime);
         btnRefreshRealtime.Click += async (s, e) => await AppTheme.ExecuteWithLoadingAsync(btnRefreshRealtime, "Đang đồng bộ...", () => LoadRealtimeDataAsync());
@@ -267,7 +267,7 @@ public class DashboardView : UserControl
     {
         try
         {
-            var response = await _httpClient.GetAsync($"{_apiBaseUrl}/api/dashboard/summary");
+            var response = await WinFormsApi.GetAsync(_httpClient, $"{_apiBaseUrl}/api/dashboard/summary?branchId={CurrentSession.BranchId}");
             if (response.IsSuccessStatusCode)
             {
                 var content = await response.Content.ReadAsStringAsync();

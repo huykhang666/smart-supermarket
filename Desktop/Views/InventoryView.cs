@@ -325,7 +325,7 @@ public class InventoryView : UserControl
             {
                 dgv.Rows.Clear();
                 using var http = new HttpClient();
-                var resp = await http.GetAsync($"{AppTheme.ApiBaseUrl}/api/v1/discount-rules/expiring-products");
+                var resp = await WinFormsApi.GetAsync(http, $"{AppTheme.ApiBaseUrl}/api/v1/discount-rules/expiring-products?branchId={CurrentSession.BranchId}");
                 if (resp.IsSuccessStatusCode)
                 {
                     var json = await resp.Content.ReadAsStringAsync();
@@ -340,7 +340,7 @@ public class InventoryView : UserControl
                             string name = item.GetProperty("productName").GetString() ?? "";
                             int qty = item.GetProperty("quantity").GetInt32();
                             string expRaw = item.GetProperty("expiryDate").GetString() ?? "";
-                            string expDate = DateTime.TryParse(expRaw, out var exp) ? exp.ToString("dd/MM/yyyy") : expRaw;
+                            string expDate = WinFormsApi.FormatExpiryDate(expRaw);
                             int daysLeft = item.GetProperty("daysRemaining").GetInt32();
                             decimal discPct = item.GetProperty("discountPercent").GetDecimal();
                             string alertStr = discPct > 0 ? $"🏷️ Giảm {discPct:N0}% xả hàng" : "Bình thường";
@@ -411,36 +411,17 @@ public class InventoryView : UserControl
         tabTransfer.Controls.Add(pnl);
     }
 
-    private async Task EnsureAuthHeaderAsync()
-    {
-        if (string.IsNullOrWhiteSpace(CurrentSession.Token))
-        {
-            var auth = await LoginForm.TryAuthenticateWithBackendAsync("admin", "AdminPassword123!");
-            if (auth != null)
-            {
-                CurrentSession.Token = auth.Token;
-            }
-        }
-
-        if (!string.IsNullOrWhiteSpace(CurrentSession.Token))
-        {
-            _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", CurrentSession.Token);
-        }
-    }
-
     public async Task LoadStockDataAsync()
     {
         try
         {
-            await EnsureAuthHeaderAsync();
-
             // 1. Lấy thông tin vị trí lưu trữ và cảnh báo hạn dùng từ Batches
             var locationMap = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             int expiringCount = 0;
 
             try
             {
-                var batchResp = await _httpClient.GetAsync($"{AppTheme.ApiBaseUrl}/api/inventory/batches");
+                var batchResp = await WinFormsApi.GetAsync(_httpClient, $"{AppTheme.ApiBaseUrl}/api/inventory/batches?branchId={CurrentSession.BranchId}");
                 if (batchResp.IsSuccessStatusCode)
                 {
                     var batchJson = await batchResp.Content.ReadAsStringAsync();
@@ -471,7 +452,7 @@ public class InventoryView : UserControl
             catch { }
 
             // 2. Lấy danh sách tồn kho từ API Inventory
-            var resp = await _httpClient.GetAsync($"{AppTheme.ApiBaseUrl}/api/inventory?branchId=1&pageSize=500");
+            var resp = await WinFormsApi.GetAsync(_httpClient, $"{AppTheme.ApiBaseUrl}/api/inventory?branchId={CurrentSession.BranchId}&pageSize=500");
             if (resp.IsSuccessStatusCode)
             {
                 var json = await resp.Content.ReadAsStringAsync();

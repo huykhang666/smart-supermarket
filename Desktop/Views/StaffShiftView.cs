@@ -553,7 +553,7 @@ public class StaffShiftView : UserControl
         try
         {
             int empId = CurrentSession.UserId;
-            var response = await _httpClient.GetAsync($"{_apiBaseUrl}/api/v1/shifts/sessions/current?employeeId={empId}&branchId=1");
+            var response = await _httpClient.GetAsync($"{_apiBaseUrl}/api/v1/shifts/sessions/current?employeeId={empId}&branchId={CurrentSession.BranchId}");
             if (response.IsSuccessStatusCode)
             {
                 var json = await response.Content.ReadAsStringAsync();
@@ -604,7 +604,7 @@ public class StaffShiftView : UserControl
     {
         try
         {
-            using var request = new HttpRequestMessage(HttpMethod.Get, $"{_apiBaseUrl}/api/v1/shifts/sessions/my-history?branchId=1");
+            using var request = new HttpRequestMessage(HttpMethod.Get, $"{_apiBaseUrl}/api/v1/shifts/sessions/my-history?branchId={CurrentSession.BranchId}");
             if (!string.IsNullOrWhiteSpace(CurrentSession.Token))
                 request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", CurrentSession.Token);
             using var response = await _httpClient.SendAsync(request);
@@ -825,7 +825,7 @@ public class StaffShiftView : UserControl
         var payload = new
         {
             employeeId = CurrentSession.UserId,
-            branchId = 1,
+            branchId = CurrentSession.BranchId,
             workstationName = Environment.MachineName,
             initialCash = numInitialCash.Value
         };

@@ -14,6 +14,6 @@ public interface IDiscountRuleService
     Task UpdateAsync(int id, int daysBeforeExpiry, decimal discountPercent, bool isActive, string description, int userId);
     Task<bool> DeleteAsync(int id);
     Task<decimal> GetApplicableDiscountAsync(DateOnly? expiryDate);
-    Task<IEnumerable<ExpiringProductDto>> GetExpiringProductsAsync();
+    Task<IEnumerable<ExpiringProductDto>> GetExpiringProductsAsync(int? branchId = null);
     Task<CheckProductExpiryDiscountResponse?> CheckProductExpiryDiscountAsync(string barcodeOrId);
 }

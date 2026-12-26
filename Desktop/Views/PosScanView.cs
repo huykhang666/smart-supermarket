@@ -853,7 +853,7 @@ public class PosScanView : UserControl
 
         try
         {
-            var expResp = await _httpClient.GetAsync($"{_apiBaseUrl}/api/v1/discount-rules/expiring-products");
+            var expResp = await _httpClient.GetAsync($"{_apiBaseUrl}/api/v1/discount-rules/expiring-products?branchId={CurrentSession.BranchId}");
             if (expResp.IsSuccessStatusCode)
             {
                 var expJson = await expResp.Content.ReadAsStringAsync();
@@ -2197,7 +2197,7 @@ public class PosScanView : UserControl
             var reqObj = new
             {
                 EmployeeId = CurrentSession.UserId,
-                BranchId = 1,
+                BranchId = CurrentSession.BranchId,
                 ShiftSessionId = CurrentSession.ShiftSessionId,
                 PaymentMethod = _selectedPaymentMethod,
                 PromotionCode = _appliedVoucherCode,

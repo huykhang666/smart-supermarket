@@ -167,7 +167,7 @@ public class InventoryAdjustForm : Form
 
         try
         {
-            var response = await _httpClient.PutAsync($"{_apiBaseUrl}/api/inventory/{_productId}/adjust?branchId=1", content);
+            var response = await _httpClient.PutAsync($"{_apiBaseUrl}/api/inventory/{_productId}/adjust?branchId={CurrentSession.BranchId}", content);
             if (response.IsSuccessStatusCode)
             {
                 MessageBox.Show("Điều chỉnh kho thành công!", "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);

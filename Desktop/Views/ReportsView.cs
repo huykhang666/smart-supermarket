@@ -211,10 +211,10 @@ public class ReportsView : UserControl
         // Flat toolbar keeps the controls clear at different display scales.
 
         var lblFrom = new Label { Text = "Từ ngày:", AutoSize = true, Margin = new Padding(4, 8, 4, 4), Font = AppTheme.FontBodyBold };
-        dtpRevStart = new DateTimePicker { Format = DateTimePickerFormat.Short, Width = 145, Value = DateTime.Today.AddDays(-6), Margin = new Padding(4, 5, 8, 4) };
+        dtpRevStart = new DateTimePicker { Format = DateTimePickerFormat.Custom, CustomFormat = "dd/MM/yyyy", Width = 154, Value = DateTime.Today.AddDays(-6), Margin = new Padding(4, 5, 8, 4) };
 
         var lblTo = new Label { Text = "Đến ngày:", AutoSize = true, Margin = new Padding(4, 8, 4, 4), Font = AppTheme.FontBodyBold };
-        dtpRevEnd = new DateTimePicker { Format = DateTimePickerFormat.Short, Width = 145, Value = DateTime.Today, Margin = new Padding(4, 5, 8, 4) };
+        dtpRevEnd = new DateTimePicker { Format = DateTimePickerFormat.Custom, CustomFormat = "dd/MM/yyyy", Width = 154, Value = DateTime.Today, Margin = new Padding(4, 5, 8, 4) };
 
         btnFilterRev = new Button { Text = "🔄 Lọc Báo Cáo", Size = new Size(125, 32), Margin = new Padding(4, 3, 8, 4) };
         AppTheme.ApplyPrimaryButton(btnFilterRev);
@@ -366,20 +366,21 @@ public class ReportsView : UserControl
     private void SetupDailyTrendsColumns()
     {
         dgvDailyTrends.Columns.Clear();
-        dgvDailyTrends.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Ngày Bán", DataPropertyName = "Date", Width = 110 });
-        dgvDailyTrends.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Số Đơn Hàng", DataPropertyName = "OrderCount", Width = 90 });
-        dgvDailyTrends.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Doanh Thu Thực Tế (VNĐ)", DataPropertyName = "Revenue", Width = 170 });
-        dgvDailyTrends.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Giá Vốn Hàng Bán (VNĐ)", DataPropertyName = "Cost", Width = 170 });
-        dgvDailyTrends.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Lợi Nhuận Gộp (VNĐ)", DataPropertyName = "Profit", Width = 170 });
-        dgvDailyTrends.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Tỷ Suất Lãi Gộp", DataPropertyName = "Margin", Width = 110 });
+        dgvDailyTrends.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Ngày Bán", DataPropertyName = "Date", FillWeight = 110, MinimumWidth = 66 });
+        dgvDailyTrends.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Số Đơn Hàng", DataPropertyName = "OrderCount", FillWeight = 90, MinimumWidth = 54 });
+        dgvDailyTrends.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Doanh Thu Thực Tế (VNĐ)", DataPropertyName = "Revenue", FillWeight = 170, MinimumWidth = 102 });
+        dgvDailyTrends.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Giá Vốn Hàng Bán (VNĐ)", DataPropertyName = "Cost", FillWeight = 170, MinimumWidth = 102 });
+        dgvDailyTrends.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Lợi Nhuận Gộp (VNĐ)", DataPropertyName = "Profit", FillWeight = 170, MinimumWidth = 102 });
+        dgvDailyTrends.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Tỷ Suất Lãi Gộp", DataPropertyName = "Margin", FillWeight = 110, MinimumWidth = 66 });
+        CenterReportColumns(dgvDailyTrends, 0, 1, 2, 3, 4, 5);
     }
 
     private async Task LoadRevenueReportAsync()
     {
         try
         {
-            string url = $"{_apiBaseUrl}/api/v1/reports/revenue-profit?startDate={dtpRevStart.Value:yyyy-MM-dd}&endDate={dtpRevEnd.Value:yyyy-MM-dd}";
-            var response = await _httpClient.GetAsync(url);
+            string url = $"{_apiBaseUrl}/api/v1/reports/revenue-profit?startDate={dtpRevStart.Value:yyyy-MM-dd}&endDate={dtpRevEnd.Value:yyyy-MM-dd}&branchId={CurrentSession.BranchId}";
+            var response = await WinFormsApi.GetAsync(_httpClient, url);
             if (!response.IsSuccessStatusCode) return;
 
             var json = await response.Content.ReadAsStringAsync();
@@ -516,12 +517,13 @@ public class ReportsView : UserControl
         var pnlToolbar = new FlowLayoutPanel
         {
             Dock = DockStyle.Top,
-            Height = 50,
+            AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowAndShrink,
             BackColor = AppTheme.SurfaceWhite,
             Padding = new Padding(10, 8, 10, 8),
             Margin = new Padding(0, 0, 0, 8),
             FlowDirection = FlowDirection.LeftToRight,
-            WrapContents = false
+            WrapContents = true
         };
         AppTheme.ApplyCardPanel(pnlToolbar);
 
@@ -531,15 +533,15 @@ public class ReportsView : UserControl
         cboTopN.SelectedIndex = 0;
 
         var lblDays = new Label { Text = "Khoảng thời gian:", AutoSize = true, Margin = new Padding(4, 8, 4, 4), Font = AppTheme.FontBodyBold };
-        cboTopDays = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 115, Margin = new Padding(4, 5, 8, 4) };
+        cboTopDays = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 145, Margin = new Padding(4, 5, 8, 4) };
         cboTopDays.Items.AddRange(new object[] { "7 Ngày qua", "15 Ngày qua", "30 Ngày qua", "45 Ngày qua" });
         cboTopDays.SelectedIndex = 0;
 
-        btnFilterTop = new Button { Text = "🔄 Xem Bảng Xếp Hạng", Size = new Size(160, 32), Margin = new Padding(4, 3, 8, 4) };
+        btnFilterTop = new Button { Text = "🔄 Xem Bảng Xếp Hạng", Size = new Size(190, 38), Margin = new Padding(4, 3, 8, 4) };
         AppTheme.ApplyPrimaryButton(btnFilterTop);
         btnFilterTop.Click += async (s, e) => await ExecuteWithButtonLoadingAsync(btnFilterTop, "Đang tải...", () => LoadBestSellersAsync());
 
-        btnExportTopExcel = new Button { Text = "📥 Xuất Excel Top Bán Chạy", Size = new Size(180, 32), Margin = new Padding(8, 3, 4, 4) };
+        btnExportTopExcel = new Button { Text = "📥 Xuất Excel Top Bán Chạy", Size = new Size(220, 38), Margin = new Padding(8, 3, 4, 4) };
         AppTheme.ApplySuccessButton(btnExportTopExcel);
         btnExportTopExcel.Click += (s, e) => ExecuteWithButtonLoading(btnExportTopExcel, "Đang xuất...", () => ExcelExportService.ExportDataGridViewToExcel(dgvBestSellers, "Báo Cáo Top Sản Phẩm Bán Chạy Nhất", "BaoCao_TopBanChay"));
 
@@ -581,14 +583,15 @@ public class ReportsView : UserControl
     private void SetupBestSellersColumns()
     {
         dgvBestSellers.Columns.Clear();
-        dgvBestSellers.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "#", Width = 45 });
-        dgvBestSellers.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Mã Vạch", DataPropertyName = "Barcode", Width = 130 });
-        dgvBestSellers.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Tên Sản Phẩm", DataPropertyName = "ProductName", Width = 280 });
-        dgvBestSellers.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Ngành Hàng", DataPropertyName = "CategoryName", Width = 170 });
-        dgvBestSellers.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Số Lượng Đã Bán", DataPropertyName = "QuantitySold", Width = 130 });
-        dgvBestSellers.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Doanh Thu Đóng Góp (VNĐ)", DataPropertyName = "TotalRevenue", Width = 180 });
-        dgvBestSellers.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Tồn Kho Hiện Tại", DataPropertyName = "CurrentStock", Width = 130 });
-        dgvBestSellers.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Đánh Giá Tiêu Thụ", Width = 140 });
+        dgvBestSellers.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "#", FillWeight = 45, MinimumWidth = 45 });
+        dgvBestSellers.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Mã Vạch", DataPropertyName = "Barcode", FillWeight = 130, MinimumWidth = 78 });
+        dgvBestSellers.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Tên Sản Phẩm", DataPropertyName = "ProductName", FillWeight = 280, MinimumWidth = 168 });
+        dgvBestSellers.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Ngành Hàng", DataPropertyName = "CategoryName", FillWeight = 170, MinimumWidth = 102 });
+        dgvBestSellers.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Số Lượng Đã Bán", DataPropertyName = "QuantitySold", FillWeight = 130, MinimumWidth = 78 });
+        dgvBestSellers.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Doanh Thu (VNĐ)", DataPropertyName = "TotalRevenue", FillWeight = 180, MinimumWidth = 108 });
+        dgvBestSellers.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Tồn Kho Hiện Tại", DataPropertyName = "CurrentStock", FillWeight = 130, MinimumWidth = 78 });
+        dgvBestSellers.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Đánh Giá Tiêu Thụ", FillWeight = 140, MinimumWidth = 84 });
+        CenterReportColumns(dgvBestSellers, 0, 1, 4, 5, 6);
     }
 
     private async Task LoadBestSellersAsync()
@@ -598,8 +601,8 @@ public class ReportsView : UserControl
             int top = cboTopN.SelectedIndex switch { 1 => 20, 2 => 50, _ => 10 };
             int days = cboTopDays.SelectedIndex switch { 1 => 15, 2 => 30, 3 => 45, _ => 7 };
 
-            string url = $"{_apiBaseUrl}/api/v1/reports/best-sellers?top={top}&days={days}";
-            var response = await _httpClient.GetAsync(url);
+            string url = $"{_apiBaseUrl}/api/v1/reports/best-sellers?top={top}&days={days}&branchId={CurrentSession.BranchId}";
+            var response = await WinFormsApi.GetAsync(_httpClient, url);
             if (!response.IsSuccessStatusCode) return;
 
             var json = await response.Content.ReadAsStringAsync();
@@ -668,12 +671,13 @@ public class ReportsView : UserControl
         var pnlToolbar = new FlowLayoutPanel
         {
             Dock = DockStyle.Top,
-            Height = 56,
+            AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowAndShrink,
             BackColor = AppTheme.SurfaceWhite,
             Padding = new Padding(10, 8, 10, 8),
             Margin = new Padding(0, 0, 0, 8),
             FlowDirection = FlowDirection.LeftToRight,
-            WrapContents = false
+            WrapContents = true
         };
         AppTheme.ApplyCardPanel(pnlToolbar);
 
@@ -756,28 +760,36 @@ public class ReportsView : UserControl
     private void SetupExpiringBatchesColumns()
     {
         dgvExpiringBatches.Columns.Clear();
-        dgvExpiringBatches.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Mã Lô", DataPropertyName = "BatchCode", Width = 110 });
-        dgvExpiringBatches.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Tên Sản Phẩm", DataPropertyName = "ProductName", Width = 260 });
-        dgvExpiringBatches.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Mã Vạch", DataPropertyName = "Barcode", Width = 130 });
-        dgvExpiringBatches.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Ngành Hàng", DataPropertyName = "CategoryName", Width = 150 });
-        dgvExpiringBatches.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Số Lượng Lô", DataPropertyName = "Quantity", Width = 110 });
-        dgvExpiringBatches.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Hạn Sử Dụng", DataPropertyName = "ExpiryDate", Width = 120 });
-        dgvExpiringBatches.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Số Ngày Còn Lại", DataPropertyName = "DaysRemaining", Width = 130 });
-        dgvExpiringBatches.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Vị Trí Kho / Kệ", DataPropertyName = "StorageLocation", Width = 130 });
-        dgvExpiringBatches.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Trạng Thái Cảnh Báo", DataPropertyName = "Status", Width = 180 });
+        dgvExpiringBatches.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Mã Lô", DataPropertyName = "BatchCode", FillWeight = 110, MinimumWidth = 66 });
+        dgvExpiringBatches.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Tên Sản Phẩm", DataPropertyName = "ProductName", FillWeight = 260, MinimumWidth = 156 });
+        dgvExpiringBatches.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Mã Vạch", DataPropertyName = "Barcode", FillWeight = 130, MinimumWidth = 78 });
+        dgvExpiringBatches.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Ngành Hàng", DataPropertyName = "CategoryName", FillWeight = 150, MinimumWidth = 90 });
+        dgvExpiringBatches.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Số Lượng Lô", DataPropertyName = "Quantity", FillWeight = 110, MinimumWidth = 66 });
+        dgvExpiringBatches.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Hạn Sử Dụng", DataPropertyName = "ExpiryDate", FillWeight = 120, MinimumWidth = 72 });
+        dgvExpiringBatches.Columns.Add(new DataGridViewTextBoxColumn
+        {
+            HeaderText = "Số Ngày Còn Lại",
+            DataPropertyName = "DaysRemaining",
+            AutoSizeMode = DataGridViewAutoSizeColumnMode.AllCells,
+            MinimumWidth = 155
+        });
+        dgvExpiringBatches.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Vị Trí Kho / Kệ", DataPropertyName = "StorageLocation", FillWeight = 130, MinimumWidth = 78 });
+        dgvExpiringBatches.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Cảnh Báo HSD", DataPropertyName = "Status", FillWeight = 180, MinimumWidth = 108 });
+        CenterReportColumns(dgvExpiringBatches, 0, 2, 4, 5, 6, 8);
     }
 
     private void SetupSlowMovingColumns()
     {
         dgvSlowMoving.Columns.Clear();
-        dgvSlowMoving.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Mã SP", DataPropertyName = "ProductId", Width = 70 });
-        dgvSlowMoving.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Mã Vạch", DataPropertyName = "Barcode", Width = 130 });
-        dgvSlowMoving.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Tên Sản Phẩm", DataPropertyName = "ProductName", Width = 280 });
-        dgvSlowMoving.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Ngành Hàng", DataPropertyName = "CategoryName", Width = 160 });
-        dgvSlowMoving.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Tồn Kho Hiện Tại", DataPropertyName = "QuantityOnHand", Width = 130 });
-        dgvSlowMoving.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Đã Bán (30 Ngày)", DataPropertyName = "SoldLast30Days", Width = 130 });
-        dgvSlowMoving.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Đơn Giá Bán", DataPropertyName = "Price", Width = 130 });
-        dgvSlowMoving.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Giá Trị Tồn Đọng (VNĐ)", DataPropertyName = "InventoryValue", Width = 170 });
+        dgvSlowMoving.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Mã SP", DataPropertyName = "ProductId", FillWeight = 70, MinimumWidth = 45 });
+        dgvSlowMoving.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Mã Vạch", DataPropertyName = "Barcode", FillWeight = 130, MinimumWidth = 78 });
+        dgvSlowMoving.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Tên Sản Phẩm", DataPropertyName = "ProductName", FillWeight = 280, MinimumWidth = 168 });
+        dgvSlowMoving.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Ngành Hàng", DataPropertyName = "CategoryName", FillWeight = 160, MinimumWidth = 96 });
+        dgvSlowMoving.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Tồn Kho Hiện Tại", DataPropertyName = "QuantityOnHand", FillWeight = 130, MinimumWidth = 78 });
+        dgvSlowMoving.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Đã Bán (30 Ngày)", DataPropertyName = "SoldLast30Days", FillWeight = 130, MinimumWidth = 78 });
+        dgvSlowMoving.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Đơn Giá Bán", DataPropertyName = "Price", FillWeight = 130, MinimumWidth = 78 });
+        dgvSlowMoving.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Giá Trị Tồn Đọng (VNĐ)", DataPropertyName = "InventoryValue", FillWeight = 170, MinimumWidth = 102 });
+        CenterReportColumns(dgvSlowMoving, 0, 1, 4, 5, 6, 7);
     }
 
     private async Task LoadExpiryReportAsync()
@@ -786,8 +798,8 @@ public class ReportsView : UserControl
         try
         {
             int threshold = cboExpiryDays.SelectedIndex switch { 1 => 15, 2 => 30, _ => 5 };
-            string url = $"{_apiBaseUrl}/api/v1/reports/inventory-expiry?daysThreshold={threshold}";
-            var response = await _httpClient.GetAsync(url);
+            string url = $"{_apiBaseUrl}/api/v1/reports/inventory-expiry?daysThreshold={threshold}&branchId={CurrentSession.BranchId}";
+            var response = await WinFormsApi.GetAsync(_httpClient, url);
             if (!response.IsSuccessStatusCode)
             {
                 ShowExpiryUnavailable($"Không tải được báo cáo (HTTP {(int)response.StatusCode}).");
@@ -822,7 +834,7 @@ public class ReportsView : UserControl
                     string barcode = b.GetProperty("barcode").GetString() ?? "";
                     string cat = b.GetProperty("categoryName").GetString() ?? "";
                     int qty = b.GetProperty("quantity").GetInt32();
-                    string expDate = b.GetProperty("expiryDate").GetDateTimeOffset().ToOffset(TimeSpan.FromHours(7)).ToString("dd/MM/yyyy");
+                    string expDate = WinFormsApi.FormatExpiryDate(b.GetProperty("expiryDate").GetString());
                     int daysLeft = b.GetProperty("daysRemaining").GetInt32();
                     string loc = b.GetProperty("storageLocation").GetString() ?? "";
                     string status = b.GetProperty("status").GetString() ?? "";
@@ -839,16 +851,20 @@ public class ReportsView : UserControl
                         status
                     );
 
+                    var row = dgvExpiringBatches.Rows[rowIdx];
+                    row.Cells[0].ToolTipText = batchCode;
+                    row.Cells[1].ToolTipText = pName;
+
                     // Color code rows
                     if (daysLeft < 0)
                     {
-                        dgvExpiringBatches.Rows[rowIdx].DefaultCellStyle.BackColor = Color.FromArgb(0xFF, 0xEB, 0xEE);
-                        dgvExpiringBatches.Rows[rowIdx].DefaultCellStyle.ForeColor = AppTheme.Danger;
+                        row.DefaultCellStyle.BackColor = Color.FromArgb(0xFF, 0xEB, 0xEE);
+                        row.DefaultCellStyle.ForeColor = AppTheme.Danger;
                     }
                     else if (daysLeft <= 5)
                     {
-                        dgvExpiringBatches.Rows[rowIdx].DefaultCellStyle.BackColor = Color.FromArgb(0xFF, 0xF8, 0xE1);
-                        dgvExpiringBatches.Rows[rowIdx].DefaultCellStyle.ForeColor = AppTheme.Warning;
+                        row.DefaultCellStyle.BackColor = Color.FromArgb(0xFF, 0xF8, 0xE1);
+                        row.DefaultCellStyle.ForeColor = AppTheme.Warning;
                     }
                 }
             }
@@ -868,7 +884,7 @@ public class ReportsView : UserControl
                     decimal price = sItem.GetProperty("price").GetDecimal();
                     decimal val = sItem.GetProperty("inventoryValue").GetDecimal();
 
-                    dgvSlowMoving.Rows.Add(
+                    int rowIdx = dgvSlowMoving.Rows.Add(
                         pId,
                         barcode,
                         pName,
@@ -878,6 +894,7 @@ public class ReportsView : UserControl
                         $"{price:N0} đ",
                         $"{val:N0} đ"
                     );
+                    dgvSlowMoving.Rows[rowIdx].Cells[2].ToolTipText = pName;
                 }
             }
             lblExpiryStatus.ForeColor = AppTheme.TextSecondary;
@@ -912,27 +929,28 @@ public class ReportsView : UserControl
         var pnlToolbar = new FlowLayoutPanel
         {
             Dock = DockStyle.Top,
-            Height = 50,
+            AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowAndShrink,
             BackColor = AppTheme.SurfaceWhite,
             Padding = new Padding(10, 8, 10, 8),
             Margin = new Padding(0, 0, 0, 8),
             FlowDirection = FlowDirection.LeftToRight,
-            WrapContents = false
+            WrapContents = true
         };
         AppTheme.ApplyCardPanel(pnlToolbar);
 
         var lblDate = new Label { Text = "Ngày kiểm tra ca:", AutoSize = true, Margin = new Padding(4, 8, 4, 4), Font = AppTheme.FontBodyBold };
-        dtpShiftDate = new DateTimePicker { Format = DateTimePickerFormat.Short, Width = 115, Value = DateTime.Today, Margin = new Padding(4, 5, 8, 4) };
+        dtpShiftDate = new DateTimePicker { Format = DateTimePickerFormat.Custom, CustomFormat = "dd/MM/yyyy", Width = 154, Value = DateTime.Today, Margin = new Padding(4, 5, 8, 4) };
 
-        btnFilterShift = new Button { Text = "🔄 Xem Báo Cáo Ca", Size = new Size(150, 32), Margin = new Padding(4, 3, 8, 4) };
+        btnFilterShift = new Button { Text = "🔄 Xem Báo Cáo Ca", Size = new Size(175, 38), Margin = new Padding(4, 3, 8, 4) };
         AppTheme.ApplyPrimaryButton(btnFilterShift);
         btnFilterShift.Click += async (s, e) => await ExecuteWithButtonLoadingAsync(btnFilterShift, "Đang tải...", () => LoadCashierShiftReportAsync());
 
-        btnExportShiftExcel = new Button { Text = "📥 Xuất Excel Ca", Size = new Size(130, 32), Margin = new Padding(8, 3, 4, 4) };
+        btnExportShiftExcel = new Button { Text = "📥 Xuất Excel Ca", Size = new Size(150, 38), Margin = new Padding(8, 3, 4, 4) };
         AppTheme.ApplySuccessButton(btnExportShiftExcel);
         btnExportShiftExcel.Click += (s, e) => ExecuteWithButtonLoading(btnExportShiftExcel, "Đang xuất...", () => ExcelExportService.ExportDataGridViewToExcel(dgvCashiers, $"Báo Cáo Doanh Thu Thu Ngân Ngày {dtpShiftDate.Value:dd/MM/yyyy}", "BaoCao_CaTruc_ThuNgan"));
 
-        btnPrintZReportPdf = new Button { Text = "🖨️ In Biên Bản Kết Ca (Z-Report PDF)", Size = new Size(245, 32), Margin = new Padding(8, 3, 4, 4) };
+        btnPrintZReportPdf = new Button { Text = "🖨️ In Biên Bản Kết Ca (Z-Report PDF)", Size = new Size(280, 38), Margin = new Padding(8, 3, 4, 4) };
         AppTheme.ApplyPrimaryButton(btnPrintZReportPdf);
         btnPrintZReportPdf.BackColor = Color.FromArgb(0x00, 0x5F, 0xB4);
         btnPrintZReportPdf.Click += (s, e) => ExecuteWithButtonLoading(btnPrintZReportPdf, "Đang tạo PDF...", () => PrintZReport());
@@ -1013,33 +1031,35 @@ public class ReportsView : UserControl
     private void SetupCashierColumns()
     {
         dgvCashiers.Columns.Clear();
-        dgvCashiers.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Mã NV", DataPropertyName = "UserId", Width = 80 });
-        dgvCashiers.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Họ Tên Thu Ngân", DataPropertyName = "FullName", Width = 220 });
-        dgvCashiers.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Tài Khoản", DataPropertyName = "Username", Width = 130 });
-        dgvCashiers.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Số Đơn Hoàn Tất", DataPropertyName = "TotalOrders", Width = 130 });
-        dgvCashiers.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Tổng Doanh Thu (VNĐ)", DataPropertyName = "TotalRevenue", Width = 170 });
-        dgvCashiers.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Tiền Mặt Thu (Két)", DataPropertyName = "CashAmount", Width = 160 });
-        dgvCashiers.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Tiền Chuyển QR", DataPropertyName = "QrAmount", Width = 150 });
-        dgvCashiers.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Tiền Thẻ POS", DataPropertyName = "CardAmount", Width = 150 });
+        dgvCashiers.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Mã NV", DataPropertyName = "UserId", FillWeight = 80, MinimumWidth = 48 });
+        dgvCashiers.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Họ Tên Thu Ngân", DataPropertyName = "FullName", FillWeight = 220, MinimumWidth = 132 });
+        dgvCashiers.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Tài Khoản", DataPropertyName = "Username", FillWeight = 130, MinimumWidth = 78 });
+        dgvCashiers.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Số Đơn Hoàn Tất", DataPropertyName = "TotalOrders", FillWeight = 130, MinimumWidth = 78 });
+        dgvCashiers.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Tổng Doanh Thu (VNĐ)", DataPropertyName = "TotalRevenue", FillWeight = 170, MinimumWidth = 102 });
+        dgvCashiers.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Tiền Mặt Thu (Két)", DataPropertyName = "CashAmount", FillWeight = 160, MinimumWidth = 96 });
+        dgvCashiers.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Tiền Chuyển QR", DataPropertyName = "QrAmount", FillWeight = 150, MinimumWidth = 90 });
+        dgvCashiers.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Tiền Thẻ POS", DataPropertyName = "CardAmount", FillWeight = 150, MinimumWidth = 90 });
+        CenterReportColumns(dgvCashiers, 0, 2, 3, 4, 5, 6, 7);
     }
 
     private void SetupShiftColumns()
     {
         dgvShifts.Columns.Clear();
-        dgvShifts.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Tên Ca Bán Hàng", DataPropertyName = "ShiftName", Width = 180 });
-        dgvShifts.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Khung Giờ Ca", DataPropertyName = "TimeRange", Width = 160 });
-        dgvShifts.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Số Đơn Hoàn Tất", DataPropertyName = "TotalOrders", Width = 130 });
-        dgvShifts.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Doanh Thu Ca (VNĐ)", DataPropertyName = "TotalRevenue", Width = 180 });
-        dgvShifts.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Tiền Mặt Trong Ca", DataPropertyName = "CashAmount", Width = 170 });
-        dgvShifts.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Thanh Toán Điện Tử (QR + Thẻ)", DataPropertyName = "NonCashAmount", Width = 210 });
+        dgvShifts.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Tên Ca Bán Hàng", DataPropertyName = "ShiftName", FillWeight = 180, MinimumWidth = 108 });
+        dgvShifts.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Khung Giờ Ca", DataPropertyName = "TimeRange", FillWeight = 160, MinimumWidth = 96 });
+        dgvShifts.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Số Đơn Hoàn Tất", DataPropertyName = "TotalOrders", FillWeight = 130, MinimumWidth = 78 });
+        dgvShifts.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Doanh Thu Ca (VNĐ)", DataPropertyName = "TotalRevenue", FillWeight = 180, MinimumWidth = 108 });
+        dgvShifts.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Tiền Mặt Trong Ca", DataPropertyName = "CashAmount", FillWeight = 170, MinimumWidth = 102 });
+        dgvShifts.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "QR + Thẻ (VNĐ)", DataPropertyName = "NonCashAmount", FillWeight = 210, MinimumWidth = 126 });
+        CenterReportColumns(dgvShifts, 1, 2, 3, 4, 5);
     }
 
     private async Task LoadCashierShiftReportAsync()
     {
         try
         {
-            string url = $"{_apiBaseUrl}/api/v1/reports/cashier-shift?date={dtpShiftDate.Value:yyyy-MM-dd}";
-            var response = await _httpClient.GetAsync(url);
+            string url = $"{_apiBaseUrl}/api/v1/reports/cashier-shift?date={dtpShiftDate.Value:yyyy-MM-dd}&branchId={CurrentSession.BranchId}";
+            var response = await WinFormsApi.GetAsync(_httpClient, url);
             if (!response.IsSuccessStatusCode) return;
 
             var json = await response.Content.ReadAsStringAsync();
@@ -1152,6 +1172,15 @@ public class ReportsView : UserControl
         catch (Exception ex)
         {
             MessageBox.Show($"Không thể tạo biên bản kết ca PDF: {ex.Message}", "Lỗi QuestPDF", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+    }
+    private static void CenterReportColumns(DataGridView grid, params int[] indexes)
+    {
+        foreach (int index in indexes)
+        {
+            var column = grid.Columns[index];
+            column.HeaderCell.Style.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            column.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
         }
     }
 }

@@ -30,9 +30,10 @@ public class InventoryController : ControllerBase
     }
 
     [HttpGet("batches")]
-    public async Task<IActionResult> GetBatches()
+    public async Task<IActionResult> GetBatches([FromQuery] int? branchId = null)
     {
         var batches = await _context.InventoryBatches
+            .Where(b => !branchId.HasValue || b.BranchId == branchId.Value)
             .Include(b => b.Product)
             .Select(b => new
             {
@@ -40,7 +41,7 @@ public class InventoryController : ControllerBase
                 b.BatchCode,
                 ProductName = b.Product.ProductName,
                 Quantity = b.Quantity.ToString() + " " + b.Product.Unit,
-                ExpiryDate = b.ExpiryDate.ToString("yyyy-MM-dd"),
+                ExpiryDate = b.ExpiryDate.AddHours(7).ToString("yyyy-MM-dd"),
                 Location = b.StorageLocation,
                 Status = b.ExpiryDate < DateTime.UtcNow.AddDays(7) ? "🔴 Đỏ (Sắp hết hạn)" : (b.Quantity < 20 ? "🟠 Cam (Tồn thấp)" : "🟢 Xanh (An toàn)")
             })

@@ -93,9 +93,9 @@ public class DiscountRuleController : ControllerBase
     }
 
     [HttpGet("expiring-products")]
-    public async Task<ActionResult<ApiResult<IEnumerable<ExpiringProductDto>>>> GetExpiringProducts()
+    public async Task<ActionResult<ApiResult<IEnumerable<ExpiringProductDto>>>> GetExpiringProducts([FromQuery] int? branchId = null)
     {
-        var products = await _discountRuleService.GetExpiringProductsAsync();
+        var products = await _discountRuleService.GetExpiringProductsAsync(branchId);
         return Ok(ApiResult<IEnumerable<ExpiringProductDto>>.Success(products, "Lấy danh sách hàng cận date xả hàng thành công"));
     }
 

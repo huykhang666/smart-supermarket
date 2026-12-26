@@ -448,7 +448,7 @@ public class ImportGoodsView : UserControl
 
                 var payload = new { quantityChange = actualQty, note = $"[Nhập kho] {note}" };
                 var content = new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json");
-                var resp = await _httpClient.PutAsync($"{_apiBaseUrl}/api/inventory/{productId}/adjust?branchId=1", content);
+                var resp = await _httpClient.PutAsync($"{_apiBaseUrl}/api/inventory/{productId}/adjust?branchId={CurrentSession.BranchId}", content);
 
                 if (resp.IsSuccessStatusCode)
                 {

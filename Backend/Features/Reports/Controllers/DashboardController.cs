@@ -18,7 +18,7 @@ public class DashboardController : ControllerBase
     }
 
     [HttpGet("summary")]
-    public async Task<IActionResult> GetSummary()
+    public async Task<IActionResult> GetSummary([FromQuery] int? branchId = null)
     {
         // Quy đổi thời gian theo múi giờ Việt Nam (UTC+7)
         var vnNow = DateTime.UtcNow.AddHours(7);
@@ -26,8 +26,10 @@ public class DashboardController : ControllerBase
         var todayUtcStart = todayVn.AddHours(-7);
         var tomorrowUtcStart = todayUtcStart.AddDays(1);
 
+        var branchOrders = _context.Orders.Where(o => !branchId.HasValue || o.BranchId == branchId.Value);
+
         // Doanh thu và đơn hàng hôm nay (chỉ tính đơn hoàn tất, dùng FinalAmount sau chiết khấu)
-        var todayOrdersQuery = _context.Orders
+        var todayOrdersQuery = branchOrders
             .Where(o => o.OrderDate >= todayUtcStart && o.OrderDate < tomorrowUtcStart
                         && o.Status == Domain.Enums.OrderStatus.Completed);
 
@@ -39,9 +41,10 @@ public class DashboardController : ControllerBase
         var totalCustomers = await _context.Customers.CountAsync();
 
         var lowStockProducts = _context.Inventories
-            .Where(i => i.QuantityOnHand <= i.MinStockLevel).Select(i => i.ProductId);
+            .Where(i => i.QuantityOnHand <= i.MinStockLevel && (!branchId.HasValue || i.BranchId == branchId.Value)).Select(i => i.ProductId);
         var expiringProducts = _context.InventoryBatches
-            .Where(b => b.Quantity > 0 && b.ExpiryDate <= todayUtcStart.AddDays(7))
+            .Where(b => b.Quantity > 0 && b.ExpiryDate <= todayUtcStart.AddDays(7)
+                && (!branchId.HasValue || b.BranchId == branchId.Value))
             .Select(b => b.ProductId);
         var warningCount = await lowStockProducts.Union(expiringProducts).CountAsync();
 
@@ -57,7 +60,7 @@ public class DashboardController : ControllerBase
         {
             var dayUtcStart = dayVn.AddHours(-7);
             var nextDayUtcStart = dayUtcStart.AddDays(1);
-            var dayRevenue = await _context.Orders
+            var dayRevenue = await branchOrders
                 .Where(o => o.OrderDate >= dayUtcStart && o.OrderDate < nextDayUtcStart
                             && o.Status == Domain.Enums.OrderStatus.Completed)
                 .SumAsync(o => (decimal?)o.FinalAmount) ?? 0m;
@@ -76,7 +79,7 @@ public class DashboardController : ControllerBase
             var topCat = await _context.OrderDetails
                 .Include(od => od.Order)
                 .Include(od => od.Product).ThenInclude(p => p.Category)
-                .Where(od => od.Order.OrderDate >= todayUtcStart && od.Order.OrderDate < tomorrowUtcStart
+                .Where(od => (!branchId.HasValue || od.Order.BranchId == branchId.Value) && od.Order.OrderDate >= todayUtcStart && od.Order.OrderDate < tomorrowUtcStart
                              && od.Order.Status == Domain.Enums.OrderStatus.Completed
                              && od.Product.Category != null)
                 .GroupBy(od => od.Product.Category!.CategoryName)

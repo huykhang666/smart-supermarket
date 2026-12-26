@@ -234,7 +234,7 @@ public class EmployeesView : UserControl
             }
 
             // 2. Tải danh sách trạm POS & Nhân viên Online Realtime
-            var wsRes = await client.GetAsync($"{AppTheme.ApiBaseUrl}/api/v1/shifts/sessions/online-workstations?branchId=1");
+            var wsRes = await client.GetAsync($"{AppTheme.ApiBaseUrl}/api/v1/shifts/sessions/online-workstations?branchId={CurrentSession.BranchId}");
             if (wsRes.IsSuccessStatusCode)
             {
                 var wsJson = await wsRes.Content.ReadAsStringAsync();

@@ -487,7 +487,7 @@ namespace Desktop.Forms
                 client.BaseAddress = new Uri(AppTheme.ApiBaseUrl);
 
                 // 1. Nạp chi tiết tài chính phiên ca trực từ Backend
-                var sessRes = await client.GetAsync($"/api/v1/shifts/sessions/current?employeeId={CurrentSession.UserId}&branchId=1");
+                var sessRes = await client.GetAsync($"/api/v1/shifts/sessions/current?employeeId={CurrentSession.UserId}&branchId={CurrentSession.BranchId}");
                 if (sessRes.IsSuccessStatusCode)
                 {
                     var sessJson = await sessRes.Content.ReadAsStringAsync();

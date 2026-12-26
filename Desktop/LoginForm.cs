@@ -242,88 +242,38 @@ public class LoginForm : Form
             return;
         }
 
-        // Validate Admin credentials (admin / admin123)
-        if ((username.Equals("admin", StringComparison.OrdinalIgnoreCase) && password == "admin123") ||
-            (username.Equals("quanly", StringComparison.OrdinalIgnoreCase)))
+        btnLogin.Enabled = false;
+        try
         {
-            var auth = await TryAuthenticateWithBackendAsync("admin", "AdminPassword123!");
-            CurrentSession.UserId = auth?.UserId ?? 1;
-            CurrentSession.Username = auth?.Username ?? "admin";
-            CurrentSession.FullName = auth?.FullName ?? "Quản trị viên Hệ thống";
-            CurrentSession.Role = auth?.Role ?? "Admin";
-            CurrentSession.Token = auth?.Token;
-
-            AntdUI.Message.success(this, "Đăng nhập thành công! Đang chuyển đến Trung Tâm Điều Hành Admin...");
-
-            var timer = new System.Windows.Forms.Timer { Interval = 500 };
-            timer.Tick += (s, ev) =>
-            {
-                timer.Stop();
-                this.Hide();
-                var mainForm = new MainForm();
-                mainForm.FormClosed += (s2, ev2) => this.Close();
-                mainForm.Show();
-            };
-            timer.Start();
-        }
-        else if (username.Equals("nhanvien", StringComparison.OrdinalIgnoreCase) && password == "nhanvien123")
-        {
-            var auth = await TryAuthenticateWithBackendAsync("staff", "StaffPassword123!");
-            CurrentSession.UserId = auth?.UserId ?? 2;
-            CurrentSession.Username = auth?.Username ?? "staff";
-            CurrentSession.FullName = auth?.FullName ?? "Nhân viên Thu ngân";
-            CurrentSession.Role = auth?.Role ?? "Staff";
-            CurrentSession.Token = auth?.Token;
-
-            AntdUI.Message.success(this, "Đăng nhập thành công! Mở ca làm việc Thu Ngân...");
-
-            var timer = new System.Windows.Forms.Timer { Interval = 500 };
-            timer.Tick += (s, ev) =>
-            {
-                timer.Stop();
-                this.Hide();
-                var empForm = new EmployeeMainForm();
-                empForm.FormClosed += (s2, ev2) => this.Close();
-                empForm.Show();
-            };
-            timer.Start();
-        }
-        else
-        {
-            // Thử xác thực trực tiếp qua Backend API cho các tài khoản cơ sở dữ liệu
             var auth = await TryAuthenticateWithBackendAsync(username, password);
-            if (auth != null && !string.IsNullOrEmpty(auth.Token))
+            if (auth is null || string.IsNullOrWhiteSpace(auth.Token))
             {
-                CurrentSession.UserId = auth.UserId;
-                CurrentSession.Username = auth.Username;
-                CurrentSession.FullName = auth.FullName;
-                CurrentSession.Role = auth.Role;
-                CurrentSession.Token = auth.Token;
-
-                AntdUI.Message.success(this, "Đăng nhập thành công!");
-                var timer = new System.Windows.Forms.Timer { Interval = 500 };
-                timer.Tick += (s, ev) =>
-                {
-                    timer.Stop();
-                    this.Hide();
-                    if (string.Equals(auth.Role, "Staff", StringComparison.OrdinalIgnoreCase))
-                    {
-                        var empForm = new EmployeeMainForm();
-                        empForm.FormClosed += (s2, ev2) => this.Close();
-                        empForm.Show();
-                    }
-                    else
-                    {
-                        var mainForm = new MainForm();
-                        mainForm.FormClosed += (s2, ev2) => this.Close();
-                        mainForm.Show();
-                    }
-                };
-                timer.Start();
+                AntdUI.Message.error(this, "Đăng nhập thất bại. Kiểm tra tài khoản hoặc kết nối máy chủ.");
                 return;
             }
 
-            AntdUI.Message.error(this, "Tài khoản không chính xác! (Gợi ý: admin/admin123 hoặc nhanvien/nhanvien123)");
+            bool isStaff = string.Equals(auth.Role, "Staff", StringComparison.OrdinalIgnoreCase);
+            if (!isStaff && auth.Role is not ("Admin" or "Manager"))
+            {
+                AntdUI.Message.error(this, "Tài khoản không có quyền sử dụng ứng dụng.");
+                return;
+            }
+
+            CurrentSession.UserId = auth.UserId;
+            CurrentSession.Username = auth.Username;
+            CurrentSession.FullName = auth.FullName;
+            CurrentSession.Role = auth.Role;
+            CurrentSession.Token = auth.Token;
+            CurrentSession.BranchId = auth.BranchId ?? 1;
+
+            Form mainForm = isStaff ? new EmployeeMainForm() : new MainForm();
+            mainForm.FormClosed += (_, _) => Close();
+            Hide();
+            mainForm.Show();
+        }
+        finally
+        {
+            btnLogin.Enabled = true;
         }
     }
 
@@ -331,6 +281,7 @@ public class LoginForm : Form
     {
         public string Token { get; set; } = string.Empty;
         public int UserId { get; set; }
+        public int? BranchId { get; set; }
         public string Username { get; set; } = string.Empty;
         public string FullName { get; set; } = string.Empty;
         public string Role { get; set; } = "Staff";
@@ -365,6 +316,8 @@ public class LoginForm : Form
                     {
                         Token = token,
                         UserId = userId,
+                        BranchId = dataEl.TryGetProperty("branchId", out var branch) && branch.ValueKind == JsonValueKind.Number
+                            ? branch.GetInt32() : null,
                         Username = uName,
                         FullName = fullName,
                         Role = role

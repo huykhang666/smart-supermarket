@@ -100,7 +100,7 @@ public class DiscountRuleService : IDiscountRuleService
         return rule?.DiscountPercent ?? 0m;
     }
 
-    public async Task<IEnumerable<ExpiringProductDto>> GetExpiringProductsAsync()
+    public async Task<IEnumerable<ExpiringProductDto>> GetExpiringProductsAsync(int? branchId = null)
     {
         var now = DateTime.UtcNow;
         var thresholdDate = now.AddDays(30);
@@ -110,7 +110,8 @@ public class DiscountRuleService : IDiscountRuleService
         // 1. Quét từ InventoryBatches (Lô hàng tồn kho thực tế)
         var batchQuery = await _dbContext.InventoryBatches
             .Include(b => b.Product)
-            .Where(b => b.Quantity > 0 && b.ExpiryDate <= thresholdDate)
+            .Where(b => b.Quantity > 0 && b.ExpiryDate <= thresholdDate
+                && (!branchId.HasValue || b.BranchId == branchId.Value))
             .OrderBy(b => b.ExpiryDate)
             .ToListAsync();
 
@@ -161,6 +162,9 @@ public class DiscountRuleService : IDiscountRuleService
                 AlertLevel = alertLevel
             });
         }
+
+        if (branchId.HasValue)
+            return result.OrderBy(r => r.DaysRemaining);
 
         // 2. Quét bổ sung từ bảng Product (nếu sản phẩm có ExpiryDate riêng và chưa có trong danh sách batch)
         var productExpiring = await _dbContext.Products

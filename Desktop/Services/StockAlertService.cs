@@ -27,7 +27,7 @@ internal static class StockAlertService
         for (int page = 1; ; page++)
         {
             using var request = new HttpRequestMessage(HttpMethod.Get,
-                $"{AppTheme.ApiBaseUrl}/api/inventory?branchId=1&page={page}&pageSize={pageSize}");
+                $"{AppTheme.ApiBaseUrl}/api/inventory?branchId={CurrentSession.BranchId}&page={page}&pageSize={pageSize}");
             if (!string.IsNullOrWhiteSpace(CurrentSession.Token))
                 request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", CurrentSession.Token);
             using var response = await client.SendAsync(request);
