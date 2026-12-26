@@ -63,6 +63,7 @@ public static class ImageHelper
             return;
         }
 
+        imageUrl = FindBundledProductImage(imageUrl) ?? imageUrl;
         // 2. Check local file
         if (File.Exists(imageUrl))
         {
@@ -166,6 +167,14 @@ public static class ImageHelper
         }
     }
 
+    internal static string? FindBundledProductImage(string? imageUrl)
+    {
+        if (string.IsNullOrWhiteSpace(imageUrl)) return null;
+        string file = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Assets", "ProductImages",
+            GetMd5Hash(imageUrl) + ".dat");
+        return File.Exists(file) ? file : null;
+    }
+
     public static Image GetPlaceholderImage(string? categoryName, string? productName, int width, int height)
     {
         if (width <= 0) width = 205;
@@ -246,7 +255,7 @@ public static class ImageHelper
             using (var brushNote = new SolidBrush(Color.FromArgb(140, accentColor)))
             {
                 var sfNote = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center };
-                g.DrawString("Smart SuperMarket", fontNote, brushNote, new RectangleF(0, height - 20, width, 16), sfNote);
+                g.DrawString("KATQ Smart", fontNote, brushNote, new RectangleF(0, height - 20, width, 16), sfNote);
             }
         }
 

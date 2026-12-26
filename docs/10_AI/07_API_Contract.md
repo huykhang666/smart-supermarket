@@ -151,7 +151,7 @@ Chuẩn khuyến nghị hiện tại:
 `POST /api/v1/ai/shopping/meal-plan`
 
 Hỗ trợ đồng thời 2 chế độ:
-1. **Meal Planning**: Lên mâm cơm gia đình theo ngân sách, khẩu phần, loại trừ nguyên liệu, tích hợp Cookpad.
+1. **Fresh Grocery Basket Planning**: Gợi ý rổ hàng thực phẩm tươi sống theo ngân sách, số lượng người, loại trừ dị ứng, tích hợp danh mục siêu thị.
 2. **Retail Shopping Intelligence**: Tư vấn thông minh 13 ngành hàng tiêu dùng siêu thị với 4 phân khúc (Tier 1-4), chỉ số tiết kiệm (Unit Metric đ/kg, đ/g, đ/cuộn), phân tích trade-off và bảng so sánh đa phân khúc.
 
 ## 8.2 Retail Shopping Response Structure

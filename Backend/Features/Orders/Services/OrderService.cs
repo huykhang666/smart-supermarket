@@ -3,6 +3,7 @@ using SmartSupermarket.Backend.Domain.Entities;
 using SmartSupermarket.Backend.Domain.Enums;
 using SmartSupermarket.Backend.Features.Customers.Repositories;
 using SmartSupermarket.Backend.Features.Inventory.Repositories;
+using SmartSupermarket.Backend.Features.Inventory.Services;
 using SmartSupermarket.Backend.Features.Orders.DTOs;
 using SmartSupermarket.Backend.Features.Orders.Repositories;
 using SmartSupermarket.Backend.Features.Promotions.Repositories;
@@ -79,6 +80,10 @@ public class OrderService : IOrderService
             throw new ArgumentException("Đơn hàng phải chứa ít nhất một sản phẩm.");
         }
 
+        await using var transaction = _dbContext.Database.IsRelational()
+            ? await _dbContext.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable, cancellationToken)
+            : null;
+
         var productIds = request.Items.Select(i => i.ProductId).Distinct().ToList();
         var products = await _dbContext.Products
             .Where(p => productIds.Contains(p.ProductId))
@@ -93,17 +98,21 @@ public class OrderService : IOrderService
         }
 
         var inventoryItems = new List<(Domain.Entities.Inventory Inv, int Qty, string? UnitName, int Rate)>();
+        var reserved = new Dictionary<int, int>();
         foreach (var item in request.Items)
         {
+            if (item.Quantity <= 0) throw new ArgumentException("Số lượng bán phải lớn hơn 0.");
             int conv = Math.Max(1, item.ConversionRate);
-            int totalUnitsRequired = item.Quantity * conv;
+            int totalUnitsRequired = checked(item.Quantity * conv);
+            int requiredForProduct = checked(reserved.GetValueOrDefault(item.ProductId) + totalUnitsRequired);
+            reserved[item.ProductId] = requiredForProduct;
             var inv = await _inventoryRepository.GetByProductAndBranchAsync(item.ProductId, request.BranchId);
-            if (inv == null || inv.QuantityOnHand < totalUnitsRequired)
+            if (inv == null || inv.QuantityOnHand < requiredForProduct)
             {
                 var productName = products[item.ProductId].ProductName;
                 int available = inv?.QuantityOnHand ?? 0;
                 throw new InvalidOperationException(
-                    $"Sản phẩm '{productName}' không đủ tồn kho. Cần {totalUnitsRequired} (quy đổi {item.Quantity} {item.UnitName ?? "món"}), còn {available}.");
+                    $"Sản phẩm '{productName}' không đủ tồn kho. Tổng cần {requiredForProduct}, còn {available}.");
             }
             inventoryItems.Add((inv, totalUnitsRequired, item.UnitName, conv));
         }
@@ -309,6 +318,7 @@ public class OrderService : IOrderService
             Payments = payments
         };
 
+        await BatchAllocationService.AllocateAsync(_dbContext, orderDetails, request.BranchId, cancellationToken);
         await _orderRepository.AddAsync(order, cancellationToken);
 
         foreach (var (inv, qty, unitName, rate) in inventoryItems)
@@ -374,12 +384,15 @@ public class OrderService : IOrderService
 
         await _inventoryRepository.SaveChangesAsync();
         await _orderRepository.SaveChangesAsync(cancellationToken);
+        if (transaction != null) await transaction.CommitAsync(cancellationToken);
 
         return await MapToDtoAsync(order, cancellationToken);
     }
 
     public async Task<bool> CancelOrderAsync(int orderId, CancelOrderRequest? request = null, CancellationToken cancellationToken = default)
     {
+        await using var transaction = _dbContext.Database.IsRelational()
+            ? await _dbContext.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable, cancellationToken) : null;
         var order = await _orderRepository.GetByIdAsync(orderId, cancellationToken);
         if (order == null)
         {
@@ -442,7 +455,8 @@ public class OrderService : IOrderService
                 if (inv != null)
                 {
                     int qtyBefore = inv.QuantityOnHand;
-                    int restoreQty = detail.Quantity * Math.Max(1, detail.ConversionRate);
+                    int restoreQty = await BatchAllocationService.RestoreAsync(_dbContext, detail,
+                        checked(detail.Quantity * Math.Max(1, detail.ConversionRate)), cancellationToken);
                     inv.QuantityOnHand += restoreQty;
                     inv.LastUpdated = DateTime.UtcNow;
                     await _inventoryRepository.UpsertAsync(inv);
@@ -509,12 +523,15 @@ public class OrderService : IOrderService
         }
 
         await _orderRepository.SaveChangesAsync(cancellationToken);
+        if (transaction != null) await transaction.CommitAsync(cancellationToken);
 
         return true;
     }
 
     public async Task<OrderDto> RefundOrderAsync(RefundOrderRequest request, CancellationToken cancellationToken = default)
     {
+        await using var transaction = _dbContext.Database.IsRelational()
+            ? await _dbContext.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable, cancellationToken) : null;
         if (request.Items == null || !request.Items.Any())
         {
             throw new ArgumentException("Danh sách sản phẩm hoàn trả không được để trống.");
@@ -555,7 +572,8 @@ public class OrderService : IOrderService
             if (inv != null)
             {
                 int qtyBefore = inv.QuantityOnHand;
-                int restoreQty = item.QuantityToRefund * Math.Max(1, orderDetail.ConversionRate);
+                int restoreQty = await BatchAllocationService.RestoreAsync(_dbContext, orderDetail,
+                    checked(item.QuantityToRefund * Math.Max(1, orderDetail.ConversionRate)), cancellationToken);
                 inv.QuantityOnHand += restoreQty;
                 inv.LastUpdated = DateTime.UtcNow;
                 await _inventoryRepository.UpsertAsync(inv);
@@ -623,6 +641,7 @@ public class OrderService : IOrderService
 
         _orderRepository.Update(order);
         await _orderRepository.SaveChangesAsync(cancellationToken);
+        if (transaction != null) await transaction.CommitAsync(cancellationToken);
 
         return await MapToDtoAsync(order, cancellationToken);
     }

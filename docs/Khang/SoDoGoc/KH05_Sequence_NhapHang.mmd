@@ -1,0 +1,62 @@
+%%{init: {
+  'theme': 'base',
+  'themeVariables': {
+    'fontFamily': 'Times New Roman, Arial, sans-serif',
+    'fontSize': '18px',
+    'primaryColor': '#ffffff',
+    'primaryTextColor': '#000000',
+    'primaryBorderColor': '#000000',
+    'lineColor': '#000000',
+    'secondaryColor': '#ffffff',
+    'tertiaryColor': '#ffffff',
+    'edgeLabelBackground': '#ffffff',
+    'clusterBkg': '#ffffff',
+    'clusterBorder': '#000000',
+    'actorBkg': '#ffffff',
+    'actorBorder': '#000000',
+    'actorTextColor': '#000000',
+    'signalColor': '#000000',
+    'signalTextColor': '#000000',
+    'labelBoxBkgColor': '#ffffff',
+    'labelBoxBorderColor': '#000000',
+    'labelTextColor': '#000000',
+    'loopTextColor': '#000000',
+    'noteBkgColor': '#ffffff',
+    'noteBorderColor': '#000000',
+    'noteTextColor': '#000000'
+  },
+  'flowchart': { 'curve': 'stepAfter', 'nodeSpacing': 28, 'rankSpacing': 38, 'htmlLabels': true, 'padding': 12 },
+  'sequence': { 'actorFontSize': 20, 'messageFontSize': 18, 'noteFontSize': 16, 'width': 125, 'height': 48, 'actorMargin': 20, 'boxMargin': 8, 'messageMargin': 32, 'mirrorActors': false }
+}}%%
+sequenceDiagram
+    autonumber
+    actor Manager as Quản lý
+    participant UI as CreateImportForm
+    participant API as ImportController
+    participant Svc as ImportService
+    participant Inv as InventoryService
+    participant DB as AppDbContext
+
+    Manager->>UI: Chọn NCC & bấm Tạo phiếu
+    UI->>API: POST /api/import-receipts (JWT)
+    API->>Svc: CreateImportReceiptAsync(...)
+    Svc->>DB: Lưu ImportReceipt (Draft)
+    DB-->>API: Trả về ImportReceipt
+    API-->>UI: HTTP 200 ApiResult
+
+    loop Thêm từng sản phẩm nhập
+        Manager->>UI: Nhập SP, SL, Giá vốn, HSD
+        UI->>API: POST /api/import-receipts/{id}/details
+        API->>Svc: AddImportDetailAsync(...)
+        Svc->>Svc: Kiểm tra Draft & HSD >= +7 ngày
+        Svc->>DB: Lưu ImportDetail & TotalAmount
+        API-->>UI: HTTP 200 Thành công
+    end
+
+    Manager->>UI: Bấm Xác nhận nhập kho
+    UI->>API: POST /api/import-receipts/{id}/confirm
+    API->>Svc: ConfirmImportReceiptAsync(id)
+    Svc->>Inv: IncreaseStockAsync(...)
+    Inv->>DB: Cộng Inventory, tạo Batch & StockHistory
+    Svc->>DB: Cập nhật Status = Confirmed
+    API-->>UI: HTTP 200 Cộng kho thành công

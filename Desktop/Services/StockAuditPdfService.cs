@@ -89,7 +89,7 @@ public static class StockAuditPdfService
             {
                 row.RelativeItem().Column(c =>
                 {
-                    c.Item().Text("SMART SUPERMARKET - HỆ THỐNG QUẢN LÝ SIÊU THỊ THÔNG MINH")
+                    c.Item().Text("KATQ Smart - HỆ THỐNG QUẢN LÝ SIÊU THỊ THÔNG MINH")
                         .FontSize(9).Bold().FontColor(Colors.Grey.Medium);
                     c.Item().Text("BIÊN BẢN ĐỐI SOÁT KIỂM KÊ KHO & HAO HỤT TÀI CHÍNH")
                         .FontSize(15).Bold().FontColor(Colors.Blue.Darken3);
@@ -267,7 +267,7 @@ public static class StockAuditPdfService
     {
         container.Row(row =>
         {
-            row.RelativeItem().Text("Smart SuperMarket ERP - Phân Hệ Quản Lý Kho & Kiểm Kê").FontSize(8).FontColor(Colors.Grey.Medium);
+            row.RelativeItem().Text("KATQ Smart ERP - Phân Hệ Quản Lý Kho & Kiểm Kê").FontSize(8).FontColor(Colors.Grey.Medium);
             row.ConstantItem(100).AlignRight().Text(text =>
             {
                 text.Span("Trang ");

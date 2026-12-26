@@ -66,6 +66,7 @@ public class ReportsView : UserControl
     private Label lblExpiringNote = null!;
     private Label lblSlowVal = null!;
     private Label lblSlowNote = null!;
+    private Label lblExpiryStatus = null!;
     private TabControl tabExpirySub = null!;
     private DataGridView dgvExpiringBatches = null!;
     private DataGridView dgvSlowMoving = null!;
@@ -115,6 +116,14 @@ public class ReportsView : UserControl
     private Task ExecuteWithButtonLoadingAsync(Button btn, string loadingText, Func<Task> action)
         => AppTheme.ExecuteWithLoadingAsync(btn, loadingText, action);
 
+    private static void FitReportButton(Button button)
+    {
+        button.AutoSize = true;
+        button.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+        button.MinimumSize = new Size(0, 36);
+        button.Padding = new Padding(12, 3, 12, 3);
+    }
+
     private void ExecuteWithButtonLoading(Button btn, string loadingText, Action action)
         => AppTheme.ExecuteWithLoading(btn, loadingText, action);
 
@@ -128,13 +137,13 @@ public class ReportsView : UserControl
         var pnlHeader = new Panel
         {
             Dock = DockStyle.Top,
-            Height = 52,
+            Height = 70,
             BackColor = Color.Transparent
         };
 
         var lblTitle = new Label
         {
-            Text = "📊 HỆ THỐNG BÁO CÁO PHÂN TÍCH & ĐỐI SOÁT KINH DOANH",
+            Text = "Báo cáo kinh doanh",
             Font = AppTheme.FontH1,
             ForeColor = AppTheme.TextPrimary,
             Location = new Point(0, 2),
@@ -143,10 +152,10 @@ public class ReportsView : UserControl
 
         var lblSub = new Label
         {
-            Text = "Theo dõi doanh thu, lãi gộp, top sản phẩm bán chạy, cảnh báo cận date và đối soát kết ca thu ngân",
+            Text = "Theo dõi doanh thu, lợi nhuận và đối soát ca bán hàng.",
             Font = AppTheme.FontCaption,
             ForeColor = AppTheme.TextSecondary,
-            Location = new Point(2, 28),
+            Location = new Point(2, 36),
             AutoSize = true
         };
 
@@ -190,20 +199,22 @@ public class ReportsView : UserControl
         var pnlToolbar = new FlowLayoutPanel
         {
             Dock = DockStyle.Top,
-            Height = 50,
+            MinimumSize = new Size(0, 56),
+            AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowAndShrink,
             BackColor = AppTheme.SurfaceWhite,
             Padding = new Padding(10, 8, 10, 8),
             Margin = new Padding(0, 0, 0, 8),
             FlowDirection = FlowDirection.LeftToRight,
-            WrapContents = false
+            WrapContents = true
         };
-        AppTheme.ApplyCardPanel(pnlToolbar);
+        // Flat toolbar keeps the controls clear at different display scales.
 
         var lblFrom = new Label { Text = "Từ ngày:", AutoSize = true, Margin = new Padding(4, 8, 4, 4), Font = AppTheme.FontBodyBold };
-        dtpRevStart = new DateTimePicker { Format = DateTimePickerFormat.Short, Width = 115, Value = DateTime.Today.AddDays(-6), Margin = new Padding(4, 5, 8, 4) };
+        dtpRevStart = new DateTimePicker { Format = DateTimePickerFormat.Short, Width = 145, Value = DateTime.Today.AddDays(-6), Margin = new Padding(4, 5, 8, 4) };
 
         var lblTo = new Label { Text = "Đến ngày:", AutoSize = true, Margin = new Padding(4, 8, 4, 4), Font = AppTheme.FontBodyBold };
-        dtpRevEnd = new DateTimePicker { Format = DateTimePickerFormat.Short, Width = 115, Value = DateTime.Today, Margin = new Padding(4, 5, 8, 4) };
+        dtpRevEnd = new DateTimePicker { Format = DateTimePickerFormat.Short, Width = 145, Value = DateTime.Today, Margin = new Padding(4, 5, 8, 4) };
 
         btnFilterRev = new Button { Text = "🔄 Lọc Báo Cáo", Size = new Size(125, 32), Margin = new Padding(4, 3, 8, 4) };
         AppTheme.ApplyPrimaryButton(btnFilterRev);
@@ -228,7 +239,13 @@ public class ReportsView : UserControl
         });
 
         btnExportRevExcel = new Button { Text = "📥 Xuất Excel", Size = new Size(120, 32), Margin = new Padding(8, 3, 4, 4) };
-        AppTheme.ApplySuccessButton(btnExportRevExcel);
+        AppTheme.ApplySecondaryButton(btnExportRevExcel);
+        foreach (var button in new[] { btnFilterRev, btnQuick7, btnQuick30, btnExportRevExcel })
+        {
+            button.AutoSize = true;
+            button.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+            button.MinimumSize = new Size(0, 36);
+        }
         btnExportRevExcel.Click += (s, e) => ExecuteWithButtonLoading(btnExportRevExcel, "Đang xuất...", () => ExcelExportService.ExportDataGridViewToExcel(dgvDailyTrends, "Báo Cáo Doanh Thu & Lợi Nhuận Gộp Theo Ngày", "BaoCao_DoanhThu_LoiNhuan"));
 
         pnlToolbar.Controls.Add(lblFrom);
@@ -306,6 +323,8 @@ public class ReportsView : UserControl
             Dock = DockStyle.Fill,
             BackColor = AppTheme.SurfaceWhite
         };
+        revenueChart.AxisX.Add(new LiveCharts.Wpf.Axis { LabelFormatter = _ => "" });
+        revenueChart.AxisY.Add(new LiveCharts.Wpf.Axis { LabelFormatter = v => $"{v:N0} đ" });
 
         pnlChartCard.Controls.Add(revenueChart);
         pnlChartCard.Controls.Add(pnlPaymentBreakdown);
@@ -649,7 +668,7 @@ public class ReportsView : UserControl
         var pnlToolbar = new FlowLayoutPanel
         {
             Dock = DockStyle.Top,
-            Height = 50,
+            Height = 56,
             BackColor = AppTheme.SurfaceWhite,
             Padding = new Padding(10, 8, 10, 8),
             Margin = new Padding(0, 0, 0, 8),
@@ -663,12 +682,14 @@ public class ReportsView : UserControl
         cboExpiryDays.Items.AddRange(new object[] { "Cận hạn ≤ 5 ngày", "Cận hạn ≤ 15 ngày", "Cận hạn ≤ 30 ngày" });
         cboExpiryDays.SelectedIndex = 0;
 
-        btnFilterExpiry = new Button { Text = "🔄 Quét Hàng Cận Hạn", Size = new Size(160, 32), Margin = new Padding(4, 3, 8, 4) };
+        btnFilterExpiry = new Button { Text = "Quét hàng cận hạn", Margin = new Padding(4, 3, 8, 4) };
         AppTheme.ApplyPrimaryButton(btnFilterExpiry);
+        FitReportButton(btnFilterExpiry);
         btnFilterExpiry.Click += async (s, e) => await ExecuteWithButtonLoadingAsync(btnFilterExpiry, "Đang quét...", () => LoadExpiryReportAsync());
 
-        btnExportExpiryExcel = new Button { Text = "📥 Xuất Danh Sách Cận HSD (Excel)", Size = new Size(220, 32), Margin = new Padding(8, 3, 4, 4) };
+        btnExportExpiryExcel = new Button { Text = "Xuất danh sách cận hạn Excel", Margin = new Padding(8, 3, 4, 4) };
         AppTheme.ApplySuccessButton(btnExportExpiryExcel);
+        FitReportButton(btnExportExpiryExcel);
         btnExportExpiryExcel.Click += (s, e) => ExecuteWithButtonLoading(btnExportExpiryExcel, "Đang xuất...", () =>
         {
             if (tabExpirySub.SelectedIndex == 0)
@@ -681,6 +702,13 @@ public class ReportsView : UserControl
         pnlToolbar.Controls.Add(cboExpiryDays);
         pnlToolbar.Controls.Add(btnFilterExpiry);
         pnlToolbar.Controls.Add(btnExportExpiryExcel);
+
+        lblExpiryStatus = new Label
+        {
+            Dock = DockStyle.Top, Height = 28, Padding = new Padding(8, 4, 0, 0),
+            Font = AppTheme.FontCaption, ForeColor = AppTheme.TextSecondary,
+            Text = "Chưa tải báo cáo tồn kho."
+        };
 
         // 3 Summary Cards
         tlpExpiryKpis = new TableLayoutPanel
@@ -721,6 +749,7 @@ public class ReportsView : UserControl
 
         tabExpiry.Controls.Add(tabExpirySub);
         tabExpiry.Controls.Add(tlpExpiryKpis);
+        tabExpiry.Controls.Add(lblExpiryStatus);
         tabExpiry.Controls.Add(pnlToolbar);
     }
 
@@ -753,17 +782,26 @@ public class ReportsView : UserControl
 
     private async Task LoadExpiryReportAsync()
     {
+        lblExpiryStatus.Text = "Đang tải báo cáo tồn kho...";
         try
         {
             int threshold = cboExpiryDays.SelectedIndex switch { 1 => 15, 2 => 30, _ => 5 };
             string url = $"{_apiBaseUrl}/api/v1/reports/inventory-expiry?daysThreshold={threshold}";
             var response = await _httpClient.GetAsync(url);
-            if (!response.IsSuccessStatusCode) return;
+            if (!response.IsSuccessStatusCode)
+            {
+                ShowExpiryUnavailable($"Không tải được báo cáo (HTTP {(int)response.StatusCode}).");
+                return;
+            }
 
             var json = await response.Content.ReadAsStringAsync();
             using var doc = JsonDocument.Parse(json);
             var root = doc.RootElement;
-            if (!root.TryGetProperty("data", out var data)) return;
+            if (!root.TryGetProperty("data", out var data))
+            {
+                ShowExpiryUnavailable("Dữ liệu báo cáo chưa đúng định dạng.");
+                return;
+            }
 
             int expired = data.GetProperty("totalExpiredItems").GetInt32();
             int expiring = data.GetProperty("totalExpiringItems").GetInt32();
@@ -784,7 +822,7 @@ public class ReportsView : UserControl
                     string barcode = b.GetProperty("barcode").GetString() ?? "";
                     string cat = b.GetProperty("categoryName").GetString() ?? "";
                     int qty = b.GetProperty("quantity").GetInt32();
-                    string expDate = b.GetProperty("expiryDate").GetDateTime().ToString("dd/MM/yyyy");
+                    string expDate = b.GetProperty("expiryDate").GetDateTimeOffset().ToOffset(TimeSpan.FromHours(7)).ToString("dd/MM/yyyy");
                     int daysLeft = b.GetProperty("daysRemaining").GetInt32();
                     string loc = b.GetProperty("storageLocation").GetString() ?? "";
                     string status = b.GetProperty("status").GetString() ?? "";
@@ -842,11 +880,22 @@ public class ReportsView : UserControl
                     );
                 }
             }
+            lblExpiryStatus.ForeColor = AppTheme.TextSecondary;
+            lblExpiryStatus.Text = $"Đã tải {dgvExpiringBatches.Rows.Count} lô và {dgvSlowMoving.Rows.Count} mặt hàng luân chuyển chậm.";
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Lỗi tải báo cáo cận date: {ex.Message}", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            ShowExpiryUnavailable($"Không tải được báo cáo: {ex.Message}");
         }
+    }
+
+    private void ShowExpiryUnavailable(string message)
+    {
+        lblExpiredVal.Text = lblExpiringVal.Text = lblSlowVal.Text = "—";
+        dgvExpiringBatches.Rows.Clear();
+        dgvSlowMoving.Rows.Clear();
+        lblExpiryStatus.ForeColor = AppTheme.Danger;
+        lblExpiryStatus.Text = message + " Bấm Quét Hàng Cận Hạn để thử lại.";
     }
 
     // =========================================================================

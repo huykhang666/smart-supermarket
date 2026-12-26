@@ -4,6 +4,8 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using Microsoft.EntityFrameworkCore;
+using SmartSupermarket.Backend.Infrastructure.Persistence;
 using SmartSupermarket.Backend.Features.Inventory.DTOs.Requests;
 using SmartSupermarket.Backend.Features.Inventory.Services.Interfaces;
 
@@ -29,7 +31,7 @@ public class ShelfLifeBackgroundService : BackgroundService
         // Quét khởi động lần đầu khi server bật
         try
         {
-            await RunScanAsync(new ShelfLifeScanRequest { IsEveningFlashSale = false, DryRun = false }, stoppingToken);
+            await RunAllScansAsync(false, stoppingToken);
         }
         catch (Exception ex)
         {
@@ -50,14 +52,14 @@ public class ShelfLifeBackgroundService : BackgroundService
                 if (now.Hour == 0 && lastScannedHour != 0)
                 {
                     _logger.LogInformation("00:00 - Tự động quét hạn sử dụng hệ thống.");
-                    await RunScanAsync(new ShelfLifeScanRequest { IsEveningFlashSale = false, DryRun = false }, stoppingToken);
+                    await RunAllScansAsync(false, stoppingToken);
                     lastScannedHour = 0;
                 }
                 // Quét lúc 18:00: Flash Sale xả hàng tươi sống trong ngày
                 else if (now.Hour == 18 && lastScannedHour != 18)
                 {
                     _logger.LogInformation("18:00 - Tự động kích hoạt Flash Sale hàng tươi sống.");
-                    await RunScanAsync(new ShelfLifeScanRequest { IsEveningFlashSale = true, DryRun = false }, stoppingToken);
+                    await RunAllScansAsync(true, stoppingToken);
                     lastScannedHour = 18;
                 }
             }
@@ -72,6 +74,15 @@ public class ShelfLifeBackgroundService : BackgroundService
         }
 
         _logger.LogInformation("ShelfLifeBackgroundService đã dừng.");
+    }
+
+    private async Task RunAllScansAsync(bool flashSale, CancellationToken cancellationToken)
+    {
+        using var scope = _scopeFactory.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var branches = await db.InventoryBatches.Select(b => b.BranchId).Distinct().ToListAsync(cancellationToken);
+        foreach (var branch in branches)
+            await RunScanAsync(new ShelfLifeScanRequest { BranchId = branch, IsEveningFlashSale = flashSale }, cancellationToken);
     }
 
     private async Task RunScanAsync(ShelfLifeScanRequest request, CancellationToken cancellationToken)

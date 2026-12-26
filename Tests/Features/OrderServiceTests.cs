@@ -22,6 +22,38 @@ public class OrderServiceTests
     private readonly AppDbContext _dbContext;
     private readonly OrderService _orderService;
 
+    [Fact]
+    public async Task CreateOrder_RejectsDuplicateLinesExceedingStock()
+    {
+        var inventory = new Domain.Entities.Inventory { ProductId = 1, BranchId = 1, QuantityOnHand = 3 };
+        _mockInventoryRepo.Setup(r => r.GetByProductAndBranchAsync(1, 1)).ReturnsAsync(inventory);
+        var request = new CreateOrderRequest { EmployeeId = 1, BranchId = 1, Items = new() {
+            new() { ProductId = 1, Quantity = 2, UnitPrice = 15000 },
+            new() { ProductId = 1, Quantity = 2, UnitPrice = 15000 }
+        } };
+        await Assert.ThrowsAsync<InvalidOperationException>(() => _orderService.CreateOrderAsync(request));
+        _mockOrderRepo.Verify(r => r.AddAsync(It.IsAny<Order>(), default), Times.Never);
+    }
+
+    [Fact]
+    public async Task CreateOrder_ConsumesEarliestValidBatchInBranch()
+    {
+        var inventory = new Domain.Entities.Inventory { ProductId = 1, BranchId = 1, QuantityOnHand = 20 };
+        _mockInventoryRepo.Setup(r => r.GetByProductAndBranchAsync(1, 1)).ReturnsAsync(inventory);
+        var early = new InventoryBatch { ProductId = 1, BranchId = 1, BatchCode = "EARLY", Quantity = 2, ExpiryDate = DateTime.UtcNow.AddDays(5) };
+        var later = new InventoryBatch { ProductId = 1, BranchId = 1, BatchCode = "LATER", Quantity = 8, ExpiryDate = DateTime.UtcNow.AddDays(15) };
+        var other = new InventoryBatch { ProductId = 1, BranchId = 2, BatchCode = "OTHER", Quantity = 10, ExpiryDate = DateTime.UtcNow.AddDays(3) };
+        _dbContext.InventoryBatches.AddRange(early, later, other);
+        await _dbContext.SaveChangesAsync();
+        var request = new CreateOrderRequest { EmployeeId = 1, BranchId = 1, Items = new() {
+            new() { ProductId = 1, Quantity = 3, UnitPrice = 15000 }
+        } };
+        await _orderService.CreateOrderAsync(request);
+        Assert.Equal(0, early.Quantity);
+        Assert.Equal(7, later.Quantity);
+        Assert.Equal(10, other.Quantity);
+    }
+
     public OrderServiceTests()
     {
         _mockOrderRepo = new Mock<IOrderRepository>();

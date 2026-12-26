@@ -9,6 +9,7 @@ namespace Desktop;
 
 public class MainForm : Form
 {
+    private readonly DesktopNavigation _navigation = new("Quản trị");
     private Panel pnlHeader = null!;
     private Panel pnlSidebar = null!;
     private Panel pnlContent = null!;
@@ -44,21 +45,36 @@ public class MainForm : Form
     private IconButton? _activeNavButton;
 
     // View Instances
-    private readonly DashboardView _dashboardView = new();
-    private readonly ProductsView _productsView = new();
-    private readonly CategoriesView _categoriesView = new();
-    private readonly SuppliersView _suppliersView = new();
-    private readonly ImportGoodsView _importGoodsView = new();
-    private readonly InventoryView _inventoryView = new();
-    private readonly StockAuditView _stockAuditView = new();
-    private readonly PosScanView _posScanView = new();
-    private readonly OrdersView _ordersView = new();
-    private readonly CustomersView _customersView = new();
-    private readonly PromotionsView _promotionsView = new();
-    private readonly AiCopilotView _aiCopilotView = new();
-    private readonly ReportsView _reportsView = new();
-    private readonly EmployeesView _employeesView = new();
-    private readonly SettingsView _settingsView = new();
+    private DashboardView? _dashboardViewInstance;
+    private DashboardView _dashboardView => _dashboardViewInstance ??= new();
+    private ProductsView? _productsViewInstance;
+    private ProductsView _productsView => _productsViewInstance ??= new();
+    private CategoriesView? _categoriesViewInstance;
+    private CategoriesView _categoriesView => _categoriesViewInstance ??= new();
+    private SuppliersView? _suppliersViewInstance;
+    private SuppliersView _suppliersView => _suppliersViewInstance ??= new();
+    private ImportGoodsView? _importGoodsViewInstance;
+    private ImportGoodsView _importGoodsView => _importGoodsViewInstance ??= new();
+    private InventoryView? _inventoryViewInstance;
+    private InventoryView _inventoryView => _inventoryViewInstance ??= new();
+    private StockAuditView? _stockAuditViewInstance;
+    private StockAuditView _stockAuditView => _stockAuditViewInstance ??= new();
+    private PosScanView? _posScanViewInstance;
+    private PosScanView _posScanView => _posScanViewInstance ??= new();
+    private OrdersView? _ordersViewInstance;
+    private OrdersView _ordersView => _ordersViewInstance ??= new();
+    private CustomersView? _customersViewInstance;
+    private CustomersView _customersView => _customersViewInstance ??= new();
+    private PromotionsView? _promotionsViewInstance;
+    private PromotionsView _promotionsView => _promotionsViewInstance ??= new();
+    private AiCopilotView? _aiCopilotViewInstance;
+    private AiCopilotView _aiCopilotView => _aiCopilotViewInstance ??= new();
+    private ReportsView? _reportsViewInstance;
+    private ReportsView _reportsView => _reportsViewInstance ??= new();
+    private EmployeesView? _employeesViewInstance;
+    private EmployeesView _employeesView => _employeesViewInstance ??= new();
+    private SettingsView? _settingsViewInstance;
+    private SettingsView _settingsView => _settingsViewInstance ??= new();
 
     public MainForm()
     {
@@ -68,10 +84,11 @@ public class MainForm : Form
 
     private void InitializeComponent()
     {
-        this.Text = "Smart SuperMarket - ENTERPRISE ERP & POS CONTROL CENTER";
+        this.Text = "KATQ Smart - ENTERPRISE ERP & POS CONTROL CENTER";
         this.Size = new Size(1440, 900);
         this.MinimumSize = new Size(820, 540);
         this.StartPosition = FormStartPosition.CenterScreen;
+        this.WindowState = FormWindowState.Maximized;
         this.BackColor = AppTheme.BackgroundGray;
         this.Font = AppTheme.FontBody;
 
@@ -138,7 +155,7 @@ public class MainForm : Form
 
         lblAppTitle = new Label
         {
-            Text = "Smart SuperMarket  |  ENTERPRISE ERP CONTROL CENTER",
+            Text = "KATQ Smart  |  ENTERPRISE ERP CONTROL CENTER",
             Font = AppTheme.FontH2,
             ForeColor = AppTheme.TextPrimary,
             AutoSize = true,
@@ -245,7 +262,7 @@ public class MainForm : Form
             Cursor = Cursors.Hand
         };
         AppTheme.ApplyDangerButton(btnLogout, radius: 6);
-        btnLogout.Click += (s, e) =>
+        void Logout()
         {
             var result = MessageBox.Show("Bạn có chắc chắn muốn đăng xuất khỏi hệ thống quản trị?", "Xác nhận đăng xuất", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
             if (result == DialogResult.Yes)
@@ -254,7 +271,8 @@ public class MainForm : Form
                 var loginForm = new LoginForm();
                 loginForm.Show();
             }
-        };
+        }
+        btnLogout.Click += (_, _) => Logout();
 
         pnlHeaderRight.Controls.Add(pnlStatusBadge);
         pnlHeaderRight.Controls.Add(btnNotification);
@@ -361,11 +379,35 @@ public class MainForm : Form
             BackColor = AppTheme.BackgroundGray
         };
 
-        this.Controls.Add(pnlContent);
-        this.Controls.Add(pnlSidebar);
-        this.Controls.Add(pnlHeader);
-
-        this.Resize += (s, e) => OnMainFormResize();
+        void OpenPage(IconButton button, UserControl view)
+        {
+            SelectNavButton(button, view);
+            if (view is OrdersView orders) _ = orders.RefreshOrdersAsync();
+        }
+        _navigation.AddPage("Tổng quan", btnNavDashboard, () => OpenPage(btnNavDashboard, _dashboardView));
+        _navigation.AddGroup("Hàng hóa",
+            ("Sản phẩm", btnNavProducts, () => OpenPage(btnNavProducts, _productsView)),
+            ("Danh mục", btnNavCategories, () => OpenPage(btnNavCategories, _categoriesView)),
+            ("Nhà cung cấp", btnNavSuppliers, () => OpenPage(btnNavSuppliers, _suppliersView)));
+        _navigation.AddGroup("Kho hàng",
+            ("Nhập hàng", btnNavImport, () => OpenPage(btnNavImport, _importGoodsView)),
+            ("Tồn kho", btnNavInventory, () => OpenPage(btnNavInventory, _inventoryView)),
+            ("Kiểm kê", btnNavStockAudit, () => OpenPage(btnNavStockAudit, _stockAuditView)));
+        _navigation.AddGroup("Bán hàng",
+            ("Bán hàng POS", btnNavPosScan, () => OpenPage(btnNavPosScan, _posScanView)),
+            ("Đơn hàng", btnNavOrders, () => OpenPage(btnNavOrders, _ordersView)),
+            ("Khách hàng", btnNavCustomers, () => OpenPage(btnNavCustomers, _customersView)),
+            ("Khuyến mãi", btnNavPromotions, () => OpenPage(btnNavPromotions, _promotionsView)));
+        _navigation.AddPage("Báo cáo", btnNavReports, () => OpenPage(btnNavReports, _reportsView));
+        _navigation.AddGroup("Quản lý",
+            ("Nhân viên", btnNavEmployees, () => OpenPage(btnNavEmployees, _employeesView)),
+            ("Trợ lý AI", btnNavAiCopilot, () => OpenPage(btnNavAiCopilot, _aiCopilotView)),
+            ("Cài đặt", btnNavSettings, () => OpenPage(btnNavSettings, _settingsView)));
+        _navigation.AddCommand("Hồ sơ", OpenAccountSettings);
+        _navigation.AddCommand("Thông báo", ShowNotificationPopup);
+        _navigation.SetLogoutAction(Logout);
+        _navigation.Attach(this, pnlContent);
+        FormClosed += (_, _) => { headerTimer.Stop(); headerTimer.Dispose(); };
     }
 
     private void SetSidebarCollapsed(bool collapsed)
@@ -450,9 +492,9 @@ public class MainForm : Form
         if (lblAppTitle != null)
         {
             if (w < 780)
-                lblAppTitle.Text = "Smart SuperMarket";
+                lblAppTitle.Text = "KATQ Smart";
             else
-                lblAppTitle.Text = "Smart SuperMarket  |  ENTERPRISE ERP POS CONTROL CENTER";
+                lblAppTitle.Text = "KATQ Smart  |  ENTERPRISE ERP POS CONTROL CENTER";
         }
     }
 
@@ -521,6 +563,7 @@ public class MainForm : Form
 
     private void SelectNavButton(IconButton navBtn, UserControl view)
     {
+        _navigation.SetActive(navBtn);
         if (_activeNavButton != null)
         {
             _activeNavButton.BackColor = AppTheme.SidebarBg;
@@ -573,9 +616,9 @@ public class MainForm : Form
         };
 
         // Position popup right below btnNotification
-        Point btnScreenLocation = btnNotification.PointToScreen(Point.Empty);
-        int popupX = btnScreenLocation.X + btnNotification.Width - popup.Width;
-        int popupY = btnScreenLocation.Y + btnNotification.Height + 6;
+        Point btnScreenLocation = _navigation.Menu.PointToScreen(Point.Empty);
+        int popupX = btnScreenLocation.X + _navigation.Menu.Width - popup.Width - 12;
+        int popupY = btnScreenLocation.Y + _navigation.Menu.Height + 6;
         popup.Location = new Point(popupX, popupY);
 
         // Border & shadow drawing

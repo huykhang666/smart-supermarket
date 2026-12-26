@@ -7,7 +7,7 @@ namespace Desktop.Services;
 
 public class BarcodeLabelPrintModel
 {
-    public string StoreName { get; set; } = "SMART SUPERMARKET";
+    public string StoreName { get; set; } = "KATQ Smart";
     public string ProductName { get; set; } = "Thịt Ba Rọi Heo Tươi";
     public string Barcode { get; set; } = "2000001004505";
     public decimal WeightKg { get; set; } = 0.450m;

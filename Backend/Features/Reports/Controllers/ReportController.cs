@@ -67,7 +67,7 @@ public class ReportController : ControllerBase
                     ? detail.Product.CostPrice.Value
                     : (detail.Product != null ? detail.Product.Price * 0.7m : detail.UnitPrice * 0.7m);
 
-                totalCost += cost * detail.Quantity;
+                totalCost += cost * detail.Quantity * Math.Max(1, detail.ConversionRate);
             }
         }
 
@@ -155,7 +155,7 @@ public class ReportController : ControllerBase
                     decimal c = (d.Product != null && d.Product.CostPrice.HasValue && d.Product.CostPrice.Value > 0)
                         ? d.Product.CostPrice.Value
                         : (d.Product != null ? d.Product.Price * 0.7m : d.UnitPrice * 0.7m);
-                    dayCost += c * d.Quantity;
+                    dayCost += c * d.Quantity * Math.Max(1, d.ConversionRate);
                 }
             }
 
@@ -264,12 +264,15 @@ public class ReportController : ControllerBase
         CancellationToken cancellationToken = default)
     {
         var vnNow = DateTime.UtcNow.AddHours(7).Date;
-        var thresholdDate = DateTime.UtcNow.AddDays(daysThreshold);
+        var thresholdDate = vnNow.AddDays(Math.Clamp(daysThreshold, 0, 365) + 1).AddHours(-7);
 
         var batchQuery = _context.InventoryBatches
             .Include(b => b.Product)
                 .ThenInclude(p => p.Category)
-            .Where(b => b.Quantity > 0 && b.ExpiryDate <= thresholdDate);
+            .Where(b => (b.Quantity > 0 || b.DisposedQuantity > 0) && b.ExpiryDate < thresholdDate);
+
+        if (branchId.HasValue)
+            batchQuery = batchQuery.Where(b => b.BranchId == branchId.Value);
 
         var batches = await batchQuery
             .OrderBy(b => b.ExpiryDate)
@@ -280,7 +283,7 @@ public class ReportController : ControllerBase
             var expVn = b.ExpiryDate.AddHours(7).Date;
             int daysRemaining = (int)(expVn - vnNow).TotalDays;
             string statusStr;
-            if (daysRemaining < 0)
+            if (daysRemaining <= 0)
                 statusStr = "Đã hết hạn";
             else if (daysRemaining <= 5)
                 statusStr = "Cận hạn nguy cấp (≤5 ngày)";
@@ -295,7 +298,7 @@ public class ReportController : ControllerBase
                 ProductName = b.Product?.ProductName ?? "Sản phẩm #" + b.ProductId,
                 Barcode = b.Product?.Barcode ?? "",
                 CategoryName = b.Product?.Category?.CategoryName ?? "Chung",
-                Quantity = b.Quantity,
+                Quantity = b.Quantity > 0 ? b.Quantity : b.DisposedQuantity,
                 ManufacturingDate = b.ManufacturingDate,
                 ExpiryDate = b.ExpiryDate,
                 DaysRemaining = daysRemaining,
@@ -306,10 +309,13 @@ public class ReportController : ControllerBase
 
         // Tìm hàng tồn kho chậm luân chuyển (tồn > 10 mà 30 ngày qua bán ít hơn 3)
         var thirtyDaysAgo = DateTime.UtcNow.AddDays(-30);
-        var recentSales = await _context.OrderDetails
-            .Where(od => od.Order.OrderDate >= thirtyDaysAgo && od.Order.Status == OrderStatus.Completed)
+        var recentSalesQuery = _context.OrderDetails
+            .Where(od => od.Order.OrderDate >= thirtyDaysAgo && od.Order.Status == OrderStatus.Completed);
+        if (branchId.HasValue)
+            recentSalesQuery = recentSalesQuery.Where(od => od.Order.BranchId == branchId.Value);
+        var recentSales = await recentSalesQuery
             .GroupBy(od => od.ProductId)
-            .Select(g => new { ProductId = g.Key, Sold = g.Sum(x => x.Quantity) })
+            .Select(g => new { ProductId = g.Key, Sold = g.Sum(x => x.Quantity * (x.ConversionRate > 0 ? x.ConversionRate : 1)) })
             .ToDictionaryAsync(x => x.ProductId, x => x.Sold, cancellationToken);
 
         var invQuery = _context.Inventories
@@ -343,8 +349,8 @@ public class ReportController : ControllerBase
 
         var report = new InventoryExpiryReportDto
         {
-            TotalExpiredItems = expiringBatches.Where(b => b.DaysRemaining < 0).Sum(b => b.Quantity),
-            TotalExpiringItems = expiringBatches.Where(b => b.DaysRemaining >= 0).Sum(b => b.Quantity),
+            TotalExpiredItems = expiringBatches.Where(b => b.DaysRemaining <= 0).Sum(b => b.Quantity),
+            TotalExpiringItems = expiringBatches.Where(b => b.DaysRemaining > 0).Sum(b => b.Quantity),
             TotalSlowMovingItems = slowMoving.Count,
             ExpiringBatches = expiringBatches,
             SlowMovingItems = slowMoving

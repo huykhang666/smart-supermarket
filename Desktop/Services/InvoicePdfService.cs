@@ -26,7 +26,7 @@ public class InvoicePrintModel
     public string CustomerName { get; set; } = "Khách lẻ";
     public string CustomerPhone { get; set; } = "";
     public string CashierName { get; set; } = "Thu ngân";
-    public string BranchName { get; set; } = "Smart SuperMarket - Chi nhánh 1 (Quận 1, TP.HCM)";
+    public string BranchName { get; set; } = "KATQ Smart - Chi nhánh 1 (Quận 1, TP.HCM)";
     public string BranchAddress { get; set; } = "123 Đường Công Nghệ, Quận 1, TP. Hồ Chí Minh";
     public string BranchPhone { get; set; } = "1900 6868 - 028 3822 9999";
     
@@ -110,7 +110,7 @@ public static class InvoicePdfService
     {
         container.Column(col =>
         {
-            col.Item().AlignCenter().Text("SMART SUPERMARKET")
+            col.Item().AlignCenter().Text("KATQ Smart")
                 .FontSize(17)
                 .Bold()
                 .FontColor("#0d6efd");

@@ -25,18 +25,18 @@ Một suất ăn tối thiểu tại siêu thị gồm tinh bột và đạm/rau
 ## 2. NGUYÊN LIỆU HẾT HÀNG (OUT OF STOCK) HOẶC THIẾU HÀNG ĐỘT XUẤT
 
 ### Tình huống
-Khách yêu cầu mâm cơm có `"Thịt bò Úc xào cần tây"`, nhưng hệ thống kiểm tra thấy `Thịt bò Úc` (Product ID #104) có `StockQuantity = 0`.
+Khách yêu cầu rổ hàng có `"Thịt bò Úc xào cần tây"`, nhưng hệ thống kiểm tra thấy `Thịt bò Úc` (Product ID #104) có `StockQuantity = 0`.
 
 ### Cách AI ứng biến
 - Tự động thay thế bằng sản phẩm tương đương cùng nhóm dinh dưỡng (Category 9 - Thịt Đỏ):
   `Thịt nạc thăn heo C.P` hoặc `Thịt phi lê gà tươi`.
 - Thông báo rõ ràng lý do thay thế để khách chủ động quyết định:
 
-> "Dạ hiện tại mặt hàng **Thịt Bò Úc** tại chi nhánh vừa tạm hết hàng. Để mâm cơm của bạn vẫn đầy đủ dưỡng chất và thơm ngon, mình xin phép thay thế bằng **Thịt Bò Phi-lê Việt Nam Tươi** (hoặc **Nạc Dăm Heo Tươi C.P**) xào cùng cần tây giòn ngọt. Bạn xem mâm cơm này có vừa ý không nhé!"
+> "Dạ hiện tại mặt hàng **Thịt Bò Úc** tại chi nhánh vừa tạm hết hàng. Để rổ hàng của bạn vẫn đầy đủ dưỡng chất và thơm ngon, mình xin phép thay thế bằng **Thịt Bò Phi-lê Việt Nam Tươi** (hoặc **Nạc Dăm Heo Tươi C.P**) xào cùng cần tây giòn ngọt. Bạn xem rổ hàng này có vừa ý không nhé!"
 
 ---
 
-## 3. TÊN MÓN ĂN LẠ HOẶC TỪ ĐỊA PHƯƠNG KHÔNG CÓ TRONG COOKPAD / DATABASE
+## 3. TÊN MÓN ĂN LẠ HOẶC TỪ ĐỊA PHƯƠNG KHÔNG CÓ TRONG DATABASE
 
 ### Tình huống
 Khách hàng nhập: `"Chỉ mình nấu món canh thụt hoặc lẩu thắng cố"`
@@ -57,5 +57,5 @@ Google Gemini trả về mã lỗi `HTTP 429 ResourceExhausted` hoặc `Timeout 
 ### Cách hệ thống ứng biến
 1. Lớp 1 (Gemini) báo lỗi $\rightarrow$ Kích hoạt ngay Lớp 2 (Local Pre-compiled Rule Engine).
 2. Rule Engine quét thông số Request (`people: 2, budget: 100000`).
-3. Trả về ngay mâm cơm chuẩn định sẵn từ bảng `LocalRecipeStore` đã được cache sẵn trong RAM (`Cookpad_Option_1_CơmTrứngCanhRau`).
+3. Trả về ngay rổ hàng chuẩn định sẵn từ bảng `LocalRecipeStore` đã được cache sẵn trong RAM (`Supermarket_Option_1_TrứngRauMuống`).
 4. Khách hàng nhận được kết quả sau 150ms mà không nhận thấy lỗi gián đoạn.

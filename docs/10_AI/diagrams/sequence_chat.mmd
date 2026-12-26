@@ -1,74 +1,57 @@
 sequenceDiagram
     autonumber
     actor User as Khách Hàng
-    participant UI as Frontend (Chat UI)
-    participant Ctrl as AIController
+    participant UI as React Frontend (AiShoppingAssistant)
+    participant Ctrl as AiController
+    participant Cache as Redis (ConversationCache)
     participant Orch as AgentOrchestrator
     participant ShopAgent as ShoppingAgent
+    participant ProdTool as ProductTool
+    participant InvTool as InventoryTool
+    participant PromoTool as PromotionTool
     participant RecAgent as RecipeAgent
-    participant InvAgent as InventoryAgent
-    participant PromoAgent as PromotionAgent
     participant BudAgent as BudgetAgent
-    participant Tool as Tool Layer (Dispatcher)
     participant Svc as Service Layer
-    participant Repo as Repository Layer
-    participant DB as SQL Server Database
+    participant Repo as Repository Layer (EF Core)
+    participant DB as PostgreSQL 16 Database
 
-    User->>UI: "Tôi có 300k, nấu lẩu 4-5 người, ưu tiên đồ giảm giá"
-    UI->>Ctrl: POST /api/ai/chat { message, conversationHistory }
-    Note over Ctrl: Validate Request & DTO
-    Ctrl->>Orch: DispatchMessageAsync(message)
-    Note over Orch: Phân tích Intent: MealPlanning, Recipe, Budget, Promotion, Inventory
-
-    Orch->>ShopAgent: PlanShoppingWorkflowAsync(intent)
+    User->>UI: "Có nồi cơm điện nào tầm 500k dùng bền không?"
+    UI->>Ctrl: POST /api/v1/ai/chat { message, sessionId }
+    Ctrl->>Cache: GetContextAsync(sessionId)
+    Cache-->>Ctrl: Context / History
+    Ctrl->>Orch: DispatchMessageAsync(message, context)
     
-    %% Bước 1: RecipeAgent
-    ShopAgent->>RecAgent: GetRecipeIngredients("lẩu", servings=5)
-    RecAgent->>Tool: RecipeTool.GetRecipeAsync("Lẩu thập cẩm")
-    Tool->>Svc: RecipeService.FindRecipeByName()
-    Svc->>Repo: RecipeRepository.GetIngredients()
-    Repo->>DB: Query Cookpad Recipe DB
-    DB-->>Repo: Return List<Ingredient>
-    Repo-->>Svc: Ingredient Entities
-    Svc-->>Tool: Recipe DTO
-    Tool-->>RecAgent: Raw Ingredients List
-    RecAgent-->>ShopAgent: Ingredients (Thịt bò, Nấm, Rau muống, Gói gia vị lẩu)
-
-    %% Bước 2: InventoryAgent
-    ShopAgent->>InvAgent: CheckAvailabilityAndNearExpiry(ingredients)
-    InvAgent->>Tool: InventoryTool.GetStockAndNearExpiryAsync(productIds)
-    Tool->>Svc: InventoryService.CheckStockAndBatches()
-    Svc->>Repo: InventoryRepository.GetBatchesWithExpiry()
-    Repo->>DB: Query Inventory & Batches
-    DB-->>Repo: Stock & Expiry Data
-    Repo-->>Svc: Batches Data
-    Svc-->>Tool: InStock + NearExpiry List (Thịt bò C.P còn 2 ngày)
-    Tool-->>InvAgent: Inventory Status
-    InvAgent-->>ShopAgent: Validated Stock & Flash Sale Candidates
-
-    %% Bước 3: PromotionAgent
-    ShopAgent->>PromoAgent: ApplyPromotionsAndVouchers(items)
-    PromoAgent->>Tool: PromotionTool.GetApplicableDiscountsAsync(items)
-    Tool->>Svc: PromotionService.CalculateDiscounts()
-    Svc->>Repo: PromotionRepository.GetActiveCampaigns()
-    Repo->>DB: Query Promotions
-    DB-->>Repo: Active Discounts
-    Repo-->>Svc: Campaign Entities
-    Svc-->>Tool: Discount Details (Giảm 30% thịt nạc dăm, voucher FRESH20)
-    Tool-->>PromoAgent: Applied Discounts
-    PromoAgent-->>ShopAgent: Discounted Prices
-
-    %% Bước 4: BudgetAgent
-    ShopAgent->>BudAgent: BalanceBudget(target=300000, currentItems)
-    alt Tổng tiền <= 300,000 đ
-        BudAgent-->>ShopAgent: Budget OK (~285,000 đ)
-    else Vượt quá 300,000 đ
-        BudAgent->>Tool: ProductTool.GetAlternativeAsync(cheaperOption)
-        Tool-->>BudAgent: Thay Bò Úc bằng Bò Ta hoặc Nạc dăm
-        BudAgent-->>ShopAgent: Rebalanced Meal Plan (~295,000 đ)
-    end
-
-    ShopAgent->>Orch: Synthesized Response & Option Cards
-    Orch->>Ctrl: ChatResponseDTO
-    Ctrl->>UI: HTTP 200 OK (JSON)
-    UI->>User: Hiển thị câu trả lời & các thẻ mâm cơm (Text-align left)
+    Note over Orch: Intent Routing: RetailShopping (Category: GiaDung, Budget: 500k, Criteria: Durable)
+    Orch->>ShopAgent: Route to Retail Shopping Flow
+    
+    %% Nhánh Retail Shopping
+    ShopAgent->>ProdTool: SearchProductsAsync(Category=6, Keyword="nồi cơm", MaxPrice=500000)
+    ProdTool->>Svc: ProductService.SearchAsync()
+    Svc->>Repo: ProductRepository.Query()
+    Repo->>DB: SELECT * FROM Products WHERE CategoryId=6...
+    DB-->>Repo: Product List (Comet 1.8L, Sunhouse 1.0L...)
+    Repo-->>Svc: Product Entities
+    Svc-->>ProdTool: ProductDTOs
+    ProdTool-->>ShopAgent: Candidate Products
+    
+    ShopAgent->>InvTool: CheckStockAsync(productIds)
+    InvTool->>Svc: InventoryService.GetAvailableStock()
+    Svc->>Repo: InventoryRepository.GetBatches()
+    Repo->>DB: Query Batches & Stock
+    DB-->>Repo: Stock Data (Comet: còn 8, Sunhouse: còn 12)
+    Repo-->>Svc: Stock Results
+    Svc-->>InvTool: InStock Quantities
+    InvTool-->>ShopAgent: Stock Availability
+    
+    ShopAgent->>PromoTool: GetDiscountsAsync(productIds)
+    PromoTool->>Svc: PromotionService.GetActivePromotions()
+    Svc-->>PromoTool: Voucher & Flash Sale Data
+    PromoTool-->>ShopAgent: Final Discounted Prices
+    
+    Note over ShopAgent: Phân tích 3 phân khúc (Tiers):<br/>1. Budget: Sunhouse 1.0L (369k)<br/>2. Best Value: Comet 1.8L (489k, Bền, Khuyên dùng)<br/>3. Durable/Premium: Sharp 1.8L (890k tham khảo)
+    
+    ShopAgent-->>Orch: Synthesized Retail Recommendation Result
+    Orch->>Cache: SetContextAsync(sessionId, updatedContext)
+    Orch-->>Ctrl: AiChatResponseDto (AnswerText + ProductCards)
+    Ctrl-->>UI: HTTP 200 OK (JSON)
+    UI-->>User: Hiển thị lời tư vấn + Thẻ so sánh 3 phân khúc (Căn lề trái)

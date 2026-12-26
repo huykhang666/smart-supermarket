@@ -1,0 +1,66 @@
+%%{init: {
+  'theme': 'base',
+  'themeVariables': {
+    'fontFamily': 'Times New Roman, Arial, sans-serif',
+    'fontSize': '18px',
+    'primaryColor': '#ffffff',
+    'primaryTextColor': '#000000',
+    'primaryBorderColor': '#000000',
+    'lineColor': '#000000',
+    'secondaryColor': '#ffffff',
+    'tertiaryColor': '#ffffff',
+    'edgeLabelBackground': '#ffffff',
+    'clusterBkg': '#ffffff',
+    'clusterBorder': '#000000',
+    'actorBkg': '#ffffff',
+    'actorBorder': '#000000',
+    'actorTextColor': '#000000',
+    'signalColor': '#000000',
+    'signalTextColor': '#000000',
+    'labelBoxBkgColor': '#ffffff',
+    'labelBoxBorderColor': '#000000',
+    'labelTextColor': '#000000',
+    'loopTextColor': '#000000',
+    'noteBkgColor': '#ffffff',
+    'noteBorderColor': '#000000',
+    'noteTextColor': '#000000'
+  },
+  'flowchart': { 'curve': 'stepAfter', 'nodeSpacing': 28, 'rankSpacing': 38, 'htmlLabels': true, 'padding': 12 },
+  'sequence': { 'actorFontSize': 20, 'messageFontSize': 18, 'noteFontSize': 16, 'width': 125, 'height': 48, 'actorMargin': 20, 'boxMargin': 8, 'messageMargin': 32, 'mirrorActors': false }
+}}%%
+flowchart TB
+    User["<b>User</b><br/>+ int UserId<br/>+ string Username, PasswordHash<br/>+ string FullName<br/>+ UserRole Role, UserStatus Status<br/>+ string? RefreshToken"]
+    Customer["<b>Customer</b><br/>+ int CustomerId, UserId<br/>+ int LoyaltyPoints<br/>+ int MembershipTier"]
+    Category["<b>Category</b><br/>+ int CategoryId<br/>+ string CategoryName, Slug"]
+    Supplier["<b>Supplier</b><br/>+ int SupplierId<br/>+ string SupplierCode, SupplierName"]
+
+    Product["<b>Product</b><br/>+ int ProductId<br/>+ string ProductName, Barcode<br/>+ int CategoryId, int? SupplierId<br/>+ decimal Price, decimal? CostPrice<br/>+ string Unit, ProductStatus Status"]
+    Inventory["<b>Inventory</b><br/>+ int InventoryId<br/>+ int ProductId, BranchId<br/>+ int QuantityInStock, MinStockLevel"]
+    InventoryBatch["<b>InventoryBatch</b><br/>+ int BatchId<br/>+ int ProductId, BranchId<br/>+ string BatchNumber, int Quantity<br/>+ DateOnly? ExpiryDate"]
+
+    ImportReceipt["<b>ImportReceipt</b><br/>+ int ImportReceiptId<br/>+ string ReceiptCode<br/>+ int SupplierId, ImportedByUserId<br/>+ ImportStatus Status, decimal TotalAmount"]
+    ImportDetail["<b>ImportDetail</b><br/>+ int ImportDetailId<br/>+ int ImportReceiptId, ProductId<br/>+ int Quantity, decimal CostPrice<br/>+ DateOnly? ExpiryDate, decimal SubTotal"]
+
+    Order["<b>Order</b><br/>+ int OrderId<br/>+ int EmployeeId, int? CustomerId<br/>+ decimal TotalAmount, DiscountAmount<br/>+ decimal FinalAmount, OrderStatus Status"]
+    OrderDetail["<b>OrderDetail</b><br/>+ int OrderDetailId<br/>+ int OrderId, ProductId<br/>+ int Quantity, decimal UnitPrice<br/>+ decimal SubTotal"]
+    Payment["<b>Payment</b><br/>+ int PaymentId, OrderId<br/>+ PaymentMethod PaymentMethod<br/>+ decimal AmountPaid, DateTime PaymentDate"]
+
+    User -->|1 : 0..1| Customer
+    User -->|1 : 0..* lập| Order
+    User -->|1 : 0..* tạo| ImportReceipt
+    Customer -->|0..1 : 0..*| Order
+    Category -->|1 : 0..*| Product
+    Supplier -->|1 : 0..*| Product
+    Supplier -->|1 : 0..*| ImportReceipt
+    Product -->|1 : 0..*| Inventory
+    Product -->|1 : 0..*| InventoryBatch
+    Product -->|1 : 0..*| ImportDetail
+    Product -->|1 : 0..*| OrderDetail
+    ImportReceipt -->|1 : 1..*| ImportDetail
+    Order -->|1 : 1..*| OrderDetail
+    Order -->|1 : 1..*| Payment
+
+    classDef bw fill:#ffffff,stroke:#000000,stroke-width:1.5px,color:#000000;
+    classDef bwBold fill:#f2f2f2,stroke:#000000,stroke-width:2px,color:#000000,font-weight:bold;
+    classDef bwLeft fill:#ffffff,stroke:#000000,stroke-width:1.5px,color:#000000,text-align:left;
+    class User,Customer,Category,Supplier,Product,Inventory,InventoryBatch,ImportReceipt,ImportDetail,Order,OrderDetail,Payment bwLeft;

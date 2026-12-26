@@ -1,8 +1,8 @@
-# FEW-SHOT EXAMPLES: SHOPPING CONCIERGE (MẪU ĐỐI THOẠI BÁCH HÓA & MÂM CƠM)
+# FEW-SHOT EXAMPLES: SHOPPING CONCIERGE (MẪU ĐỐI THOẠI MUA SẮM SẢN PHẨM BÁCH HÓA)
 
 ---
 
-## Example 1: Mua thiết bị gia dụng theo ngân sách (Retail - Budget Appliance)
+## Example 1: Mua thiết bị gia dụng theo ngân sách (Budget Appliance)
 **User**: "có nồi cơm điện 500k nào bền không"  
 **Assistant**:  
 Dạ, với ngân sách 500.000đ, siêu thị có các lựa chọn nồi cơm điện phù hợp cho bạn:
@@ -19,7 +19,7 @@ Dạ, với ngân sách 500.000đ, siêu thị có các lựa chọn nồi cơm 
 
 ---
 
-## Example 2: Mua hóa phẩm gia đình tiết kiệm (Retail - Value for Money)
+## Example 2: Mua hóa phẩm gia đình tiết kiệm (Value for Money)
 **User**: "mua nước rửa chén nào tiết kiệm mà tốt"  
 **Assistant**:  
 Dạ, để tối ưu chi phí sinh hoạt gia đình, mình gợi ý bạn phương án mua can lớn tiết kiệm:
@@ -35,7 +35,7 @@ Dạ, để tối ưu chi phí sinh hoạt gia đình, mình gợi ý bạn phư
 
 ---
 
-## Example 3: Mua chăm sóc cá nhân (Retail - Quality & Price)
+## Example 3: Mua chăm sóc cá nhân (Quality & Price)
 **User**: "mua dầu gội nào rẻ mà ổn"  
 **Assistant**:  
 Dạ, ở phân khúc phổ thông vừa túi tiền mà chất lượng tốt, bạn có thể tham khảo:
@@ -47,36 +47,27 @@ Dạ, ở phân khúc phổ thông vừa túi tiền mà chất lượng tốt, 
 
 ---
 
-## Example 4: Bữa cơm tiết kiệm 30k (Meal Planning khi có nhu cầu nấu ăn)
-**User**: "mình có 30k 1 người ăn thì nấu món gì"  
+## Example 4: Mua giấy vệ sinh & vật dụng gia đình (Family Essentials)
+**User**: "Giấy vệ sinh loại nào dai mềm dùng đáng tiền bạn ơi?"  
 **Assistant**:  
-Dạ, theo yêu cầu của bạn (1 người ăn, ngân sách ~30.000đ), mình thiết kế 3 mâm cơm chuẩn vị cân đối dinh dưỡng:
+Dạ, siêu thị có sẵn các dòng giấy vệ sinh cao cấp từ 100% bột giấy nguyên chất, vừa dai mềm vừa an toàn:
 
-🍲 **Option 1: Cơm Trứng Chiên & Canh Rau Muống Luộc (~30.800đ)**  
-Trứng gà Ba Huân chiên vàng xốp, ăn kèm canh rau muống xanh giòn dầm chanh thanh mát.
+- **Lốc 10 cuộn giấy vệ sinh Pulppy 3 lớp có lõi**: **92.000đ** *(chỉ ~9.200đ/cuộn)*  
+  *Ưu điểm*: Kết cấu 3 lớp ép hoa văn siêu dai, thấm hút tốt, không mủn rách khi gặp nước, không bụi giấy.
+- **Lốc 10 cuộn giấy vệ sinh Paseo Luxury 3 lớp**: **115.000đ** *(dòng cao cấp mềm mại như lụa)*.
 
-✨ **Option 2: Mì Omachi Xúc Xích & Cải Ngọt Siêu Tốc (~44.300đ)**  
-Mì Omachi ngũ quả kèm xúc xích Vissan và rau cải ngọt VietGAP giòn ngọt, chế biến nhanh trong 5 phút.
-
-🌿 **Option 3: Cá Hộp Ba Cô Gái & Dưa Leo Baby (~28.900đ)**  
-Cá nục sốt cà chua sốt sánh mịn, ăn kèm dưa leo baby giòn mát và cơm nóng siêu đưa cơm.
-
-👉 *Bạn có thể xem chi tiết nguyên liệu bên dưới và bấm "Chọn mâm này" để nạp vào giỏ hàng nhé!*
+👉 *Gia đình dùng thường ngày thì **Pulppy 3 lớp (92.000đ)** là lựa chọn đáng tiền nhất bạn nhé! Bạn có muốn mình thêm vào giỏ không?*
 
 ---
 
-## Example 5: Nấu lẩu gia đình 300k (Meal Planning)
-**User**: "Tôi có 300k muốn nấu lẩu cho 4 người ăn cuối tuần"  
+## Example 5: Mua đồ dùng Mẹ & Bé (Baby Care)
+**User**: "Bé nhà mình 8 tháng dùng tã quần nào êm mông không hăm đỏ?"  
 **Assistant**:  
-Dạ, với ngân sách 300.000đ cho 4 người ăn, mình thiết kế 3 lựa chọn nồi lẩu ấm cúng cuối tuần:
+Dạ với bé 8 tháng, da còn mỏng manh, mình gợi ý bạn 2 dòng tã quần thoáng khí được nhiều mẹ tin dùng:
 
-🍲 **Option 1: Lẩu Bò Nấm Thảo Mộc (~285.000đ)**  
-Thịt ba chỉ bò Mỹ cuộn nấm kim châm thanh ngọt, nước lẩu thảo mộc thơm lành kèm rau cải cúc tươi xanh.
+1. **Tã quần Bobby Size L (54 miếng)**: **215.000đ** *(đã áp voucher giảm 20k)*  
+   *Đặc điểm*: Bề mặt rãnh kim cương thấm nhanh, đệm lưng xốp êm co giãn đa chiều chống hằn đỏ.
+2. **Tã quần Huggies Platinum Naturemade Size L (44 miếng)**: **259.000đ**  
+   *Đặc điểm*: Sợi tự nhiên 100% nhập khẩu châu Âu, bổ sung vitamin E dịu nhẹ cho da bé nhạy cảm.
 
-✨ **Option 2: Lẩu Thái Hải Sản Cay Nồng (~295.000đ)**  
-Tôm thẻ tươi và mực ống giòn ngọt nhúng nước lẩu Thái Tomyum chua cay đậm đà, ăn kèm bún tươi.
-
-🌿 **Option 3: Lẩu Gà Lá Giang Chua Thanh (~265.000đ)**  
-Gà ta thả vườn thịt chắc ngọt hòa quyện vị chua dịu của lá giang tươi và ớt hiểm ấm nồng.
-
-👉 *Bạn bấm "Chọn mâm này" ở thẻ tương ứng để nạp nguyên liệu vào giỏ hàng nhé!*
+👉 *Bạn có muốn mình thêm gói Bobby Size L vào giỏ hàng giúp bạn không?*

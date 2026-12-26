@@ -1,0 +1,61 @@
+%%{init: {
+  'theme': 'base',
+  'themeVariables': {
+    'fontFamily': 'Times New Roman, Arial, sans-serif',
+    'fontSize': '18px',
+    'primaryColor': '#ffffff',
+    'primaryTextColor': '#000000',
+    'primaryBorderColor': '#000000',
+    'lineColor': '#000000',
+    'secondaryColor': '#ffffff',
+    'tertiaryColor': '#ffffff',
+    'edgeLabelBackground': '#ffffff',
+    'clusterBkg': '#ffffff',
+    'clusterBorder': '#000000',
+    'actorBkg': '#ffffff',
+    'actorBorder': '#000000',
+    'actorTextColor': '#000000',
+    'signalColor': '#000000',
+    'signalTextColor': '#000000',
+    'labelBoxBkgColor': '#ffffff',
+    'labelBoxBorderColor': '#000000',
+    'labelTextColor': '#000000',
+    'loopTextColor': '#000000',
+    'noteBkgColor': '#ffffff',
+    'noteBorderColor': '#000000',
+    'noteTextColor': '#000000'
+  },
+  'flowchart': { 'curve': 'stepAfter', 'nodeSpacing': 28, 'rankSpacing': 38, 'htmlLabels': true, 'padding': 12 },
+  'sequence': { 'actorFontSize': 20, 'messageFontSize': 18, 'noteFontSize': 16, 'width': 125, 'height': 48, 'actorMargin': 20, 'boxMargin': 8, 'messageMargin': 32, 'mirrorActors': false }
+}}%%
+sequenceDiagram
+    autonumber
+    actor Staff as Thu ngân
+    participant UI as PosScanView
+    participant API as OrderController
+    participant Svc as OrderService
+    participant InvRepo as InventoryRepo
+    participant DB as AppDbContext
+
+    Staff->>UI: Quét Barcode & bấm Thanh toán
+    UI->>API: POST /api/v1/orders (JWT)
+    API->>Svc: CreateOrderAsync(request)
+    Svc->>DB: Kiểm tra tồn tại Products
+
+    loop Kiểm tra tồn kho từng mặt hàng
+        Svc->>InvRepo: GetByProductAndBranchAsync(...)
+        InvRepo->>DB: Đọc Inventory & Batch (FEFO)
+        DB-->>Svc: Số lượng tồn hiện tại
+        Svc->>Svc: Kiểm tra đủ tồn kho
+    end
+
+    Svc->>Svc: Tính TotalAmount, Discount & FinalAmount
+    Svc->>DB: Lưu Order, OrderDetails, Payment
+    Svc->>DB: Trừ Inventory, Batch & ghi StockHistory
+    opt Có Khách hàng thành viên
+        Svc->>DB: Cộng LoyaltyPoints & PointHistory
+    end
+    DB-->>Svc: SaveChangesAsync() thành công
+    API-->>UI: HTTP 201 Created (OrderDto)
+    UI->>UI: In hóa đơn PDF / Nhiệt
+    UI-->>Staff: Hoàn tất & Làm mới giỏ POS

@@ -1,0 +1,66 @@
+%%{init: {
+  'theme': 'base',
+  'themeVariables': {
+    'fontFamily': 'Times New Roman, Arial, sans-serif',
+    'fontSize': '18px',
+    'primaryColor': '#ffffff',
+    'primaryTextColor': '#000000',
+    'primaryBorderColor': '#000000',
+    'lineColor': '#000000',
+    'secondaryColor': '#ffffff',
+    'tertiaryColor': '#ffffff',
+    'edgeLabelBackground': '#ffffff',
+    'clusterBkg': '#ffffff',
+    'clusterBorder': '#000000',
+    'actorBkg': '#ffffff',
+    'actorBorder': '#000000',
+    'actorTextColor': '#000000',
+    'signalColor': '#000000',
+    'signalTextColor': '#000000',
+    'labelBoxBkgColor': '#ffffff',
+    'labelBoxBorderColor': '#000000',
+    'labelTextColor': '#000000',
+    'loopTextColor': '#000000',
+    'noteBkgColor': '#ffffff',
+    'noteBorderColor': '#000000',
+    'noteTextColor': '#000000'
+  },
+  'flowchart': { 'curve': 'stepAfter', 'nodeSpacing': 28, 'rankSpacing': 38, 'htmlLabels': true, 'padding': 12 },
+  'sequence': { 'actorFontSize': 20, 'messageFontSize': 18, 'noteFontSize': 16, 'width': 125, 'height': 48, 'actorMargin': 20, 'boxMargin': 8, 'messageMargin': 32, 'mirrorActors': false }
+}}%%
+flowchart TB
+    T_User["<b>Users</b><br/>UserId (PK)<br/>Username (UK), Email (UK)<br/>PasswordHash, FullName<br/>Role, Status, BranchId"]
+    T_Cust["<b>Customers</b><br/>CustomerId (PK)<br/>UserId (FK, UK)<br/>LoyaltyPoints, MembershipTier"]
+    T_Cat["<b>Categories</b><br/>CategoryId (PK)<br/>CategoryName, Slug"]
+    T_Sup["<b>Suppliers</b><br/>SupplierId (PK)<br/>SupplierCode, SupplierName"]
+
+    T_Prod["<b>Products</b><br/>ProductId (PK)<br/>Barcode (UK), ProductName<br/>CategoryId (FK), SupplierId (FK)<br/>Price, CostPrice, Unit"]
+    T_Inv["<b>Inventories</b><br/>InventoryId (PK)<br/>ProductId, BranchId (FK, UK)<br/>QuantityInStock, MinStockLevel"]
+    T_Batch["<b>InventoryBatches</b><br/>BatchId (PK)<br/>ProductId, BranchId (FK)<br/>BatchNumber, Quantity, ExpiryDate"]
+
+    T_Imp["<b>ImportReceipts</b><br/>ImportReceiptId (PK)<br/>ReceiptCode (UK)<br/>SupplierId, ImportedByUserId (FK)<br/>Status, TotalAmount"]
+    T_ImpD["<b>ImportDetails</b><br/>ImportDetailId (PK)<br/>ImportReceiptId, ProductId (FK)<br/>Quantity, CostPrice, ExpiryDate"]
+
+    T_Ord["<b>Orders</b><br/>OrderId (PK)<br/>EmployeeId, CustomerId, VoucherId (FK)<br/>TotalAmount, FinalAmount, Status"]
+    T_OrdD["<b>OrderDetails</b><br/>OrderDetailId (PK)<br/>OrderId, ProductId (FK)<br/>Quantity, UnitPrice, SubTotal"]
+    T_Pay["<b>Payments</b><br/>PaymentId (PK)<br/>OrderId (FK)<br/>PaymentMethod, AmountPaid"]
+
+    T_User -->|1 - 0..1| T_Cust
+    T_User -->|1 - N| T_Ord
+    T_User -->|1 - N| T_Imp
+    T_Cust -->|1 - N| T_Ord
+    T_Cat -->|1 - N| T_Prod
+    T_Sup -->|1 - N| T_Prod
+    T_Sup -->|1 - N| T_Imp
+    T_Prod -->|1 - N| T_Inv
+    T_Prod -->|1 - N| T_Batch
+    T_Prod -->|1 - N| T_ImpD
+    T_Prod -->|1 - N| T_OrdD
+    T_Imp -->|1 - N| T_ImpD
+    T_Ord -->|1 - N| T_OrdD
+    T_Ord -->|1 - N| T_Pay
+
+    classDef bw fill:#ffffff,stroke:#000000,stroke-width:1.5px,color:#000000;
+    classDef bwBold fill:#f2f2f2,stroke:#000000,stroke-width:2px,color:#000000,font-weight:bold;
+    classDef bwLeft fill:#ffffff,stroke:#000000,stroke-width:1.5px,color:#000000,text-align:left;
+    class T_User,T_Cust,T_Cat,T_Sup,T_Prod,T_Inv,T_Batch,T_Imp,T_ImpD,T_Ord,T_OrdD,T_Pay bwLeft;

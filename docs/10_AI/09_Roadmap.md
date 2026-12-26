@@ -54,7 +54,7 @@ Version: 1.1
 
 ## Phase 2 — Business & Retail Shopping Intelligence Expansion
 - [x] Intent hierarchy nâng cao (Meal + 13 Retail Categories)
-- [x] Meal planning intelligence (3-Tier Multi-turn Options, Cookpad grounding)
+- [x] Fresh grocery basket planning (Dynamic Budget, Supermarket Catalog grounding)
 - [x] Budget optimization engine (In-budget vs Over-budget ranking, unit metric đ/kg)
 - [x] Retail Shopping Intelligence (4 Tiers: Tier 1 Cheap, Tier 2 Value, Tier 3 Durable, Tier 4 Premium)
 - [x] Explainable AI Recommendations (Result First -> Reason -> Trade-off analysis)
@@ -66,7 +66,7 @@ Version: 1.1
 ## Phase 3 — Knowledge + RAG Expansion
 - [x] Knowledge retrieval layer (Lexical & Semantic Overlap, Similarity Scoring)
 - [x] In-memory vector/keyword chunk indexer & Sub-millisecond Caching (IKnowledgeCache)
-- [x] Recipe knowledge base grounding (Cookpad culinary standards & chef tips)
+- [x] Supermarket knowledge base grounding (Packaging standards & shelf-life rules)
 - [x] Customer FAQ & Supermarket Policy grounding (24h fresh return, cold chain 0-4°C safety, voucher stacking)
 - [x] Nutrition & Dietary standards grounding (Eat clean, low sodium, protein requirements)
 - [x] Out-of-domain guardrails & Zero-hallucination safe fallbacks

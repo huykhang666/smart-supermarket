@@ -1,111 +1,71 @@
-# EXAMPLES: CÁC ĐỐI THOẠI ĐI CHỢ & MUA SẮM THỰC TẾ
+# EXAMPLES: CÁC ĐỐI THOẠI MUA SẮM SẢN PHẨM BÁCH HÓA & ĐỒ DÙNG SIÊU THỊ THỰC TẾ
 
 ---
 
-## 1. HAPPY PATH: TƯ VẤN BỮA ĂN 30K CHO 1 NGƯỜI
+## 1. TÌNH HUỐNG 1: TƯ VẤN THIẾT BỊ GIA DỤNG THEO NGÂN SÁCH
 
-**Khách hàng**: `"mình có 30k 1 người ăn thì nấu món gì"`
+**Khách hàng**: `"Mình có tầm 700k, muốn sắm 1 cái nồi cơm điện nhỏ với 1 cái chảo chống dính xài bếp từ, siêu thị có loại nào ổn?"`
 
 **Phân tích của ShoppingAgent**:
-- Intent: `MealPlanning`
-- Parameters: `Servings = 1`, `TargetBudget = 30000`
-- Tool gọi: `RecipeTool.GetRecipeAsync("bình dân")`, `InventoryTool.GetStockAsync()`, `BudgetAgent.BalanceBudget()`
+- Ngành hàng: Category 6 (Đồ dùng gia đình & Thiết bị nhà bếp).
+- Ngân sách: `targetBudget = 700000`.
+- Tiêu chí: Bền, dùng được bếp từ.
+- Tool gọi: `ProductTool.SearchAsync(Category=6)`, `InventoryTool.GetStockAsync()`, `BudgetAgent.BalanceBudget()`.
 
 **AI phản hồi**:
-> Dạ, theo yêu cầu của bạn (**1 người ăn**, ngân sách dự kiến **~30,000 đ**), mình đã cân đối và thiết kế **3 mâm cơm chuẩn vị theo cẩm nang Cookpad**:
+> Dạ chào bạn, với ngân sách 700.000đ cho cả nồi cơm và chảo chống dính, siêu thị có combo rất phù hợp:
 > 
-> 🍲 **Option 1: Cơm Trứng Chiên & Canh Rau Muống Luộc** (~**30,800 đ**)  
-> *Trứng gà Ba Huân chiên vàng xốp, ăn kèm canh rau muống xanh giòn dầm chanh thanh mát.*
+> 1. **Nồi cơm điện nắp gài Comet 1.8L (CM8016)**: **489.000đ** *(còn 8 chiếc)*  
+>    *Đặc điểm*: Dung tích 1.8L thoải mái cho gia đình 3 - 4 người, lòng nồi phủ chống dính 2 lớp, mâm nhiệt lớn tỏa nhiệt đều, bảo hành chính hãng 12 tháng.
+> 2. **Chảo chống dính đáy từ Sunhouse 24cm (SHG1124MCA)**: **189.000đ** *(còn 15 chiếc)*  
+>    *Đặc điểm*: Đáy từ bắt từ cực nhạy, nhôm đúc nguyên khối phủ 3 lớp chống dính Whitford (Mỹ) 100% không PFOA.
 > 
-> ✨ **Option 2: Mì Omachi Xúc Xích & Cải Ngọt Siêu Tốc** (~**44,300 đ**)  
-> *Mì Omachi ngũ quả kèm xúc xích Vissan và rau cải ngọt VietGAP giòn ngọt, chế biến nhanh trong 5 phút.*
-> 
-> 🌿 **Option 3: Cá Hộp Ba Cô Gái & Dưa Leo Baby** (~**28,900 đ**)  
-> *Cá nục sốt cà chua Ba Cô Gái sốt sánh mịn, ăn kèm dưa leo baby giòn mát và cơm nóng siêu đưa cơm.*
-> 
-> 👉 Bạn có thể xem chi tiết nguyên liệu, giá tiền từng món và tùy ý thêm/bớt ở các thẻ mâm cơm bên dưới, sau đó bấm **"Chọn mâm này"** để nạp nhanh vào giỏ hàng nhé!
+> 💰 **Tổng thanh toán combo**: $489.000\text{đ} + 189.000\text{đ} = \mathbf{678.000\text{đ}}$ *(nằm gọn trong ngân sách 700k của bạn, dư 22.000đ)*.  
+> 👉 *Bạn có muốn mình thêm cả 2 sản phẩm này vào giỏ hàng luôn không?*
 
 ---
 
-## 2. MULTI-TURN CONVERSATION: HỘI THOẠI NHIỀU LƯỢT GIỮ NGỮ CẢNH (CONTEXT PERSISTENCE)
+## 2. TÌNH HUỐNG 2: MULTI-TURN CONVERSATION — ĐỔI SẢN PHẨM SANG LOẠI TIẾT KIỆM HƠN
 
-### Lượt 1: Khách yêu cầu ban đầu
-**Khách hàng**: `"Tôi có 200.000đ, muốn nấu lẩu bò cho 3 người."`
+### Lượt 1: Khách hỏi mua nước giặt
+**Khách hàng**: `"Tư vấn cho mình can nước giặt cửa trước nào thơm lâu."`
 
 **AI phản hồi**:
-> Dạ, với ngân sách **200,000 đ** cho **3 người**, mình gợi ý mâm lẩu bò ấm cúng như sau:
-> 
-> 🍲 **Nồi Lẩu Bò Úc Nấm Tươi** (~**198,000 đ**)
-> - Thịt Bò Ba Chỉ Úc Pacow (300g): 105,000 đ
-> - Gói Nấm Kim Châm Enoki (200g): 18,000 đ
-> - Nấm Đùi Gà Baby (200g): 22,000 đ
-> - Rau Cải Cúc & Rau Muống: 25,000 đ
-> - Gói Gia Vị Lẩu Bò Aji-Quick: 14,000 đ
-> - Mì Trứng Vifon (1 lốc): 14,000 đ
-> 
-> Bạn có thể bấm **"Chọn mâm này"** để xem và chỉnh sửa nguyên liệu bên dưới nhé!
+> Dạ, với máy giặt cửa trước cần nước giặt ít bọt và lưu hương lâu, mình gợi ý bạn:
+> - **Nước giặt OMO Matic Chuyên Gia Cửa Trước Hương Oải Hương (Can 3.6kg)**: **195.000đ** *(chuyên dụng cho máy giặt cửa trước, bảo vệ sợi vải và không để lại cặn)*.
 
-### Lượt 2: Khách yêu cầu đổi thịt sang loại rẻ hơn
-**Khách hàng**: `"Đổi thịt bò sang loại rẻ hơn để tiết kiệm thêm."`
+### Lượt 2: Khách yêu cầu đổi sang loại rẻ hơn
+**Khách hàng**: `"Có loại nào rẻ hơn không bạn ơi?"`
 
 **Phân tích của ShoppingAgent**:
-- Kế thừa Context: `Dish = Lẩu bò`, `Servings = 3`
-- Kích hoạt `BudgetAgent` $\rightarrow$ gọi `ProductTool.GetAlternativeAsync(currentId=105, maxPrice=80000)`
-- Tìm thấy: `Thịt Nạm Bò Ta Tươi (300g) - 75,000 đ` (Tiết kiệm 30,000 đ)
+- Kế thừa Context: `Category = 7 (Hóa phẩm)`, `Item = Nước giặt máy cửa trước`.
+- Kích hoạt `BudgetAgent` $\rightarrow$ tìm sản phẩm cùng nhóm có đơn giá thấp hơn.
+- Tìm thấy: `Nước giặt Lix Matic Hương Nước Hoa (Can 3.5kg) - 138.000đ` (tiết kiệm 57.000đ).
 
 **AI phản hồi**:
-> Dạ được chứ! Mình đã đổi sang **Thịt Nạm Bò Ta Tươi (300g)** với giá **75,000 đ** (tiết kiệm được 30,000 đ mà thịt nấu lẩu vẫn rất mềm ngọt).
+> Dạ được chứ! Bạn có thể chuyển sang **Nước giặt Lix Matic Hương Nước Hoa (Can 3.5kg)**:
+> - **Giá bán**: **138.000đ** *(tiết kiệm được đúng **57.000đ** so với can OMO)*.
+> - *Đặc điểm*: Công nghệ hòa tan nhanh, bọt vừa phải an toàn cho máy cửa trước, hương thơm nước hoa lưu lại trên vải cả ngày.
 > 
-> 💰 **Tổng chi phí nồi lẩu sau điều chỉnh**: **168,000 đ** (Dư ra **32,000 đ** so với ngân sách 200k của bạn).  
-> Mình đã cập nhật ngay vào thẻ mâm cơm bên dưới rồi nhé!
+> 👉 *Mình đã cập nhật sang **Can Lix 3.5kg (138.000đ)** vào danh sách cho bạn rồi nhé! Bạn có muốn mình nạp vào giỏ hàng không?*
 
-### Lượt 3: Khách bỏ nguyên liệu nấm
-**Khách hàng**: `"Bỏ nấm đùi gà đi nha."`
+---
+
+## 3. TÌNH HUỐNG 3: MUA SẮM CHĂM SÓC CÁ NHÂN & ĐỒ DÙNG GIA ĐÌNH
+
+**Khách hàng**: `"Lấy cho mình 1 chai dầu gội Clear bạc hà, 1 tuýp kem đánh răng Closeup với lốc giấy vệ sinh Pulppy nhé."`
 
 **Phân tích của ShoppingAgent**:
-- Bỏ item `Nấm Đùi Gà Baby (-22,000 đ)`
-- Tính lại tổng: $168,000 - 22,000 = 146,000\text{ đ}$.
+- Sản phẩm 1: `Clear Bạc Hà 630g` — 142.000đ.
+- Sản phẩm 2: `Closeup Tinh Thể Băng Tuyết 230g` — 39.000đ.
+- Sản phẩm 3: `Lốc 10 cuộn giấy vệ sinh Pulppy 3 lớp` — 92.000đ.
 
 **AI phản hồi**:
-> Dạ vâng, mình đã bỏ **Nấm Đùi Gà Baby** ra khỏi danh sách lẩu cho bạn.  
+> Dạ, mình đã chọn đủ 3 sản phẩm theo đúng yêu cầu của bạn:
 > 
-> 🍲 **Tổng tiền nồi lẩu hiện tại**: **146,000 đ**.  
-> Bạn bấm nút **"Chọn mâm này"** để mình nạp thẳng danh sách đã chọn vào giỏ hàng ngay nhé!
-
----
-
-## 3. INVALID INPUT: NGƯỜI DÙNG NHẬP THIẾU HOẶC SAI THÔNG TIN
-
-### Tình huống 3.1: Nhập chuỗi vô nghĩa
-**Khách hàng**: `"asdasd123456???"`
-
-**AI phản hồi**:
-> Dạ chào bạn! Mình là Trợ lý Mua sắm Thông minh của Smart SuperMarket. Mình chưa hiểu rõ nhu cầu của bạn.  
+> 1. **Dầu gội Clear Men Bạc Hà Mát Lạnh (Chai 630g)**: **142.000đ**
+> 2. **Kem đánh răng Closeup Tinh Thể Băng Tuyết (Tuýp 230g)**: **39.000đ**
+> 3. **Lốc 10 cuộn giấy vệ sinh Pulppy 3 lớp có lõi**: **92.000đ**
 > 
-> Bạn có thể cho mình biết:  
-> - Bữa ăn hôm nay cho mấy người ăn?  
-> - Ngân sách dự kiến khoảng bao nhiêu? (Ví dụ: 30k, 100k, 300k...)  
-> - Hoặc bạn đang muốn tìm nguyên liệu cho món ăn cụ thể nào không?
-
-### Tình huống 3.2: Nhập số tiền âm
-**Khách hàng**: `"Tôi có -50000 đ muốn đi chợ"`
-
-**AI phản hồi**:
-> Dạ, ngân sách mua sắm cần là một số tiền hợp lệ bạn nhé! Bạn có thể chia sẻ lại số tiền dự kiến hoặc món bạn đang muốn nấu để mình cân đối nguyên liệu tươi ngon nhất từ siêu thị cho bạn nhé.
-
----
-
-## 4. BUSINESS RULE: ÁP DỤNG FLASH SALE CẬN DATE & VOUCHER
-
-**Khách hàng**: `"Hôm nay có gì xả hàng giảm giá để nấu cơm tối không?"`
-
-**Phân tích của PromotionAgent & InventoryAgent**:
-- Quét lô hàng $\le 3$ ngày: Thịt nạc heo C.P còn 2 ngày (Flash sale 30%), Cải ngọt VietGAP (Flash sale 30%).
-
-**AI phản hồi**:
-> Chào bạn! Siêu thị hôm nay đang có chương trình **Flash Sale Giờ Vàng Cận Date** với mức chiết khấu cực kỳ tiết kiệm cho bữa cơm tối:
-> 
-> 🥩 **Thịt Nạc Dăm Heo C.P (500g)**: Giảm 30% từ ~~72,000 đ~~ còn **50,400 đ** (HSD: 29/10, bao bì mát chuẩn tiệt trùng).  
-> 🥬 **Cải Ngọt VietGAP (500g)**: Giảm 30% từ ~~18,000 đ~~ còn **12,600 đ**.  
-> 
-> 💡 *Gợi ý mâm cơm tối*: Nạc heo xào cải ngọt giòn thơm kèm canh cà chua trứng chỉ tốn **~75,000 đ** cho cả nhà 3 người! Bạn bấm **"Chọn mâm này"** để giữ suất ưu đãi nhé!
+> 💰 **Tổng thanh toán**: **273.000đ**.  
+> 👉 *Bạn có muốn mình thêm ngay cả 3 mặt hàng này vào giỏ hàng không?*

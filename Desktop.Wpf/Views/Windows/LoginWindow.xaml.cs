@@ -144,7 +144,7 @@ public partial class LoginWindow : FluentWindow
     private void LinkNeedHelp_Click(object sender, MouseButtonEventArgs e)
     {
         System.Windows.MessageBox.Show(
-            "Smart Supermarket POS Workstation v2.0\n" +
+            "KATQ Smart POS Workstation v2.0\n" +
             "Hỗ trợ kỹ thuật: support@smartsupermarket.local\n" +
             "Liên hệ quản trị viên để được cấp tài khoản.",
             "Trợ giúp hệ thống",

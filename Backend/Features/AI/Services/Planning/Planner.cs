@@ -127,7 +127,7 @@ public class Planner : IPlanner
                     TargetTool = "RecipeTool.GetIngredients",
                     Parameters = new Dictionary<string, object>
                     {
-                        ["dishTheme"] = intent.DishTheme ?? "Mâm cơm gia đình",
+                        ["dishTheme"] = intent.DishTheme ?? "Rổ hàng thực phẩm & bách hóa",
                         ["servings"] = intent.Servings ?? context.Servings
                     }
                 });

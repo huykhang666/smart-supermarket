@@ -38,15 +38,12 @@ public class DashboardController : ControllerBase
 
         var totalCustomers = await _context.Customers.CountAsync();
 
-        var lowStockCount = await _context.InventoryBatches
-            .Where(b => b.Quantity < 10)
-            .CountAsync();
-
-        var expiringCount = await _context.InventoryBatches
-            .Where(b => b.ExpiryDate <= todayUtcStart.AddDays(7))
-            .CountAsync();
-
-        var warningCount = lowStockCount + expiringCount;
+        var lowStockProducts = _context.Inventories
+            .Where(i => i.QuantityOnHand <= i.MinStockLevel).Select(i => i.ProductId);
+        var expiringProducts = _context.InventoryBatches
+            .Where(b => b.Quantity > 0 && b.ExpiryDate <= todayUtcStart.AddDays(7))
+            .Select(b => b.ProductId);
+        var warningCount = await lowStockProducts.Union(expiringProducts).CountAsync();
 
         // Biểu đồ doanh thu 7 ngày gần nhất theo múi giờ VN (chỉ tính đơn hoàn tất, dùng FinalAmount)
         var last7DaysVn = Enumerable.Range(0, 7)

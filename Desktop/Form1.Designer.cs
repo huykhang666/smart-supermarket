@@ -31,7 +31,7 @@ partial class Form1
         this.components = new System.ComponentModel.Container();
         this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
         this.ClientSize = new System.Drawing.Size(1200, 750);
-        this.Text = "SMART SUPERMARKET - DEMO POS QUÉT MÃ VẠCH";
+        this.Text = "KATQ Smart - DEMO POS QUÉT MÃ VẠCH";
     }
 
     #endregion

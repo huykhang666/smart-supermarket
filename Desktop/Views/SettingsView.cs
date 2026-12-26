@@ -57,7 +57,7 @@ public class SettingsView : UserControl
         };
         AppTheme.ApplyCardPanel(pnlConfigCard);
 
-        var lblCompany = new Label { Text = "🏢 Tên Hệ Thống Siêu Thị: SMART SUPERMARKET KATQ", Font = AppTheme.FontBodyBold, Location = new Point(24, 25), AutoSize = true, ForeColor = AppTheme.TextPrimary };
+        var lblCompany = new Label { Text = "🏢 Tên Hệ Thống Siêu Thị: KATQ Smart KATQ", Font = AppTheme.FontBodyBold, Location = new Point(24, 25), AutoSize = true, ForeColor = AppTheme.TextPrimary };
         var lblVAT = new Label { Text = "📊 Thuế VAT Mặc Định Bán Lẻ: 8%", Font = AppTheme.FontBodyBold, Location = new Point(24, 65), AutoSize = true, ForeColor = AppTheme.TextPrimary };
         var lblBranch = new Label { Text = "📍 Chi Nhánh Hiện Tại: Chi Nhánh 01 - TP.Hồ Chí Minh", Font = AppTheme.FontBodyBold, Location = new Point(24, 105), AutoSize = true, ForeColor = AppTheme.TextPrimary };
         var lblServer = new Label { Text = $"🌐 Server Endpoint: {AppTheme.ApiBaseUrl} (Active)", Font = AppTheme.FontBodyBold, Location = new Point(24, 145), AutoSize = true, ForeColor = AppTheme.Success };

@@ -49,7 +49,7 @@ public class AiController : ControllerBase
     /// <summary>
     /// Tiếp nhận hội thoại tự nhiên từ khách hàng và điều phối xử lý qua AgentOrchestrator.
     /// </summary>
-    [HttpPost("chat")]
+    [NonAction]
     [AllowAnonymous]
     [ProducesResponseType(typeof(ApiResult<AiChatResponseDto>), 200)]
     [ProducesResponseType(typeof(ApiResult), 400)]
@@ -75,9 +75,9 @@ public class AiController : ControllerBase
     }
 
     /// <summary>
-    /// Lập mâm cơm và giỏ hàng chuẩn vị Cookpad theo ngân sách và số người ăn.
+    /// Lập rổ hàng thực phẩm & bách hóa siêu thị theo ngân sách và số người dùng.
     /// </summary>
-    [HttpPost("shopping/meal-plan")]
+    [NonAction]
     [AllowAnonymous]
     [ProducesResponseType(typeof(ApiResult<MealPlanChatResponse>), 200)]
     [ProducesResponseType(typeof(ApiResult), 400)]
@@ -100,19 +100,19 @@ public class AiController : ControllerBase
         }
         catch (OperationCanceledException)
         {
-            return StatusCode(504, ApiResult<MealPlanChatResponse>.Failure("Yêu cầu xử lý mâm cơm vượt quá thời gian cho phép (Timeout 10s). Vui lòng thử lại."));
+            return StatusCode(504, ApiResult<MealPlanChatResponse>.Failure("Yêu cầu xử lý giỏ hàng vượt quá thời gian cho phép (Timeout 10s). Vui lòng thử lại."));
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "[AiController] Lỗi khi tạo mâm cơm");
-            return StatusCode(500, ApiResult<MealPlanChatResponse>.Failure(GetSafeErrorMessage(ex, "Lỗi máy chủ khi tạo mâm cơm.")));
+            _logger.LogError(ex, "[AiController] Lỗi khi tạo rổ hàng thực phẩm");
+            return StatusCode(500, ApiResult<MealPlanChatResponse>.Failure(GetSafeErrorMessage(ex, "Lỗi máy chủ khi tạo rổ hàng.")));
         }
     }
 
     /// <summary>
-    /// Nạp nhanh 1-Click toàn bộ nguyên liệu mâm cơm vào giỏ hàng của phiên làm việc.
+    /// Nạp nhanh 1-Click toàn bộ sản phẩm trong combo/rổ hàng vào giỏ hàng của phiên làm việc.
     /// </summary>
-    [HttpPost("cart/inject")]
+    [NonAction]
     [AllowAnonymous]
     [ProducesResponseType(typeof(ApiResult<object>), 200)]
     [ProducesResponseType(typeof(ApiResult), 400)]
@@ -153,7 +153,7 @@ public class AiController : ControllerBase
     /// <summary>
     /// Thực thi trực tiếp một tác nhân AI chuyên biệt (ShoppingAgent, InventoryAgent, PromotionAgent, RecipeAgent, BudgetAgent, CartAgent).
     /// </summary>
-    [HttpPost("agent/execute")]
+    [NonAction]
     [AllowAnonymous]
     [ProducesResponseType(typeof(ApiResult<AgentResultDto>), 200)]
     [ProducesResponseType(typeof(ApiResult), 400)]

@@ -50,9 +50,5 @@ public class CustomerConfiguration : IEntityTypeConfiguration<Customer>
             .HasForeignKey(v => v.CustomerId)
             .OnDelete(DeleteBehavior.SetNull);
 
-        builder.HasMany(c => c.Orders)
-            .WithOne(o => o.Customer)
-            .HasForeignKey(o => o.CustomerId)
-            .OnDelete(DeleteBehavior.SetNull);
     }
 }

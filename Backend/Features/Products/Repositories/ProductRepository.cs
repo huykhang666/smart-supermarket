@@ -46,6 +46,12 @@ public class ProductRepository : IProductRepository
             .Include(p => p.Supplier)
             .AsQueryable();
 
+        // Retired demo entries remain available to historical records only.
+        var retiredBarcodes = new[] { "8934588012991", "8934588012992", "8934588012993", "8934588012994" };
+        var placeholderUrls = new[] { "/images/products/colgate-brush.png", "/images/products/colgate-total.png", "/images/products/vinamilk-yogurt.png", "/images/products/fresh-bread.png" };
+        query = query.Where(p => !(p.Status == ProductStatus.Inactive && retiredBarcodes.Contains(p.Barcode) &&
+            p.ImageUrl != null && placeholderUrls.Contains(p.ImageUrl)));
+
         if (!string.IsNullOrWhiteSpace(search))
         {
             var searchLower = search.Trim().ToLower();
@@ -83,6 +89,7 @@ public class ProductRepository : IProductRepository
 
         var items = await query
             .OrderByDescending(p => p.CreatedAt)
+            .ThenByDescending(p => p.ProductId)
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
             .ToListAsync(cancellationToken);

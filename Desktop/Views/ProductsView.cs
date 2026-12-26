@@ -74,6 +74,7 @@ public class ProductsView : UserControl
             string exp = p.ExpiryDate.HasValue ? p.ExpiryDate.Value.ToString("dd/MM/yyyy") : "-";
             string statusText = p.Status == ProductStatus.Active ? "🟢 Đang bán" : "🔴 Ngừng bán";
             dgvProducts.Rows.Insert(0, p.ProductId, p.Barcode, p.ProductName, p.CategoryName ?? "Chưa phân loại", $"{p.Price:N0} đ", $"{cost:N0} đ", marginText, p.Unit, mfg, exp, statusText);
+            _ = SetProductThumbnailAsync(dgvProducts.Rows[0], p.ImageUrl);
         }
 
         // 2. Refresh Card View if active
@@ -90,38 +91,24 @@ public class ProductsView : UserControl
         this.Padding = new Padding(24);
 
         // --- 1. Page Header ---
-        pnlHeader = new Panel
-        {
-            Dock = DockStyle.Top,
-            Height = 46,
-            BackColor = Color.Transparent
-        };
-
-        var lblTitle = new Label
-        {
-            Text = "Danh Sách Sản Phẩm (Products)",
-            Font = AppTheme.FontH1,
-            ForeColor = AppTheme.TextPrimary,
-            Location = new Point(0, 4),
-            AutoSize = true
-        };
-        pnlHeader.Controls.Add(lblTitle);
+        pnlHeader = new ProductPageBanner();
 
         // --- 2. Top Bar (Search & Actions Card) ---
         pnlTopBar = new Panel
         {
             Dock = DockStyle.Top,
-            Height = 58,
+            Height = 100,
             BackColor = AppTheme.SurfaceWhite,
             Padding = new Padding(12, 10, 12, 10),
             Margin = new Padding(0, 0, 0, 8)
         };
-        AppTheme.ApplyCardPanel(pnlTopBar);
+        pnlTopBar.Padding = new Padding(12, 8, 12, 8);
 
         // Left Filters Group (FlowLayoutPanel for clean 32px height vertical alignment)
         var pnlFiltersLeft = new FlowLayoutPanel
         {
-            Dock = DockStyle.Fill,
+            Dock = DockStyle.Top,
+            Height = 42,
             FlowDirection = FlowDirection.LeftToRight,
             WrapContents = false,
             BackColor = Color.Transparent,
@@ -131,9 +118,9 @@ public class ProductsView : UserControl
 
         txtSearch = new TextBox
         {
-            PlaceholderText = "🔍 Tìm Tên / Barcode...",
+            PlaceholderText = "Tìm tên hoặc mã hàng",
             Font = AppTheme.FontBody,
-            Size = new Size(150, 32),
+            Size = new Size(220, 34),
             Margin = new Padding(0, 0, 6, 0),
             BorderStyle = BorderStyle.FixedSingle
         };
@@ -148,11 +135,11 @@ public class ProductsView : UserControl
 
         cbCategory = new ComboBox
         {
-            Size = new Size(140, 32),
+            Size = new Size(210, 34),
             DropDownWidth = 240,
             Margin = new Padding(0, 0, 6, 0)
         };
-        AppTheme.ApplyComboBoxStyle(cbCategory, 32);
+        AppTheme.ApplyComboBoxStyle(cbCategory, 36);
         cbCategory.Items.AddRange(new object[]
         {
             "Tất cả Danh mục",
@@ -172,23 +159,24 @@ public class ProductsView : UserControl
 
         cbStatus = new ComboBox
         {
-            Size = new Size(115, 32),
+            Size = new Size(175, 34),
             Margin = new Padding(0, 0, 6, 0)
         };
-        AppTheme.ApplyComboBoxStyle(cbStatus, 32);
+        AppTheme.ApplyComboBoxStyle(cbStatus, 36);
         cbStatus.Items.AddRange(new object[] { "Tất cả Trạng thái", "Đang bán (Active)", "Ngừng bán (Inactive)" });
         cbStatus.SelectedIndex = 0;
         cbStatus.SelectedIndexChanged += (s, e) => ApplyFilters();
 
         btnSearch = new Button
         {
-            Text = "🔍",
-            Size = new Size(38, 32),
+            Text = "Tìm",
+            Size = new Size(65, 34),
             Margin = new Padding(0),
-            Font = new Font("Segoe UI Emoji", 10f, FontStyle.Regular),
+            Font = AppTheme.FontBodyBold,
             Cursor = Cursors.Hand
         };
         AppTheme.ApplySecondaryButton(btnSearch);
+        FitActionButton(btnSearch);
         btnSearch.Click += (s, e) => ApplyFilters();
 
         pnlFiltersLeft.Controls.Add(txtSearch);
@@ -199,9 +187,8 @@ public class ProductsView : UserControl
         // Right Actions Group (Docked to Right Edge with AutoSize)
         var pnlActionsRight = new FlowLayoutPanel
         {
-            Dock = DockStyle.Right,
-            AutoSize = true,
-            AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            Dock = DockStyle.Bottom,
+            Height = 42,
             FlowDirection = FlowDirection.LeftToRight,
             WrapContents = false,
             BackColor = Color.Transparent,
@@ -211,19 +198,19 @@ public class ProductsView : UserControl
         // Mode Switch Buttons
         btnViewTable = new Button
         {
-            Text = "📋",
-            Size = new Size(38, 32),
+            Text = "Bảng",
+            Size = new Size(65, 34),
             Margin = new Padding(0, 0, 4, 0),
-            Font = new Font("Segoe UI Emoji", 11f, FontStyle.Regular),
+            Font = AppTheme.FontBody,
             Cursor = Cursors.Hand
         };
 
         btnViewCard = new Button
         {
-            Text = "🎴",
-            Size = new Size(38, 32),
+            Text = "Thẻ",
+            Size = new Size(60, 34),
             Margin = new Padding(0, 0, 8, 0),
-            Font = new Font("Segoe UI Emoji", 11f, FontStyle.Regular),
+            Font = AppTheme.FontBody,
             Cursor = Cursors.Hand
         };
 
@@ -232,20 +219,22 @@ public class ProductsView : UserControl
 
         btnAddProduct = new Button
         {
-            Text = "➕ Thêm SP",
-            Size = new Size(100, 32),
+            Text = "Thêm sản phẩm",
+            Size = new Size(155, 34),
             Margin = new Padding(0, 0, 4, 0)
         };
         AppTheme.ApplyPrimaryButton(btnAddProduct);
+        FitActionButton(btnAddProduct);
         btnAddProduct.Click += BtnAddProduct_Click;
 
         btnBarcodePrint = new Button
         {
-            Text = "🏷️ In Tem Cân",
-            Size = new Size(105, 32),
+            Text = "In tem",
+            Size = new Size(85, 34),
             Margin = new Padding(0, 0, 4, 0)
         };
         AppTheme.ApplySecondaryButton(btnBarcodePrint);
+        FitActionButton(btnBarcodePrint);
         btnBarcodePrint.Click += (s, e) =>
         {
             using var form = new Desktop.Forms.FormBarcodeLabelPrint();
@@ -254,15 +243,18 @@ public class ProductsView : UserControl
 
         btnExportExcel = new Button
         {
-            Text = "📥 Xuất Excel",
-            Size = new Size(102, 32),
+            Text = "Xuất Excel",
+            Size = new Size(110, 34),
             Margin = new Padding(0)
         };
-        AppTheme.ApplySuccessButton(btnExportExcel);
+        AppTheme.ApplySecondaryButton(btnExportExcel);
+        FitActionButton(btnExportExcel);
         btnExportExcel.Click += (s, e) => AppTheme.ExecuteWithLoading(btnExportExcel, "Đang xuất...", () => ExcelExportService.ExportDataGridViewToExcel(dgvProducts, "Danh Sách Sản Phẩm Siêu Thị", "DanhSachSanPham"));
 
         pnlActionsRight.Controls.Add(btnViewTable);
         pnlActionsRight.Controls.Add(btnViewCard);
+        FitActionButton(btnViewTable);
+        FitActionButton(btnViewCard);
         pnlActionsRight.Controls.Add(btnAddProduct);
         pnlActionsRight.Controls.Add(btnBarcodePrint);
         pnlActionsRight.Controls.Add(btnExportExcel);
@@ -292,6 +284,18 @@ public class ProductsView : UserControl
         dgvProducts.Columns.Add("MfgDate", "Ngày SX");
         dgvProducts.Columns.Add("ExpDate", "Hạn Dùng");
         dgvProducts.Columns.Add("Status", "Trạng Thái");
+        // Append the data column and display it first so existing row values keep their indices.
+        var photo = new DataGridViewImageColumn
+        {
+            Name = "Photo", HeaderText = "Ảnh", Width = 76,
+            AutoSizeMode = DataGridViewAutoSizeColumnMode.None,
+            ImageLayout = DataGridViewImageCellLayout.Zoom, SortMode = DataGridViewColumnSortMode.NotSortable
+        };
+        photo.DefaultCellStyle.NullValue = ProductThumbnailCache.Placeholder;
+        dgvProducts.Columns.Add(photo);
+        photo.DisplayIndex = 0;
+        dgvProducts.RowTemplate.Height = 62;
+        dgvProducts.ColumnHeadersDefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
 
         dgvProducts.Columns["ProductId"].FillWeight = 5;
         dgvProducts.Columns["ProductId"].MinimumWidth = 45;
@@ -358,16 +362,17 @@ public class ProductsView : UserControl
 
     private void UpdateModeButtonsUI()
     {
-        if (_currentViewMode == ViewMode.Table)
+        void StyleMode(Button button, bool selected)
         {
-            AppTheme.ApplyPrimaryButton(btnViewTable);
-            AppTheme.ApplyOutlineButton(btnViewCard);
+            button.FlatStyle = FlatStyle.Flat;
+            button.FlatAppearance.BorderSize = 1;
+            button.FlatAppearance.BorderColor = selected ? AppTheme.Primary : AppTheme.BorderLight;
+            button.BackColor = selected ? AppTheme.Primary : AppTheme.SurfaceWhite;
+            button.ForeColor = selected ? Color.White : AppTheme.TextPrimary;
+            button.FlatAppearance.MouseOverBackColor = selected ? AppTheme.PrimaryHover : AppTheme.PrimarySubtle;
         }
-        else
-        {
-            AppTheme.ApplyOutlineButton(btnViewTable);
-            AppTheme.ApplyPrimaryButton(btnViewCard);
-        }
+        StyleMode(btnViewTable, _currentViewMode == ViewMode.Table);
+        StyleMode(btnViewCard, _currentViewMode == ViewMode.Card);
     }
 
     private void ApplyFilters()
@@ -386,100 +391,71 @@ public class ProductsView : UserControl
     {
         try
         {
-            string searchParam = Uri.EscapeDataString(txtSearch.Text.Trim());
-            string url = $"{_apiBaseUrl}/api/products?page=1&pageSize=500";
-            if (!string.IsNullOrEmpty(searchParam))
+            var items = await ProductPageLoader.GetAllAsync(_httpClient, _apiBaseUrl, txtSearch.Text.Trim());
+            dgvProducts.Rows.Clear();
+            foreach (var item in items)
             {
-                url += $"&search={searchParam}";
+                int id = item.TryGetProperty("productId", out var pId) ? pId.GetInt32() : (item.TryGetProperty("id", out var id2) ? id2.GetInt32() : 0);
+                string barcode = item.TryGetProperty("barcode", out var pBc) ? (pBc.GetString() ?? "") : "";
+                string name = item.TryGetProperty("productName", out var pNm) ? (pNm.GetString() ?? "") : (item.TryGetProperty("name", out var n2) ? (n2.GetString() ?? "") : "");
+                string category = item.TryGetProperty("categoryName", out var pCat) && pCat.ValueKind != JsonValueKind.Null ? (pCat.GetString() ?? "Chưa phân loại") : "Chưa phân loại";
+                decimal price = item.TryGetProperty("price", out var pPr) ? pPr.GetDecimal() : (item.TryGetProperty("sellingPrice", out var sp) ? sp.GetDecimal() : 0);
+                decimal cost = item.TryGetProperty("costPrice", out var pCost) && pCost.ValueKind != JsonValueKind.Null ? pCost.GetDecimal() : 0;
+                string unit = item.TryGetProperty("unit", out var pUn) ? (pUn.GetString() ?? "") : "";
+                string imageUrl = item.TryGetProperty("imageUrl", out var pImg) && pImg.ValueKind != JsonValueKind.Null ? (pImg.GetString() ?? "") : "";
+
+                string statusText = "🟢 Đang bán";
+                if (item.TryGetProperty("status", out var pStatus))
+                {
+                    if (pStatus.ValueKind == JsonValueKind.Number && pStatus.GetInt32() != 1)
+                        statusText = "🔴 Ngừng bán";
+                    else if (pStatus.ValueKind == JsonValueKind.String && pStatus.GetString()?.Equals("Active", StringComparison.OrdinalIgnoreCase) == false)
+                        statusText = "🔴 Ngừng bán";
+                }
+
+                DateTime? mfgDate = null;
+                if (item.TryGetProperty("manufacturingDate", out var pMfg) && pMfg.ValueKind == JsonValueKind.String && DateTime.TryParse(pMfg.GetString(), out var parsedMfg))
+                {
+                    mfgDate = parsedMfg;
+                }
+
+                DateTime? expDate = null;
+                if (item.TryGetProperty("expiryDate", out var pExp) && pExp.ValueKind == JsonValueKind.String && DateTime.TryParse(pExp.GetString(), out var parsedExp))
+                {
+                    expDate = parsedExp;
+                }
+
+                string mfgText = mfgDate.HasValue ? mfgDate.Value.ToString("dd/MM/yyyy") : "-";
+                string expText = expDate.HasValue ? expDate.Value.ToString("dd/MM/yyyy") : "-";
+                if (expDate.HasValue)
+                {
+                    if (expDate.Value < DateTime.UtcNow) expText += " ❌ Hết hạn";
+                    else if ((expDate.Value - DateTime.UtcNow).TotalDays <= 30) expText += " ⚠️ Cận date";
+                }
+
+                decimal marginPercent = price > 0 ? Math.Round(((price - cost) / price) * 100, 1) : 0;
+                string marginText = $"{marginPercent}% {(marginPercent < 0 ? "⚠️ Bán Lỗ" : "")}";
+
+                int rowIndex = dgvProducts.Rows.Add(id, barcode, name, category, $"{price:N0} đ", $"{cost:N0} đ", marginText, unit, mfgText, expText, statusText);
+                _ = SetProductThumbnailAsync(dgvProducts.Rows[rowIndex], imageUrl);
+
+                // Save to DataStore
+                DataStore.AddProduct(new ProductDto
+                {
+                    ProductId = id,
+                    Barcode = barcode,
+                    ProductName = name,
+                    CategoryName = category,
+                    Price = price,
+                    CostPrice = cost,
+                    Unit = unit,
+                    ImageUrl = imageUrl,
+                    ManufacturingDate = mfgDate,
+                    ExpiryDate = expDate
+                });
             }
-
-            var response = await _httpClient.GetAsync(url);
-            if (response.IsSuccessStatusCode)
-            {
-                var content = await response.Content.ReadAsStringAsync();
-                using var doc = JsonDocument.Parse(content);
-                var root = doc.RootElement;
-                
-                JsonElement items = default;
-                if (root.ValueKind == JsonValueKind.Array)
-                {
-                    items = root;
-                }
-                else if (root.TryGetProperty("data", out var data))
-                {
-                    if (data.ValueKind == JsonValueKind.Array)
-                        items = data;
-                    else if (data.TryGetProperty("items", out var dataItems))
-                        items = dataItems;
-                }
-
-                if (items.ValueKind == JsonValueKind.Array && items.GetArrayLength() > 0)
-                {
-                    dgvProducts.Rows.Clear();
-                    foreach (var item in items.EnumerateArray())
-                    {
-                        int id = item.TryGetProperty("productId", out var pId) ? pId.GetInt32() : (item.TryGetProperty("id", out var id2) ? id2.GetInt32() : 0);
-                        string barcode = item.TryGetProperty("barcode", out var pBc) ? (pBc.GetString() ?? "") : "";
-                        string name = item.TryGetProperty("productName", out var pNm) ? (pNm.GetString() ?? "") : (item.TryGetProperty("name", out var n2) ? (n2.GetString() ?? "") : "");
-                        string category = item.TryGetProperty("categoryName", out var pCat) && pCat.ValueKind != JsonValueKind.Null ? (pCat.GetString() ?? "Chưa phân loại") : "Chưa phân loại";
-                        decimal price = item.TryGetProperty("price", out var pPr) ? pPr.GetDecimal() : (item.TryGetProperty("sellingPrice", out var sp) ? sp.GetDecimal() : 0);
-                        decimal cost = item.TryGetProperty("costPrice", out var pCost) && pCost.ValueKind != JsonValueKind.Null ? pCost.GetDecimal() : 0;
-                        string unit = item.TryGetProperty("unit", out var pUn) ? (pUn.GetString() ?? "") : "";
-                        string imageUrl = item.TryGetProperty("imageUrl", out var pImg) && pImg.ValueKind != JsonValueKind.Null ? (pImg.GetString() ?? "") : "";
-
-                        string statusText = "🟢 Đang bán";
-                        if (item.TryGetProperty("status", out var pStatus))
-                        {
-                            if (pStatus.ValueKind == JsonValueKind.Number && pStatus.GetInt32() != 1)
-                                statusText = "🔴 Ngừng bán";
-                            else if (pStatus.ValueKind == JsonValueKind.String && pStatus.GetString()?.Equals("Active", StringComparison.OrdinalIgnoreCase) == false)
-                                statusText = "🔴 Ngừng bán";
-                        }
-
-                        DateTime? mfgDate = null;
-                        if (item.TryGetProperty("manufacturingDate", out var pMfg) && pMfg.ValueKind == JsonValueKind.String && DateTime.TryParse(pMfg.GetString(), out var parsedMfg))
-                        {
-                            mfgDate = parsedMfg;
-                        }
-
-                        DateTime? expDate = null;
-                        if (item.TryGetProperty("expiryDate", out var pExp) && pExp.ValueKind == JsonValueKind.String && DateTime.TryParse(pExp.GetString(), out var parsedExp))
-                        {
-                            expDate = parsedExp;
-                        }
-
-                        string mfgText = mfgDate.HasValue ? mfgDate.Value.ToString("dd/MM/yyyy") : "-";
-                        string expText = expDate.HasValue ? expDate.Value.ToString("dd/MM/yyyy") : "-";
-                        if (expDate.HasValue)
-                        {
-                            if (expDate.Value < DateTime.UtcNow) expText += " ❌ Hết hạn";
-                            else if ((expDate.Value - DateTime.UtcNow).TotalDays <= 30) expText += " ⚠️ Cận date";
-                        }
-
-                        decimal marginPercent = price > 0 ? Math.Round(((price - cost) / price) * 100, 1) : 0;
-                        string marginText = $"{marginPercent}% {(marginPercent < 0 ? "⚠️ Bán Lỗ" : "")}";
-
-                        dgvProducts.Rows.Add(id, barcode, name, category, $"{price:N0} đ", $"{cost:N0} đ", marginText, unit, mfgText, expText, statusText);
-
-                        // Save to DataStore
-                        DataStore.AddProduct(new ProductDto
-                        {
-                            ProductId = id,
-                            Barcode = barcode,
-                            ProductName = name,
-                            CategoryName = category,
-                            Price = price,
-                            CostPrice = cost,
-                            Unit = unit,
-                            ImageUrl = imageUrl,
-                            ManufacturingDate = mfgDate,
-                            ExpiryDate = expDate
-                        });
-                    }
-                    if (_currentViewMode == ViewMode.Card) RenderCardView();
-                    return;
-                }
-            }
+            if (_currentViewMode == ViewMode.Card) RenderCardView();
+            return;
         }
         catch
         {
@@ -496,7 +472,8 @@ public class ProductsView : UserControl
                 string marginText = $"{marginPercent}% {(marginPercent < 0 ? "⚠️ Bán Lỗ" : "")}";
                 string mfg = p.ManufacturingDate.HasValue ? p.ManufacturingDate.Value.ToString("dd/MM/yyyy") : "-";
                 string exp = p.ExpiryDate.HasValue ? p.ExpiryDate.Value.ToString("dd/MM/yyyy") : "-";
-                dgvProducts.Rows.Add(p.ProductId, p.Barcode, p.ProductName, p.CategoryName ?? "Chưa phân loại", $"{p.Price:N0} đ", $"{cost:N0} đ", marginText, p.Unit, mfg, exp, "🟢 Đang bán");
+                int rowIndex = dgvProducts.Rows.Add(p.ProductId, p.Barcode, p.ProductName, p.CategoryName ?? "Chưa phân loại", $"{p.Price:N0} đ", $"{cost:N0} đ", marginText, p.Unit, mfg, exp, "🟢 Đang bán");
+                _ = SetProductThumbnailAsync(dgvProducts.Rows[rowIndex], p.ImageUrl);
             }
         }
 
@@ -508,6 +485,14 @@ public class ProductsView : UserControl
 
     private int _lastCalculatedCardWidth = 0;
 
+    private async Task SetProductThumbnailAsync(DataGridViewRow row, string? url)
+    {
+        row.Cells["Photo"].Value = ProductThumbnailCache.Placeholder;
+        var image = await ProductThumbnailCache.LoadAsync(url);
+        if (image is not null && !IsDisposed && !dgvProducts.IsDisposed && row.DataGridView == dgvProducts)
+            row.Cells["Photo"].Value = image;
+    }
+
     private int CalculateResponsiveCardWidth(out int columns, out int gap)
     {
         gap = 14;
@@ -515,11 +500,11 @@ public class ProductsView : UserControl
         int availableWidth = flpCardView.ClientSize.Width - flpCardView.Padding.Horizontal - scrollbarAllowance;
         if (availableWidth < 260) availableWidth = 260;
 
-        int minCardWidth = 220;
-        columns = Math.Max(1, (availableWidth + gap) / (minCardWidth + gap));
+        int minCardWidth = 300;
+        columns = Math.Clamp((availableWidth + gap) / (minCardWidth + gap), 1, 5);
 
         int totalGaps = (columns - 1) * gap;
-        int cardWidth = Math.Max(minCardWidth, (availableWidth - totalGaps) / columns);
+        int cardWidth = Math.Max(1, (availableWidth - totalGaps) / columns);
         return cardWidth;
     }
 
@@ -583,6 +568,7 @@ public class ProductsView : UserControl
 
     private void RenderCardView()
     {
+        foreach (Control control in flpCardView.Controls.Cast<Control>().ToArray()) control.Dispose();
         flpCardView.Controls.Clear();
         string kw = txtSearch.Text.Trim();
 
@@ -653,223 +639,77 @@ public class ProductsView : UserControl
         }
     }
 
+    private static void FitActionButton(Button button)
+    {
+        button.AutoSize = true;
+        button.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+        button.MinimumSize = new Size(60, 36);
+        button.Margin = new Padding(0, 0, 8, 0);
+        button.Padding = new Padding(10, 3, 10, 3);
+    }
+
     private Panel CreateProductCard(ProductDto p, int cardWidth, int rightMargin, int gap)
     {
         var card = new Panel
         {
-            Width = cardWidth,
-            Height = 318,
-            BackColor = AppTheme.SurfaceWhite,
-            Margin = new Padding(0, 0, rightMargin, gap),
-            Cursor = Cursors.Hand,
-            Tag = p
+            Width = cardWidth, Height = 412, BackColor = AppTheme.SurfaceWhite,
+            Margin = new Padding(0, 0, rightMargin, gap), Tag = p, Cursor = Cursors.Hand
         };
-
-        bool isHovered = false;
-
-        card.Paint += (s, e) =>
+        card.Paint += (_, e) =>
         {
+            if (card.Width < 3 || card.Height < 3) return;
             e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
             using var path = AppTheme.GetRoundedPath(new Rectangle(0, 0, card.Width - 1, card.Height - 1), 10);
-            using var bgBrush = new SolidBrush(AppTheme.SurfaceWhite);
-            e.Graphics.FillPath(bgBrush, path);
-
-            Color borderColor = isHovered ? AppTheme.Primary : Color.FromArgb(226, 232, 240);
-            float borderWidth = isHovered ? 1.5f : 1f;
-            using var borderPen = new Pen(borderColor, borderWidth);
-            e.Graphics.DrawPath(borderPen, path);
+            using var border = new Pen(AppTheme.BorderLight);
+            e.Graphics.DrawPath(border, path);
         };
 
-        card.MouseEnter += (s, e) => { isHovered = true; card.Invalidate(); };
-        card.MouseLeave += (s, e) => { isHovered = false; card.Invalidate(); };
-
-        // 1. Image Box Container (Top)
-        var picProduct = new PictureBox
+        var layout = new TableLayoutPanel
         {
-            Name = "picProduct",
-            Location = new Point(8, 8),
-            Size = new Size(cardWidth - 16, 140),
-            SizeMode = PictureBoxSizeMode.Zoom,
-            BackColor = Color.FromArgb(248, 250, 252)
+            Dock = DockStyle.Fill, Padding = new Padding(12), ColumnCount = 1, RowCount = 6,
+            BackColor = Color.Transparent
         };
-        ImageHelper.LoadProductImageAsync(picProduct, p.ImageUrl, p.CategoryName, p.ProductName);
+        foreach (int height in new[] { 200, 58, 28, 36, 28, 28 })
+            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, height));
 
-        picProduct.MouseEnter += (s, e) => { isHovered = true; card.Invalidate(); };
-        picProduct.MouseLeave += (s, e) => { isHovered = false; card.Invalidate(); };
+        var picture = new ProductHeroPictureBox
+        {
+            Name = "ProductHero", Dock = DockStyle.Fill, Size = new Size(Math.Max(1, cardWidth - 24), 200),
+            BackColor = Color.FromArgb(248, 250, 247), Margin = new Padding(0),
+            AccessibleName = p.ProductName
+        };
+        ImageHelper.LoadProductImageAsync(picture, p.ImageUrl, p.CategoryName, p.ProductName);
 
-        // Floating Profit Badge (Góc trên bên trái của ảnh)
+        Label MakeLabel(string text, Font font, Color color)
+        {
+            return new Label
+            {
+                Text = text, Font = font, ForeColor = color, Dock = DockStyle.Fill,
+                TextAlign = ContentAlignment.MiddleLeft, AutoEllipsis = true, Margin = new Padding(0)
+            };
+        }
+
+        var name = MakeLabel(p.ProductName, AppTheme.FontBodyBold, AppTheme.TextPrimary);
+        var category = MakeLabel($"{p.CategoryName ?? "Chưa phân loại"}  ·  {p.Unit}", AppTheme.FontCaption, AppTheme.TextSecondary);
+        var price = MakeLabel($"{p.Price:N0} đ", AppTheme.FontH2, AppTheme.Primary);
         decimal cost = p.CostPrice ?? 0m;
-        decimal marginPercent = p.Price > 0 ? Math.Round(((p.Price - cost) / p.Price) * 100, 1) : 0;
-        bool isProfitable = marginPercent >= 0;
+        var costLabel = MakeLabel($"Giá vốn  {cost:N0} đ", AppTheme.FontCaption, AppTheme.TextSecondary);
+        string status = p.IsExpired ? "Hết hạn" : p.IsNearExpiry ? "Cận hạn" : $"Mã {p.Barcode}";
+        var footer = MakeLabel(status, AppTheme.FontCaption, p.IsExpired ? AppTheme.Danger : p.IsNearExpiry ? AppTheme.Warning : AppTheme.TextSecondary);
+        layout.Controls.Add(picture, 0, 0);
+        layout.Controls.Add(name, 0, 1);
+        layout.Controls.Add(category, 0, 2);
+        layout.Controls.Add(price, 0, 3);
+        layout.Controls.Add(costLabel, 0, 4);
+        layout.Controls.Add(footer, 0, 5);
+        card.Controls.Add(layout);
 
-        Color profitBg = isProfitable ? Color.FromArgb(220, 252, 231) : Color.FromArgb(254, 226, 226);
-        Color profitText = isProfitable ? Color.FromArgb(21, 128, 61) : Color.FromArgb(185, 28, 28);
-        string profitLabel = isProfitable ? $"▲ Lãi {marginPercent}%" : $"▼ Lỗ {Math.Abs(marginPercent)}%";
-
-        var lblProfitBadge = new Label
-        {
-            Text = profitLabel,
-            Font = new Font("Segoe UI", 7.5f, FontStyle.Bold),
-            ForeColor = profitText,
-            BackColor = profitBg,
-            Location = new Point(14, 14),
-            Padding = new Padding(5, 2, 5, 2),
-            AutoSize = true,
-            Cursor = Cursors.Hand
-        };
-
-        // Near Expiry or Expired Badge (Góc trên bên phải của ảnh nếu có)
-        Label? lblExpiryBadge = null;
-        if (p.IsExpired)
-        {
-            lblExpiryBadge = new Label
-            {
-                Text = "❌ Hết hạn",
-                Font = new Font("Segoe UI", 7.5f, FontStyle.Bold),
-                ForeColor = Color.White,
-                BackColor = Color.FromArgb(220, 38, 38),
-                Padding = new Padding(5, 2, 5, 2),
-                AutoSize = true
-            };
-        }
-        else if (p.IsNearExpiry)
-        {
-            lblExpiryBadge = new Label
-            {
-                Text = "⚠️ Cận date",
-                Font = new Font("Segoe UI", 7.5f, FontStyle.Bold),
-                ForeColor = Color.White,
-                BackColor = Color.FromArgb(217, 119, 6),
-                Padding = new Padding(5, 2, 5, 2),
-                AutoSize = true
-            };
-        }
-
-        if (lblExpiryBadge != null)
-        {
-            lblExpiryBadge.Location = new Point(cardWidth - lblExpiryBadge.PreferredWidth - 14, 14);
-            lblExpiryBadge.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-        }
-
-        // 2. Category & Unit Chip Bar (ngay dưới ảnh, không che chữ)
-        var pnlCategoryBar = new FlowLayoutPanel
-        {
-            Name = "pnlCategoryBar",
-            Location = new Point(8, 154),
-            Size = new Size(cardWidth - 16, 24),
-            FlowDirection = FlowDirection.LeftToRight,
-            WrapContents = false,
-            BackColor = Color.Transparent,
-            Margin = Padding.Empty,
-            Padding = Padding.Empty
-        };
-
-        var lblCategoryChip = new Label
-        {
-            Text = p.CategoryName ?? "Sản phẩm",
-            Font = new Font("Segoe UI", 8f, FontStyle.Bold),
-            ForeColor = AppTheme.Primary,
-            BackColor = Color.FromArgb(239, 246, 255),
-            Padding = new Padding(6, 2, 6, 2),
-            AutoSize = true,
-            Margin = new Padding(0, 0, 6, 0)
-        };
-
-        var lblUnitChip = new Label
-        {
-            Text = p.Unit,
-            Font = new Font("Segoe UI", 8f, FontStyle.Regular),
-            ForeColor = AppTheme.TextSecondary,
-            BackColor = Color.FromArgb(241, 245, 249),
-            Padding = new Padding(6, 2, 6, 2),
-            AutoSize = true,
-            Margin = Padding.Empty
-        };
-
-        pnlCategoryBar.Controls.Add(lblCategoryChip);
-        pnlCategoryBar.Controls.Add(lblUnitChip);
-
-        // 3. Product Title (2 dòng, gọn gàng, có AutoEllipsis)
-        var lblName = new Label
-        {
-            Name = "lblName",
-            Text = p.ProductName,
-            Font = new Font("Segoe UI", 9.5f, FontStyle.Bold),
-            ForeColor = AppTheme.TextPrimary,
-            Location = new Point(10, 182),
-            Size = new Size(cardWidth - 20, 38),
-            AutoEllipsis = true
-        };
-
-        var toolTip = new ToolTip();
-        toolTip.SetToolTip(lblName, p.ProductName);
-
-        // 4. Selling Price
-        var lblPrice = new Label
-        {
-            Name = "lblPrice",
-            Text = $"{p.Price:N0} đ",
-            Font = new Font("Segoe UI", 12f, FontStyle.Bold),
-            ForeColor = AppTheme.Primary,
-            Location = new Point(10, 224),
-            Size = new Size(cardWidth - 20, 24),
-            AutoEllipsis = true
-        };
-
-        // 5. Cost price & Gross profit line
-        string diffText = isProfitable ? $"+{p.GrossProfit:N0} đ" : $"-{Math.Abs(p.GrossProfit):N0} đ";
-        var lblCostMargin = new Label
-        {
-            Name = "lblCostMargin",
-            Text = $"Vốn: {cost:N0} đ • Chênh: {diffText}",
-            Font = AppTheme.FontCaption,
-            ForeColor = AppTheme.TextSecondary,
-            Location = new Point(10, 252),
-            Size = new Size(cardWidth - 20, 18),
-            AutoEllipsis = true
-        };
-
-        // 6. Subtle Divider Line
-        var pnlDivider = new Panel
-        {
-            Name = "pnlDivider",
-            Location = new Point(10, 276),
-            Size = new Size(cardWidth - 20, 1),
-            BackColor = Color.FromArgb(241, 245, 249)
-        };
-
-        // 7. Footer: ID & Barcode
-        var lblIdBarcode = new Label
-        {
-            Name = "lblIdBarcode",
-            Text = $"#{p.ProductId} • 📟 {p.Barcode}",
-            Font = new Font("Segoe UI", 8f, FontStyle.Regular),
-            ForeColor = Color.FromArgb(148, 163, 184),
-            Location = new Point(10, 284),
-            Size = new Size(cardWidth - 20, 18),
-            AutoEllipsis = true
-        };
-
-        card.Controls.Add(picProduct);
-        card.Controls.Add(pnlCategoryBar);
-        card.Controls.Add(lblName);
-        card.Controls.Add(lblPrice);
-        card.Controls.Add(lblCostMargin);
-        card.Controls.Add(pnlDivider);
-        card.Controls.Add(lblIdBarcode);
-
-        card.Controls.Add(lblProfitBadge);
-        lblProfitBadge.BringToFront();
-        if (lblExpiryBadge != null)
-        {
-            card.Controls.Add(lblExpiryBadge);
-            lblExpiryBadge.BringToFront();
-        }
-
-        // Click / Double click to view details
-        card.DoubleClick += (s, e) => ShowProductDetailQuick(p);
-        lblName.DoubleClick += (s, e) => ShowProductDetailQuick(p);
-
+        var tips = new ToolTip();
+        tips.SetToolTip(name, p.ProductName);
+        tips.SetToolTip(picture, "Nhấp đúp để xem chi tiết");
+        card.Disposed += (_, _) => tips.Dispose();
+        foreach (Control control in new Control[] { card, picture, name, category, price, costLabel, footer })
+            control.DoubleClick += (_, _) => ShowProductDetailQuick(p);
         return card;
     }
 
@@ -902,6 +742,7 @@ public class ProductsView : UserControl
                 string exp = p.ExpiryDate.HasValue ? p.ExpiryDate.Value.ToString("dd/MM/yyyy") : "-";
                 string statusText = p.Status == ProductStatus.Active ? "🟢 Đang bán" : "🔴 Ngừng bán";
                 dgvProducts.Rows.Insert(0, p.ProductId, p.Barcode, p.ProductName, p.CategoryName ?? "Chưa phân loại", $"{p.Price:N0} đ", $"{cost:N0} đ", marginText, p.Unit, mfg, exp, statusText);
+                _ = SetProductThumbnailAsync(dgvProducts.Rows[0], p.ImageUrl);
 
                 if (_currentViewMode == ViewMode.Card)
                 {

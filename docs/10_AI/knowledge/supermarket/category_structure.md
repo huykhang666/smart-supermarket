@@ -24,7 +24,7 @@ Smart SuperMarket phân chia toàn bộ sản phẩm thành 10 nhóm ngành hàn
 ## 2. QUY TẮC CÁCH LY & ĐIỀU HƯỚNG THEO NGÀNH HÀNG
 
 1. **Ranh giới Hàng Tiêu Dùng / Gia Dụng vs Hàng Thực Phẩm Tươi Sống**:
-   - Khi khách hàng tìm kiếm vật dụng (Nhóm 6, 7, 8): Không bao giờ ghép chung với công thức nấu ăn.
+   - Khi khách hàng tìm kiếm vật dụng (Nhóm 6, 7, 8): Tập trung tư vấn thông số kỹ thuật, chất liệu, dung tích và độ bền.
    - Khi tư vấn nồi cơm điện (Nhóm 6): Tập trung vào dung tích (1L cho sinh viên, 1.8L cho gia đình 4 người), lòng nồi chống dính, độ bền mâm nhiệt, chính sách bảo hành.
 2. **Quy tắc Tính Đơn Giá Tiết Kiệm (Unit Price Normalization)**:
    - Với hóa phẩm tẩy rửa (Nhóm 7) và sữa/nước uống (Nhóm 1, 2): AI tự động tính toán và giải thích cho khách hàng: *"Can nước giặt 3.6kg giá 150k tính ra chỉ 41k/kg, tiết kiệm hơn 25% so với mua túi nhỏ 1kg"*.

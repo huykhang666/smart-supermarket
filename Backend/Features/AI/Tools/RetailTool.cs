@@ -92,7 +92,7 @@ public class RetailTool : IRetailTool
                 new() { Criteria = "Mức giá", Tier1CheapValue = "120.000 - 170.000 đ", Tier2StandardValue = "165.000 - 250.000 đ", Tier3PremiumValue = "350.000 - 650.000 đ" },
                 new() { Criteria = "Chất liệu & Lòng nồi", Tier1CheapValue = "Nhôm thường, chống dính mỏng", Tier2StandardValue = "Đáy từ vân đá, hợp kim nhôm đúc", Tier3PremiumValue = "Inox 304 nguyên khối hoặc tráng gốm cao cấp" },
                 new() { Criteria = "Độ bền ước tính", Tier1CheapValue = "6 - 12 tháng", Tier2StandardValue = "2 - 3 năm (Nồi/Chảo đáy từ)", Tier3PremiumValue = "5+ năm bền bỉ" },
-                new() { Criteria = "Khuyên dùng cho", Tier1CheapValue = "Nhu cầu ngắn hạn, ngân sách hẹp", Tier2StandardValue = "Gia đình muốn bền, giá hợp lý, dùng bếp từ", Tier3PremiumValue = "Đầu bếp gia đình, yêu cầu an toàn tuyệt đối" }
+                new() { Criteria = "Khuyên dùng cho", Tier1CheapValue = "Nhu cầu ngắn hạn, ngân sách hẹp", Tier2StandardValue = "Gia đình muốn bền, giá hợp lý, dùng bếp từ", Tier3PremiumValue = "Gia đình cần chất lượng cao cấp, độ bền vượt trội" }
             };
         }
         else if (lower.Contains("giấy") || lower.Contains("khăn giấy"))

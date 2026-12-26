@@ -21,6 +21,9 @@
   </ItemGroup>
 
   <ItemGroup>
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="AntdUI" Version="1.9.0" />
     <PackageReference Include="ClosedXML" Version="0.105.1" />
     <PackageReference Include="FontAwesome.Sharp" Version="6.6.0" />

@@ -21,7 +21,7 @@ static class Program
                 outputTemplate: "{Timestamp:yyyy-MM-dd HH:mm:ss.fff} [{Level:u3}] {Message:lj}{NewLine}{Exception}")
             .CreateLogger();
 
-        Log.Information("=== Smart Supermarket Desktop Application Starting ===");
+        Log.Information("=== KATQ Smart Desktop Application Starting ===");
 
         // === Global Exception Handling ===
         Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
@@ -31,7 +31,7 @@ static class Program
         try
         {
             ApplicationConfiguration.Initialize();
-            Application.SetDefaultFont(new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point));
+            Application.SetDefaultFont(AppTheme.FontBody);
             Application.Run(new LoginForm());
         }
         catch (Exception ex)
@@ -41,7 +41,7 @@ static class Program
         }
         finally
         {
-            Log.Information("=== Smart Supermarket Desktop Application Closing ===");
+            Log.Information("=== KATQ Smart Desktop Application Closing ===");
             Log.CloseAndFlush();
         }
     }

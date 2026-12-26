@@ -12,7 +12,7 @@ public class ShiftReportPrintModel
     public string ReportDate { get; set; } = DateTime.Now.ToString("dd/MM/yyyy");
     public string ShiftName { get; set; } = "Ca Chiều - Tối (14:00 - 22:00)";
     public string CashierName { get; set; } = "Nhân viên Thu ngân (Staff POS)";
-    public string BranchName { get; set; } = "Smart SuperMarket - Chi nhánh Quận 1, TP.HCM";
+    public string BranchName { get; set; } = "KATQ Smart - Chi nhánh Quận 1, TP.HCM";
     public string BranchAddress { get; set; } = "123 Đường Công Nghệ, Phường Bến Nghé, Quận 1, TP. Hồ Chí Minh";
     public string BranchPhone { get; set; } = "Hotline: 1900 6868 | Quầy POS: (028) 3822 9999";
     
@@ -97,7 +97,7 @@ public static class ShiftReportPdfService
             {
                 row.RelativeItem().Column(sub =>
                 {
-                    sub.Item().Text("SMART SUPERMARKET POS SYSTEM").FontSize(11).Bold().FontColor(Colors.Blue.Darken3);
+                    sub.Item().Text("KATQ Smart POS SYSTEM").FontSize(11).Bold().FontColor(Colors.Blue.Darken3);
                     sub.Item().Text(model.BranchName).FontSize(9.5f).Bold();
                     sub.Item().Text(model.BranchAddress).FontSize(8.5f).FontColor(Colors.Grey.Darken1);
                     sub.Item().Text(model.BranchPhone).FontSize(8.5f).FontColor(Colors.Grey.Darken1);
@@ -274,7 +274,7 @@ public static class ShiftReportPdfService
             col.Item().LineHorizontal(0.5f).LineColor(Colors.Grey.Lighten2);
             col.Item().PaddingTop(4).Row(row =>
             {
-                row.RelativeItem().Text("Hệ thống quản lý chuỗi siêu thị thông minh Smart SuperMarket - Phân hệ Báo cáo Doanh thu & Kết ca POS").FontSize(8).Italic().FontColor(Colors.Grey.Darken1);
+                row.RelativeItem().Text("Hệ thống quản lý chuỗi siêu thị thông minh KATQ Smart - Phân hệ Báo cáo Doanh thu & Kết ca POS").FontSize(8).Italic().FontColor(Colors.Grey.Darken1);
                 row.ConstantItem(120).AlignRight().Text(text =>
                 {
                     text.Span("Trang ");

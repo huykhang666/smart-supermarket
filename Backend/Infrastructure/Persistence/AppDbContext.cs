@@ -29,6 +29,7 @@ public class AppDbContext : DbContext
     // Module 07_Order & 08_Promotion (Chỉ khai báo 1 lần duy nhất)
     public DbSet<Order> Orders => Set<Order>();
     public DbSet<OrderDetail> OrderDetails => Set<OrderDetail>();
+    public DbSet<OrderBatchAllocation> OrderBatchAllocations => Set<OrderBatchAllocation>();
     public DbSet<OrderPromotion> OrderPromotions => Set<OrderPromotion>();
     public DbSet<Payment> Payments => Set<Payment>();
     public DbSet<PaymentTransaction> PaymentTransactions => Set<PaymentTransaction>();
@@ -55,5 +56,13 @@ public class AppDbContext : DbContext
 
         // Apply all IEntityTypeConfiguration classes from this assembly
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
+        modelBuilder.Entity<OrderBatchAllocation>(builder =>
+        {
+            builder.HasKey(x => x.Id);
+            builder.HasOne(x => x.OrderDetail).WithMany(x => x.BatchAllocations)
+                .HasForeignKey(x => x.OrderDetailId).OnDelete(DeleteBehavior.Cascade);
+            builder.HasOne(x => x.InventoryBatch).WithMany()
+                .HasForeignKey(x => x.InventoryBatchId).OnDelete(DeleteBehavior.Restrict);
+        });
     }
 }

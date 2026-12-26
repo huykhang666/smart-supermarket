@@ -1,0 +1,35 @@
+sequenceDiagram
+    autonumber
+    actor Customer as Khách Hàng
+    participant Web as Web Chat UI (React)
+    participant API as Backend (AiRetailController)
+    participant Router as IntentRouter
+    participant Agent as ShoppingAgent
+    participant ProductTool as ProductTool
+    participant InvTool as InventoryTool
+    participant DB as PostgreSQL 16 (AISupermarketDB)
+    participant LLM as Google Gemini / Groq LPU
+
+    Customer->>Web: "Nước rửa chén nào tiết kiệm mà tốt cho da tay?"
+    Web->>API: POST /api/v1/ai/retail/search
+    API->>Router: AnalyzeIntent(text)
+    Note over Router: Detect Category: Hóa Phẩm (CatId: 7)<br/>Intent: ValueForMoneyShopping
+    Router->>Agent: HandleRetailQuery(CatId=7, Target="nước rửa chén")
+    
+    Agent->>ProductTool: QueryProducts(Category=7, Keyword="nước rửa chén")
+    ProductTool->>DB: Query Products WHERE CategoryId=7
+    DB-->>ProductTool: Sunlight Can 3.6kg, Mỹ Hảo 1.5kg, Sunlight 750ml
+    ProductTool-->>Agent: Product List + Specs
+    
+    Agent->>InvTool: CheckStock(productIds)
+    InvTool->>DB: Query InventoryBatches
+    DB-->>InvTool: Stock status (InStock > 10)
+    InvTool-->>Agent: Inventory Confirmed
+    
+    Note over Agent: Tính đơn giá quy chuẩn:<br/>- Can 3.6kg: 119k (~33k/kg) -> Tiết kiệm 25%<br/>- Bình 1.5kg: 42k (~28k/kg) -> Siêu rẻ<br/>- Chai 750ml: 32k (~43k/kg)
+    
+    Agent->>LLM: Gửi prompt so sánh phân khúc (Best Value vs Budget)
+    LLM-->>Agent: Lời tư vấn mua sắm bách hóa chuẩn xác
+    Agent-->>API: RetailSearchResponseDto (Cards + UnitPrice + Pros/Cons)
+    API-->>Web: HTTP 200 OK
+    Web-->>Customer: Hiển thị Thẻ Can 3.6kg Sunlight (Best Value) & Chai Mỹ Hảo (Budget)

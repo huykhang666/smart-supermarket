@@ -1,55 +1,40 @@
-# KNOWLEDGE BASE: CẨM NANG CÔNG THỨC MÂM CƠM COOKPAD VIỆT NAM
+# KNOWLEDGE BASE: CẨM NANG QUY CHUẨN THỰC PHẨM & NGUYÊN LIỆU ĐÓNG GÓI SIÊU THỊ
 
-> Nguồn dữ liệu ẩm thực chuẩn tắc cho `RecipeAgent`. AI sử dụng bảng này để phân rã nguyên liệu và số lượng, tuyệt đối không bịa đặt nguyên liệu ngoại lai.
-
----
-
-## 1. MÂM CƠM BÌNH DÂN SINH VIÊN (NGÂN SÁCH 30K - 50K)
-
-### Mâm 1: Cơm Trứng Chiên & Canh Rau Muống Luộc
-- **Khẩu phần**: 1 - 2 người
-- **Định lượng nguyên liệu**:
-  - Trứng gà Ba Huân: 3 quả (11,400 đ)
-  - Rau muống nước VietGAP: 1 bó 500g (14,000 đ)
-  - Chanh & ớt tươi: 1 phần nhỏ (2,000 đ)
-  - Dầu ăn & hạt nêm: Có sẵn tại bếp (ước tính 3,400 đ)
-- **Tổng tiền**: ~30,800 đ
-- **Mẹo đầu bếp**: Luộc rau ngập nước với 1/2 thìa muối hạt, vớt ra thả vào âu nước đá giữ màu xanh mướt; nước luộc dầm chanh làm canh thanh nhiệt.
-
-### Mâm 2: Cá Hộp Ba Cô Gái & Dưa Leo Baby
-- **Khẩu phần**: 1 người
-- **Định lượng nguyên liệu**:
-  - Cá nục sốt cà chua Ba Cô Gái: 1 hộp 155g (18,500 đ)
-  - Dưa leo baby Đà Lạt: 300g (7,500 đ)
-  - Hành tây & ớt sừng: 1 củ nhỏ (2,900 đ)
-- **Tổng tiền**: ~28,900 đ
+> Nguồn dữ liệu quy chuẩn ngành hàng thực phẩm của Smart SuperMarket. AI sử dụng bảng này để tra cứu quy cách đóng gói, xuất xứ thương hiệu, điều kiện bảo quản và hạn dùng theo lô thực tế.
 
 ---
 
-## 2. MÂM CƠM GIA ĐÌNH ĐẦM ẤM (NGÂN SÁCH 100K - 200K)
+## 1. THỊT TƯƠI SỐNG & THỦY HẢI SẢN (CATEGORY 9)
 
-### Mâm 3: Thịt Ba Chỉ Kho Tàu & Canh Cải Nấu Tôm
-- **Khẩu phần**: 3 - 4 người
-- **Định lượng nguyên liệu**:
-  - Thịt ba chỉ MeatDeli: 400g (88,000 đ)
-  - Trứng vịt tươi: 4 quả (16,000 đ)
-  - Tôm thẻ tươi: 150g (32,000 đ)
-  - Cải ngọt VietGAP: 1 bó 500g (14,000 đ)
-  - Nước dừa tươi: 1 trái (15,000 đ)
-- **Tổng tiền**: ~165,000 đ
-- **Mẹo đầu bếp**: Ướp thịt ba chỉ với nước mắm ngon và tiêu 30 phút, kho bằng nước dừa tươi trên lửa liu riu để thịt mềm trong suốt óng ả.
+| Mã Nhóm | Tên Sản Phẩm | Thương Hiệu | Quy Cách Đóng Gói | Điều Kiện Bảo Quản | Hạn Sử Dụng Tiêu Chuẩn |
+|---|---|---|---|---|---|
+| **P-MEAT-01** | Thịt ba rọi heo sạch | MeatDeli | Khay 500g hút màng mát | $0^\circ\text{C} - 4^\circ\text{C}$ | 5 - 7 ngày kể từ ngày đóng gói |
+| **P-MEAT-02** | Thịt nạc dăm heo | MeatDeli | Khay 350g | $0^\circ\text{C} - 4^\circ\text{C}$ | 5 - 7 ngày |
+| **P-MEAT-03** | Nạc đùi bò ta tươi | C.P / MeatDeli | Khay 300g | $0^\circ\text{C} - 4^\circ\text{C}$ | 3 - 5 ngày |
+| **P-MEAT-04** | Ba chỉ bò Úc cuộn lát | Pacow | Khay 250g cấp đông | $-18^\circ\text{C}$ | 6 - 12 tháng |
+| **P-FISH-01** | Tôm thẻ chân trắng sống | Nông trại Cà Mau | Khay 500g oxy / cấp đông | $-18^\circ\text{C}$ | 3 - 6 tháng |
+| **P-FISH-02** | Cá hú cắt khúc tươi | Bách Hóa Xanh | Khay 400g | $0^\circ\text{C} - 4^\circ\text{C}$ | 2 - 3 ngày |
+| **P-EGG-01** | Trứng gà sạch khử khuẩn UV | Ba Huân | Hộp 10 quả / Hộp 6 quả | Nhiệt độ phòng mát $\le 25^\circ\text{C}$ | 30 ngày |
 
 ---
 
-## 3. TIỆC LẨU CUỐI TUẦN (NGÂN SÁCH 300K - 500K)
+## 2. RAU CỦ & TRÁI CÂY TƯƠI SẠCH (CATEGORY 4)
 
-### Mâm 4: Lẩu Bò Nấm Thảo Mộc
-- **Khẩu phần**: 4 - 5 người
-- **Định lượng nguyên liệu**:
-  - Thịt bò ba chỉ Úc Pacow: 500g (175,000 đ)
-  - Nạm bò ta tươi: 300g (75,000 đ)
-  - Combo nấm tươi (kim châm, đùi gà, đông cô): 60,000 đ
-  - Rau nhúng lẩu (cải cúc, rau muống, cải thảo): 40,000 đ
-  - Gói cốt gia vị lẩu bò Aji-Quick: 2 gói (28,000 đ)
-  - Mì trứng thượng hạng Vifon: 2 lốc (28,000 đ)
-- **Tổng tiền**: ~406,000 đ
+| Mã Nhóm | Tên Sản Phẩm | Xuất Xứ | Quy Cách Đóng Gói | Tiêu Chuẩn Chất Lượng | Hạn Bán Tươi (Shelf-life) |
+|---|---|---|---|---|---|
+| **P-VEG-01** | Rau muống nước tươi | Nông trại Đà Lạt | Bó 500g quấn màng PE | Chuẩn VietGAP, không tồn dư thuốc BVTV | 2 - 3 ngày |
+| **P-VEG-02** | Cải ngọt / Cải thìa | Nông trại Đà Lạt | Khay 400g - 500g | Chuẩn VietGAP, cắt sạch gốc | 3 - 4 ngày |
+| **P-VEG-03** | Cà chua Beef Đà Lạt | Lâm Đồng | Túi lưới 1kg | Quả đỏ mọng, cuống tươi xanh | 5 - 7 ngày |
+| **P-VEG-04** | Dưa leo baby | Đà Lạt | Hộp 500g | Vỏ mỏng giòn ngọt, không đắng | 5 - 7 ngày |
+| **P-FRUIT-01** | Ổi lê ruột đỏ | Miền Tây | Túi 1kg (3-4 trái) | Giòn ngọt, giàu vitamin C | 5 - 7 ngày |
+
+---
+
+## 3. THỰC PHẨM ĐÓNG HỘP & ĐỒ ĂN LIỀN (CATEGORY 10)
+
+| Mã Nhóm | Tên Sản Phẩm | Thương Hiệu | Quy Cách | Bảo Quản | Hạn Sử Dụng |
+|---|---|---|---|---|---|
+| **P-CAN-01** | Cá nục sốt cà chua | Ba Cô Gái | Hộp thiếc 155g nắp giật | Kho khô thoáng | 24 - 36 tháng |
+| **P-NOODLE-01** | Mì tôm chua cay | Hảo Hảo (Acecook) | Gói 75g / Thùng 30 gói | Kho khô | 6 - 8 tháng |
+| **P-NOODLE-02** | Mì khoai tây sườn hầm | Omachi (Masan) | Gói 80g / Thùng 30 gói | Kho khô | 6 - 8 tháng |
+| **P-MEAT-CAN** | Xúc xích tiệt trùng dinh dưỡng | Vissan | Gói 4 cây 140g | Kho khô mát | 4 tháng |

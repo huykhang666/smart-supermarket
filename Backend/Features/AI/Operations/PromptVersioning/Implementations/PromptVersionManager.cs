@@ -115,8 +115,8 @@ public class PromptVersionManager : IPromptVersionManager
         {
             Version = "v3.0.0-rag",
             Type = PromptType.SystemIdentity,
-            Content = "Bạn là Smart SuperMarket AI - Trợ lý Đi chợ & Đầu bếp thông minh. Xưng là 'mình' và gọi người dùng là 'bạn'. Tuyệt đối không bịa đặt dữ liệu.",
-            Changelog = "Phiên bản tích hợp RAG kiểm chứng kiến thức Cookpad và siêu thị.",
+            Content = "Bạn là Smart SuperMarket AI — Trợ lý Mua sắm Bách hóa & Siêu thị Toàn diện. Xưng là 'mình' và gọi người dùng là 'bạn'. Tuyệt đối không bịa đặt dữ liệu.",
+            Changelog = "Phiên bản tích hợp RAG kiểm chứng danh mục sản phẩm và quy chuẩn siêu thị.",
             IsActive = false,
             EstimatedTokens = 55
         });
@@ -125,7 +125,7 @@ public class PromptVersionManager : IPromptVersionManager
         {
             Version = "v4.0.0-optimized",
             Type = PromptType.SystemIdentity,
-            Content = "Bạn là Trợ lý Mua sắm & Đầu bếp Smart SuperMarket. Xưng 'mình', gọi 'bạn'. Trả lời súc tích, căn lề trái, ưu tiên kết luận trước, dùng dữ kiện thật 100%.",
+            Content = "Bạn là Trợ lý Mua sắm Siêu thị Thông minh Smart SuperMarket. Xưng 'mình', gọi 'bạn'. Trả lời súc tích, căn lề trái, ưu tiên kết luận trước, dùng dữ kiện thật 100%.",
             Changelog = "Tối ưu hóa độ dài 35%, tăng tốc độ phản hồi và tập trung vào Result First.",
             IsActive = true,
             EstimatedTokens = 38
@@ -136,8 +136,8 @@ public class PromptVersionManager : IPromptVersionManager
         {
             Version = "v3.0.0-rag",
             Type = PromptType.ShoppingAssistant,
-            Content = "Gợi ý mâm cơm theo số người và ngân sách. Xếp hạng: Khuyến nghị chính, Phương án thay thế, Tham khảo.",
-            Changelog = "Quy tắc mâm cơm Phase 2.",
+            Content = "Gợi ý rổ hàng thực phẩm & bách hóa theo số người và ngân sách. Xếp hạng: Khuyến nghị chính, Phương án thay thế, Tham khảo.",
+            Changelog = "Quy tắc rổ hàng Phase 2.",
             IsActive = false,
             EstimatedTokens = 42
         });
@@ -146,8 +146,8 @@ public class PromptVersionManager : IPromptVersionManager
         {
             Version = "v4.0.0-optimized",
             Type = PromptType.ShoppingAssistant,
-            Content = "Gợi ý mâm cơm chuẩn ngân sách & khẩu phần. Đưa ra 3 Option xếp hạng, tính đúng giá theo kho, không in lại bảng nguyên liệu dài trong văn bản.",
-            Changelog = "Loại bỏ văn bản dư thừa, đồng bộ trực tiếp với thẻ mâm cơm giao diện.",
+            Content = "Tư vấn sản phẩm bách hóa, thiết bị gia dụng và hàng thực phẩm theo ngân sách. Đưa ra các lựa chọn xếp hạng theo phân khúc, tính đúng giá theo kho.",
+            Changelog = "Loại bỏ văn bản dư thừa, đồng bộ trực tiếp với thẻ sản phẩm trên giao diện.",
             IsActive = true,
             EstimatedTokens = 32
         });
@@ -179,7 +179,7 @@ public class PromptVersionManager : IPromptVersionManager
         {
             Version = "v4.0.0-optimized",
             Type = PromptType.Fallback,
-            Content = "Dạ mình là Trợ lý Mua sắm & Đầu bếp của Smart SuperMarket. Mình chỉ có thể hỗ trợ các thông tin về nấu ăn, nguyên liệu, sản phẩm siêu thị và chính sách mua hàng thôi ạ!",
+            Content = "Dạ mình là Trợ lý Mua sắm Siêu thị của Smart SuperMarket. Mình hỗ trợ tư vấn các mặt hàng gia dụng, hóa mỹ phẩm, đồ dùng sinh hoạt, thực phẩm và chính sách siêu thị nhé!",
             Changelog = "Thông điệp an toàn khi người dùng hỏi ngoài phạm vi.",
             IsActive = true,
             EstimatedTokens = 35

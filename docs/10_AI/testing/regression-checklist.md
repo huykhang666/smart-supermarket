@@ -13,7 +13,7 @@
 | Hạng mục | Pha phát triển | Kỳ vọng không hồi quy | Trạng thái |
 | :--- | :---: | :--- | :---: |
 | **AI Runtime & Orchestrator** | Phase 1 | Dispatch tin nhắn, điều phối Tool, quản lý phiên hội thoại | **PASSED (235 tests)** |
-| **Budget Solver & Cart Math** | Phase 1 | Tính toán chi phí mâm cơm, ưu tiên món trong ngân sách | **PASSED (12 tests)** |
+| **Budget Solver & Cart Math** | Phase 1 | Tính toán chi phí rổ hàng sản phẩm, tối ưu trong ngân sách | **PASSED (12 tests)** |
 | **Retail Shopping Intelligence**| Phase 2 | Phân loại 13 ngành hàng bán lẻ, so sánh 4 bậc giá trị | **PASSED (13 tests)** |
 | **Knowledge Base & FAQ RAG** | Phase 3 | Truy xuất chính sách đổi trả 24h, bảo quản lạnh 0-4°C | **PASSED (6 tests)** |
 | **Prompt Versioning & Routing** | Phase 4 | Tối ưu hóa ~36% tokens, định tuyến 3 tầng, A/B testing | **PASSED (14 tests)** |

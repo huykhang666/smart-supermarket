@@ -4,9 +4,6 @@ using System.Drawing;
 using System.Net.Http;
 using System.Text.Json;
 using System.Windows.Forms;
-using LiveCharts;
-using LiveCharts.WinForms;
-using LiveCharts.Wpf;
 
 namespace Desktop.Views;
 
@@ -16,7 +13,7 @@ public class DashboardView : UserControl
     private TableLayoutPanel tlpKpis = null!;
     private Panel pnlChartContainer = null!;
     private Panel pnlAiInsightsContainer = null!;
-    private LiveCharts.WinForms.CartesianChart chartRevenue = null!;
+    private RevenueChartControl chartRevenue = null!;
 
     private Label lblRevenueValue = null!;
     private Label lblOrdersValue = null!;
@@ -24,7 +21,7 @@ public class DashboardView : UserControl
     private Label lblWarningValue = null!;
     private Label lblAiAnalysisBody = null!;
 
-    private readonly HttpClient _httpClient = new();
+    private readonly HttpClient _httpClient = new() { Timeout = TimeSpan.FromSeconds(12) };
     private readonly string _apiBaseUrl = AppTheme.ApiBaseUrl;
 
     public DashboardView()
@@ -92,7 +89,7 @@ public class DashboardView : UserControl
 
         var lblBannerTitle = new Label
         {
-            Text = "TRUNG TÂM ĐIỀU HÀNH ERP & AI INSIGHTS  •  DỮ LIỆU THỰC TẾ",
+            Text = "Tổng quan",
             Font = AppTheme.FontH1,
             ForeColor = ThemeManager.Primary,
             Location = new Point(0, 4),
@@ -101,7 +98,7 @@ public class DashboardView : UserControl
 
         var lblBannerSub = new Label
         {
-            Text = "Dữ liệu truy vấn trực tiếp từ Cơ sở dữ liệu Hệ thống  •  Tự động đồng bộ theo thời gian thực",
+            Text = "Theo dõi bán hàng và tồn kho hôm nay.",
             Font = AppTheme.FontBody,
             ForeColor = ThemeManager.TextSecondary,
             Location = new Point(0, 36),
@@ -123,10 +120,10 @@ public class DashboardView : UserControl
             Margin = new Padding(0, 8, 0, 10)
         };
 
-        var card1 = CreateDynamicKpiCard("DOANH THU HÔM NAY 💵", "0 đ", "▲ Cập nhật từ DB", ThemeManager.Primary, out lblRevenueValue);
-        var card2 = CreateDynamicKpiCard("TỔNG ĐƠN HÀNG POS 🛒", "0 đơn", "Đơn hàng bán lẻ hôm nay", ThemeManager.Success, out lblOrdersValue);
-        var card3 = CreateDynamicKpiCard("KHÁCH HÀNG LOYALTY 👥", "0 thành viên", "Tổng tài khoản KH", ThemeManager.Warning, out lblCustomersValue);
-        var card4 = CreateDynamicKpiCard("CẢNH BÁO KHO & HSD ⚠️", "0 mặt hàng", "Cận kho & sắp hết hạn", ThemeManager.Danger, out lblWarningValue);
+        var card1 = CreateDynamicKpiCard("Doanh thu", "0 đ", "Hôm nay", ThemeManager.Primary, out lblRevenueValue);
+        var card2 = CreateDynamicKpiCard("Đơn hàng", "0 đơn", "Hôm nay", ThemeManager.Success, out lblOrdersValue);
+        var card3 = CreateDynamicKpiCard("Khách hàng", "0 thành viên", "Tổng thành viên", ThemeManager.Primary, out lblCustomersValue);
+        var card4 = CreateDynamicKpiCard("Cảnh báo kho", "0 mặt hàng", "Tồn thấp hoặc cận hạn", ThemeManager.Danger, out lblWarningValue);
         var kpiCards = new List<Control> { card1, card2, card3, card4 };
 
         AppTheme.EnableResponsiveKpiGrid(tlpKpis, kpiCards, this, 850, 440, 125);
@@ -151,7 +148,7 @@ public class DashboardView : UserControl
             Height = 30
         };
 
-        chartRevenue = new LiveCharts.WinForms.CartesianChart
+        chartRevenue = new RevenueChartControl
         {
             Dock = DockStyle.Fill
         };
@@ -224,14 +221,14 @@ public class DashboardView : UserControl
             RowCount = 3,
             BackColor = Color.Transparent
         };
-        tlp.RowStyles.Add(new RowStyle(SizeType.Absolute, 22f));
+        tlp.RowStyles.Add(new RowStyle(SizeType.Absolute, 28f));
         tlp.RowStyles.Add(new RowStyle(SizeType.Percent, 100f));
-        tlp.RowStyles.Add(new RowStyle(SizeType.Absolute, 24f));
+        tlp.RowStyles.Add(new RowStyle(SizeType.Absolute, 26f));
 
         var lblTitle = new Label
         {
-            Text = title.ToUpper(),
-            Font = new Font("Segoe UI", 9f, FontStyle.Bold),
+            Text = title,
+            Font = AppTheme.FontBodyBold,
             ForeColor = ThemeManager.TextSecondary,
             Dock = DockStyle.Fill,
             TextAlign = ContentAlignment.MiddleLeft,
@@ -241,7 +238,7 @@ public class DashboardView : UserControl
         valueLabel = new Label
         {
             Text = initialVal,
-            Font = new Font("Segoe UI", 18f, FontStyle.Bold),
+            Font = AppTheme.FontH1,
             ForeColor = ThemeManager.TextPrimary,
             Dock = DockStyle.Fill,
             TextAlign = ContentAlignment.MiddleLeft,
@@ -251,7 +248,7 @@ public class DashboardView : UserControl
         var lblBadge = new Label
         {
             Text = note,
-            Font = new Font("Segoe UI", 9f, FontStyle.Regular),
+            Font = AppTheme.FontCaption,
             ForeColor = badgeColor,
             Dock = DockStyle.Fill,
             TextAlign = ContentAlignment.MiddleLeft,
@@ -286,7 +283,7 @@ public class DashboardView : UserControl
 
                     // Render Chart from real DB values
                     var labels = new List<string>();
-                    var values = new ChartValues<double>();
+                    var values = new List<double>();
 
                     if (data.TryGetProperty("chartLabels", out var arrLabels))
                     {
@@ -298,34 +295,12 @@ public class DashboardView : UserControl
                         foreach (var v in arrVals.EnumerateArray()) values.Add(v.GetDouble());
                     }
 
-                    chartRevenue.Series.Clear();
-                    chartRevenue.AxisX.Clear();
-                    chartRevenue.AxisY.Clear();
-
-                    chartRevenue.Series = new SeriesCollection
-                    {
-                        new LineSeries
-                        {
-                            Title = "Doanh thu thực tế (VNĐ)",
-                            Values = values,
-                            PointGeometrySize = 8,
-                            Stroke = System.Windows.Media.Brushes.RoyalBlue,
-                            Fill = System.Windows.Media.Brushes.Transparent
-                        }
-                    };
-
-                    chartRevenue.AxisX.Add(new LiveCharts.Wpf.Axis
-                    {
-                        Title = "Ngày",
-                        Labels = labels.ToArray()
-                    });
-
-                    chartRevenue.AxisY.Add(new LiveCharts.Wpf.Axis
-                    {
-                        Title = "VNĐ",
-                        LabelFormatter = val => val.ToString("N0") + "đ"
-                    });
+                    chartRevenue.SetData(labels.ToArray(), values.ToArray());
                 }
+            }
+            else
+            {
+                lblAiAnalysisBody.Text = $"Chưa tải được tổng quan (mã {response.StatusCode}). Bạn có thể nhấn Làm mới dữ liệu.";
             }
         }
         catch

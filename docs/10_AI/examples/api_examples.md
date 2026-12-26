@@ -4,7 +4,7 @@ Tài liệu này cung cấp các mẫu lệnh cURL và JSON payload thực tế 
 
 ---
 
-## 1. ENDPOINT: TƯ VẤN THỰC ĐƠN & GỢI Ý MÂM CƠM (`/api/ai/meal-plan`)
+## 1. ENDPOINT: TƯ VẤN RỔ HÀNG THỰC PHẨM & BÁCH HÓA (`/api/ai/meal-plan`)
 
 ### Lệnh cURL
 ```bash
@@ -28,7 +28,7 @@ curl -X POST "https://localhost:7198/api/ai/meal-plan" \
     {
       "optionNumber": 1,
       "title": "Cá Hú Kho Tộ & Canh Chua Rau Muống",
-      "subtitle": "Bữa cơm đậm đà phong vị miền Tây sông nước",
+      "subtitle": "Combo thực phẩm tươi sạch & rau củ chuẩn VietGAP",
       "totalOptionPrice": 92000,
       "servings": 2,
       "items": [
@@ -100,7 +100,7 @@ curl -X POST "https://localhost:7198/api/ai/chat" \
 ### JSON Response (HTTP 200 OK)
 ```json
 {
-  "reply": "Dạ, theo yêu cầu của bạn (1 người ăn, ngân sách dự kiến ~30,000 đ), mình đã cân đối và thiết kế 3 mâm cơm chuẩn vị theo cẩm nang Cookpad:\n\n🍲 Option 1: Cơm Trứng Chiên & Canh Rau Muống Luộc (~30,800 đ)\n✨ Option 2: Mì Omachi Xúc Xích & Cải Ngọt Siêu Tốc (~44,300 đ)\n🌿 Option 3: Cá Hộp Ba Cô Gái & Dưa Leo Baby (~28,900 đ)\n\n👉 Bạn có thể xem chi tiết nguyên liệu, giá tiền từng món và tùy ý thêm/bớt ở các thẻ mâm cơm bên dưới, sau đó bấm 'Chọn mâm này' để nạp nhanh vào giỏ hàng nhé!",
+  "reply": "Dạ, theo yêu cầu của bạn (ngân sách dự kiến ~30,000 đ), mình đã chọn lọc các combo thực phẩm và đồ tiện lợi tươi ngon:\n\n🛒 Combo 1: Trứng Gà Ba Huân & Rau Muống VietGAP (~30,800 đ)\n✨ Combo 2: Mì Omachi & Xúc Xích Tiệt Trùng (~44,300 đ)\n🌿 Combo 3: Cá Hộp Ba Cô Gái & Dưa Leo Baby (~28,900 đ)\n\n👉 Bạn có thể xem chi tiết sản phẩm, hạn sử dụng và bấm 'Chọn combo này' để nạp trực tiếp vào giỏ hàng nhé!",
   "recommendedOptionCards": [
     {
       "id": 1,

@@ -12,10 +12,10 @@ namespace Desktop;
 public static class AppTheme
 {
     // --- KATQ Smart Sky Blue Design Tokens ---
-    public static readonly Color Primary = Color.FromArgb(0x00, 0x87, 0xE6);        // #0087E6 - KATQ Sky Blue Primary Accent
-    public static readonly Color PrimaryHover = Color.FromArgb(0x00, 0x76, 0xCC);   // #0076CC - Sky Blue Hover
-    public static readonly Color PrimaryPressed = Color.FromArgb(0x00, 0x5F, 0xB4); // #005FB4 - Sky Blue Pressed / Title Bar Blue
-    public static readonly Color PrimarySubtle = Color.FromArgb(0xEB, 0xF6, 0xFF);  // #EBF6FF - Soft Ice Blue Highlight / Selected Row
+    public static readonly Color Primary = Color.FromArgb(0x08, 0x7B, 0xBE);
+    public static readonly Color PrimaryHover = Color.FromArgb(0x06, 0x69, 0xA4);
+    public static readonly Color PrimaryPressed = Color.FromArgb(0x05, 0x55, 0x87);
+    public static readonly Color PrimarySubtle = Color.FromArgb(0xDF, 0xF3, 0xFF);
 
     public static readonly Color Success = Color.FromArgb(0x10, 0x7C, 0x10);        // #107C10 - Success Green
     public static readonly Color SuccessSubtle = Color.FromArgb(0xDF, 0xF6, 0xDD);  // #DFF6DD - Success Badge
@@ -31,10 +31,10 @@ public static class AppTheme
     public static readonly Color SidebarText = Color.FromArgb(0xC5, 0xE1, 0xFA);    // #C5E1FA - Soft Pastel Sky Inactive Text
     public static readonly Color SidebarTextActive = Color.White;
 
-    public static readonly Color BackgroundGray = Color.FromArgb(0xE2, 0xF1, 0xFC); // #E2F1FC - Vibrant Fresh Sky Blue Tint Page Background
+    public static readonly Color BackgroundGray = Color.FromArgb(0xEF, 0xF8, 0xFD);
     public static readonly Color SurfaceWhite = Color.White;                       // #FFFFFF - Crisp Clean Card Surface
-    public static readonly Color BorderLight = Color.FromArgb(0xBC, 0xE0, 0xFD);    // #BCE0FD - Harmonious Sky Blue Border Line
-    public static readonly Color GridHeaderBg = Color.FromArgb(0xD4, 0xEB, 0xFA);   // #D4EBFA - Clear Sky Blue Header Tint
+    public static readonly Color BorderLight = Color.FromArgb(0xC8, 0xE4, 0xF4);
+    public static readonly Color GridHeaderBg = Color.FromArgb(0xDD, 0xF0, 0xFC);
 
     public static readonly Color TextPrimary = Color.FromArgb(0x11, 0x22, 0x33);    // #112233 - Deep Navy-Charcoal Text for Crystal Clarity
     public static readonly Color TextSecondary = Color.FromArgb(0x4A, 0x68, 0x85);  // #4A6885 - Cool Slate Blue Subtitle
@@ -51,15 +51,15 @@ public static class AppTheme
     public static Color DangerRed => Danger;
 
     // --- Typography Tokens (Segoe UI Phân Cấp Rõ Ràng & Cân Đối) ---
-    public static readonly Font FontTitle = new Font("Segoe UI", 18F, FontStyle.Bold);
-    public static readonly Font FontH1 = new Font("Segoe UI", 16F, FontStyle.Bold);
-    public static readonly Font FontH2 = new Font("Segoe UI", 13F, FontStyle.Bold);
-    public static readonly Font FontH3 = new Font("Segoe UI", 10.5F, FontStyle.Bold);
-    public static readonly Font FontBody = new Font("Segoe UI", 10F, FontStyle.Regular);
-    public static readonly Font FontBodyBold = new Font("Segoe UI", 10F, FontStyle.Bold);
+    public static readonly Font FontTitle = new Font("Segoe UI", 22F, FontStyle.Bold);
+    public static readonly Font FontH1 = new Font("Segoe UI", 18F, FontStyle.Bold);
+    public static readonly Font FontH2 = new Font("Segoe UI", 15F, FontStyle.Bold);
+    public static readonly Font FontH3 = new Font("Segoe UI", 12F, FontStyle.Bold);
+    public static readonly Font FontBody = new Font("Segoe UI", 12F, FontStyle.Regular);
+    public static readonly Font FontBodyBold = new Font("Segoe UI", 12F, FontStyle.Bold);
     public static readonly Font FontKpi = new Font("Segoe UI", 22F, FontStyle.Bold);
-    public static readonly Font FontCaption = new Font("Segoe UI", 9F, FontStyle.Regular);
-    public static readonly Font FontCaptionBold = new Font("Segoe UI", 9F, FontStyle.Bold);
+    public static readonly Font FontCaption = new Font("Segoe UI", 11F, FontStyle.Regular);
+    public static readonly Font FontCaptionBold = new Font("Segoe UI", 11F, FontStyle.Bold);
 
     public static void ApplyGridStyle(DataGridView dgv)
     {
@@ -74,8 +74,8 @@ public static class AppTheme
         dgv.ReadOnly = true;
         dgv.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
         dgv.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-        dgv.RowTemplate.Height = 40;
-        dgv.ColumnHeadersHeight = 58;
+        dgv.RowTemplate.Height = 44;
+        dgv.ColumnHeadersHeight = 48;
         dgv.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
         dgv.EnableHeadersVisualStyles = false;
         dgv.Font = FontBody;
@@ -83,7 +83,7 @@ public static class AppTheme
         // Header Styling (Fluent 2 Light Gray #F3F2F1 Header, Dark Text #242424)
         dgv.ColumnHeadersDefaultCellStyle.BackColor = GridHeaderBg;
         dgv.ColumnHeadersDefaultCellStyle.ForeColor = TextPrimary;
-        dgv.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI", 9.5f, FontStyle.Bold);
+        dgv.ColumnHeadersDefaultCellStyle.Font = FontBodyBold;
         dgv.ColumnHeadersDefaultCellStyle.SelectionBackColor = GridHeaderBg;
         dgv.ColumnHeadersDefaultCellStyle.SelectionForeColor = TextPrimary;
         dgv.ColumnHeadersDefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleLeft;
@@ -435,14 +435,14 @@ public static class AppTheme
             Margin = new Padding(0),
             Padding = new Padding(4, 0, 0, 0)
         };
-        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 22f));
-        layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100f));
-        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 24f));
+        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 28f));
+        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 38f));
+        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 26f));
 
         var lblTitle = new Label
         {
-            Text = title.ToUpper(),
-            Font = new Font("Segoe UI", 8.5f, FontStyle.Bold),
+            Text = title,
+            Font = FontBodyBold,
             ForeColor = TextSecondary,
             Dock = DockStyle.Fill,
             TextAlign = ContentAlignment.MiddleLeft,
@@ -452,7 +452,7 @@ public static class AppTheme
         lblValue = new Label
         {
             Text = value,
-            Font = new Font("Segoe UI", 18f, FontStyle.Bold),
+            Font = FontH1,
             ForeColor = TextPrimary,
             Dock = DockStyle.Fill,
             TextAlign = ContentAlignment.MiddleLeft,
@@ -462,7 +462,7 @@ public static class AppTheme
         lblNote = new Label
         {
             Text = note,
-            Font = new Font("Segoe UI", 8.5f, FontStyle.Regular),
+            Font = FontCaption,
             ForeColor = accentColor,
             Dock = DockStyle.Fill,
             TextAlign = ContentAlignment.MiddleLeft,
@@ -491,6 +491,7 @@ public static class AppTheme
 
     public static void EnableResponsiveKpiGrid(TableLayoutPanel tlp, IList<Control> cards, Control parentView, int singleRowMinTotalWidth = 850, int twoRowMinTotalWidth = 440, int baseCardHeight = 125)
     {
+        baseCardHeight = Math.Max(baseCardHeight, 132);
         int lastCols = -1;
         void Relayout()
         {

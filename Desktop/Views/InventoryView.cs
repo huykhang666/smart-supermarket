@@ -69,8 +69,8 @@ public class InventoryView : UserControl
 
         var lblTitle = new Label
         {
-            Text = "📦 Quản Lý Kho Hàng & Hạn Sử Dụng (Warehouse ERP)",
-            Font = new Font("Segoe UI", 15f, FontStyle.Bold),
+            Text = "Tồn kho và hạn sử dụng",
+            Font = AppTheme.FontH1,
             ForeColor = AppTheme.TextPrimary,
             Location = new Point(0, 2),
             AutoSize = true
@@ -78,8 +78,8 @@ public class InventoryView : UserControl
 
         var lblSub = new Label
         {
-            Text = "Kiểm soát lượng tồn thực tế, theo dõi date hàng nhập, phân vùng kệ hàng và điều phối kho nội bộ",
-            Font = new Font("Segoe UI", 9.5f, FontStyle.Regular),
+            Text = "Theo dõi số lượng, vị trí và hạn sử dụng của hàng hóa.",
+            Font = AppTheme.FontCaption,
             ForeColor = AppTheme.TextSecondary,
             Location = new Point(2, 36),
             AutoSize = true
@@ -97,11 +97,14 @@ public class InventoryView : UserControl
             Margin = new Padding(0, 8, 0, 8)
         };
 
-        var c1 = AppTheme.CreateKpiCard("TỔNG SẢN PHẨM KHO", "0", "📦 Toàn bộ SKU đang lưu", AppTheme.Primary, out lblKpiTotalProducts, out _);
-        var c2 = AppTheme.CreateKpiCard("HẾT HÀNG TỒN QUẦY", "0", "🔴 Cần châm hàng ngay", AppTheme.Danger, out lblKpiOutOfStock, out _);
-        var c3 = AppTheme.CreateKpiCard("SẮP HẾT HÀNG", "0", "⚠️ Dưới mức tồn an toàn", AppTheme.Warning, out lblKpiLowStock, out _);
-        var c4 = AppTheme.CreateKpiCard("CẬN HSD (≤ 5 NGÀY)", "0", "⏳ Cần xả hàng / dán tem", Color.FromArgb(0xED, 0x89, 0x36), out lblKpiExpiring, out _);
+        var c1 = AppTheme.CreateKpiCard("Tổng sản phẩm", "0", "Mặt hàng đang lưu", AppTheme.Primary, out lblKpiTotalProducts, out _);
+        var c2 = AppTheme.CreateKpiCard("Hết hàng", "0", "Cần bổ sung", AppTheme.Danger, out lblKpiOutOfStock, out _);
+        var c3 = AppTheme.CreateKpiCard("Sắp hết hàng", "0", "Dưới mức tồn tối thiểu", AppTheme.Warning, out lblKpiLowStock, out _);
+        var c4 = AppTheme.CreateKpiCard("Cận hạn ≤ 5 ngày", "0", "Kiểm tra lô hàng", AppTheme.Warning, out lblKpiExpiring, out _);
         var kpiCards = new List<Control> { c1, c2, c3, c4 };
+        foreach (var card in kpiCards)
+            foreach (var label in card.Controls.Cast<Control>().SelectMany(c => c.Controls.Cast<Control>()).OfType<Label>())
+                label.TextAlign = ContentAlignment.MiddleCenter;
 
         AppTheme.EnableResponsiveKpiGrid(pnlKpis, kpiCards, this, 850, 440, 125);
 
@@ -112,10 +115,10 @@ public class InventoryView : UserControl
             Font = AppTheme.FontBodyBold
         };
 
-        tabStockList = new TabPage("📋 Danh Sách Tồn Kho");
-        tabAudit = new TabPage("🔍 Kiểm Kê Nhanh");
-        tabExpiry = new TabPage("⏳ Cảnh Báo Hạn Sử Dụng (HSD)");
-        tabTransfer = new TabPage("🔄 Chuyển Kho Nội Bộ");
+        tabStockList = new TabPage("Danh sách tồn");
+        tabAudit = new TabPage("Kiểm kê");
+        tabExpiry = new TabPage("Hạn sử dụng");
+        tabTransfer = new TabPage("Chuyển kho");
 
         BuildStockListTab();
         BuildExpiryTab();
@@ -186,7 +189,7 @@ public class InventoryView : UserControl
 
         btnRefreshStock = new Button
         {
-            Text = "🔄 Tải Lại",
+            Text = "Tải lại",
             Size = new Size(100, 32),
             Margin = new Padding(0, 0, 8, 0),
             Cursor = Cursors.Hand
@@ -196,12 +199,18 @@ public class InventoryView : UserControl
 
         btnExportStockExcel = new Button
         {
-            Text = "📥 Xuất Excel",
+            Text = "Xuất Excel",
             Size = new Size(110, 32),
             Margin = new Padding(0),
             Cursor = Cursors.Hand
         };
         AppTheme.ApplyPrimaryButton(btnExportStockExcel);
+        foreach (var button in new[] { btnRefreshStock, btnExportStockExcel })
+        {
+            button.AutoSize = true;
+            button.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+            button.MinimumSize = new Size(0, 34);
+        }
         btnExportStockExcel.Click += (s, e) =>
         {
             ExcelExportService.ExportDataGridViewToExcel(dgvStockList, "Báo Cáo Tồn Kho Siêu Thị", "TonKho_SmartSupermarket");
@@ -229,30 +238,48 @@ public class InventoryView : UserControl
         dgvStockList = new DataGridView();
         AppTheme.ApplyGridStyle(dgvStockList);
         dgvStockList.Dock = DockStyle.Fill;
-        dgvStockList.Columns.Add("Barcode", "Mã Barcode");
-        dgvStockList.Columns.Add("Name", "Tên Sản Phẩm");
-        dgvStockList.Columns.Add("Category", "Ngành Hàng");
-        dgvStockList.Columns.Add("Stock", "Số Lượng Tồn");
-        dgvStockList.Columns.Add("Unit", "ĐVT");
-        dgvStockList.Columns.Add("MinStock", "Tồn Tối Thiểu");
-        dgvStockList.Columns.Add("Location", "Vị Trí Kệ");
-        dgvStockList.Columns.Add("Status", "Trạng Thái");
-        dgvStockList.Columns.Add("LastUpdated", "Cập Nhật Lúc");
+        dgvStockList.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.None;
+        dgvStockList.RowTemplate.Height = 62;
+        dgvStockList.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
+        dgvStockList.ColumnHeadersDefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
+        dgvStockList.Columns.Add(new DataGridViewImageColumn
+        {
+            Name = "Photo", HeaderText = "Ảnh", Width = 76,
+            ImageLayout = DataGridViewImageCellLayout.Zoom, SortMode = DataGridViewColumnSortMode.NotSortable
+        });
+        dgvStockList.Columns.Add("Barcode", "Mã vạch");
+        dgvStockList.Columns.Add("Name", "Tên sản phẩm");
+        dgvStockList.Columns.Add("Category", "Danh mục");
+        dgvStockList.Columns.Add("Stock", "Tồn kho");
+        dgvStockList.Columns.Add("Unit", "Đơn vị");
+        dgvStockList.Columns.Add("MinStock", "Tồn tối thiểu");
+        dgvStockList.Columns.Add("SuggestedImport", "Nên nhập thêm");
+        dgvStockList.Columns.Add("Location", "Vị trí");
+        dgvStockList.Columns.Add("Status", "Trạng thái");
+        dgvStockList.Columns.Add("LastUpdated", "Cập nhật");
 
-        dgvStockList.Columns["Barcode"].Width = 135;
+        dgvStockList.Columns["Barcode"].Width = 155;
         dgvStockList.Columns["Name"].AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
-        dgvStockList.Columns["Category"].Width = 130;
-        dgvStockList.Columns["Stock"].Width = 110;
-        dgvStockList.Columns["Stock"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
+        dgvStockList.Columns["Name"].MinimumWidth = 220;
+        dgvStockList.Columns["Name"].FillWeight = 65;
+        dgvStockList.Columns["Category"].AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
+        dgvStockList.Columns["Category"].MinimumWidth = 150;
+        dgvStockList.Columns["Category"].FillWeight = 35;
+        dgvStockList.Columns["Stock"].Width = 95;
+        dgvStockList.Columns["Name"].DefaultCellStyle.WrapMode = DataGridViewTriState.True;
+        dgvStockList.Columns["Stock"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
         dgvStockList.Columns["Stock"].DefaultCellStyle.Font = AppTheme.FontBodyBold;
-        dgvStockList.Columns["Unit"].Width = 70;
+        dgvStockList.Columns["Unit"].Width = 85;
         dgvStockList.Columns["Unit"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
-        dgvStockList.Columns["MinStock"].Width = 105;
-        dgvStockList.Columns["MinStock"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
-        dgvStockList.Columns["Location"].Width = 110;
-        dgvStockList.Columns["Status"].Width = 145;
+        dgvStockList.Columns["MinStock"].Width = 130;
+        dgvStockList.Columns["MinStock"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
+        dgvStockList.Columns["SuggestedImport"].Width = 135;
+        dgvStockList.Columns["SuggestedImport"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
+        dgvStockList.Columns["SuggestedImport"].ToolTipText = "Số lượng để tồn kho vượt mức tối thiểu.";
+        dgvStockList.Columns["Location"].Width = 105;
+        dgvStockList.Columns["Status"].Width = 135;
         dgvStockList.Columns["Status"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
-        dgvStockList.Columns["LastUpdated"].Width = 140;
+        dgvStockList.Columns["LastUpdated"].Width = 165;
 
         tabStockList.Controls.Add(dgvStockList);
         tabStockList.Controls.Add(pnlStockToolbar);
@@ -470,10 +497,12 @@ public class InventoryView : UserControl
                         string name = "";
                         string unit = "cái";
                         string category = "Chung";
+                        string? imageUrl = null;
 
                         if ((item.TryGetProperty("product", out var prodEl) || item.TryGetProperty("Product", out prodEl)) && prodEl.ValueKind == JsonValueKind.Object)
                         {
                             barcode = prodEl.TryGetProperty("barcode", out var bEl) && bEl.ValueKind == JsonValueKind.String ? bEl.GetString() ?? "" : "";
+                            imageUrl = prodEl.TryGetProperty("imageUrl", out var imgEl) && imgEl.ValueKind == JsonValueKind.String ? imgEl.GetString() : null;
                             name = prodEl.TryGetProperty("productName", out var nEl) && nEl.ValueKind == JsonValueKind.String ? nEl.GetString() ?? "" : "";
                             unit = prodEl.TryGetProperty("unit", out var unEl) && unEl.ValueKind == JsonValueKind.String ? unEl.GetString() ?? "cái" : "cái";
                             if (prodEl.TryGetProperty("category", out var catEl) && catEl.ValueKind == JsonValueKind.Object && catEl.TryGetProperty("categoryName", out var cnEl) && cnEl.ValueKind == JsonValueKind.String)
@@ -521,6 +550,7 @@ public class InventoryView : UserControl
                             ProductId = pId,
                             Barcode = barcode,
                             ProductName = name,
+                            ImageUrl = imageUrl,
                             CategoryName = category,
                             QuantityOnHand = qty,
                             MinStockLevel = minStock,
@@ -604,18 +634,25 @@ public class InventoryView : UserControl
         foreach (var item in filtered)
         {
             int rowIndex = dgvStockList.Rows.Add(
+                ProductThumbnailCache.Placeholder,
                 item.Barcode,
                 item.ProductName,
                 item.CategoryName,
                 item.QuantityOnHand,
                 item.Unit,
                 item.MinStockLevel,
+                item.QuantityOnHand <= item.MinStockLevel || item.QuantityOnHand <= 0
+                    ? Math.Max(0, item.MinStockLevel + 1 - item.QuantityOnHand) : 0,
                 item.Location,
                 item.Status,
                 item.LastUpdated.ToString("dd/MM/yyyy HH:mm")
             );
 
             var row = dgvStockList.Rows[rowIndex];
+            row.Cells["SuggestedImport"].Style.ForeColor = item.QuantityOnHand <= item.MinStockLevel || item.QuantityOnHand <= 0
+                ? AppTheme.Warning : AppTheme.TextSecondary;
+            row.Tag = item;
+            _ = SetThumbnailAsync(row, item);
             if (item.QuantityOnHand <= 0)
             {
                 row.Cells["Status"].Style.ForeColor = AppTheme.Danger;
@@ -639,11 +676,19 @@ public class InventoryView : UserControl
         }
     }
 
+    private async Task SetThumbnailAsync(DataGridViewRow row, StockListItem item)
+    {
+        var image = await ProductThumbnailCache.LoadAsync(item.ImageUrl);
+        if (IsDisposed || dgvStockList.IsDisposed || row.DataGridView != dgvStockList || row.Tag != item) return;
+        row.Cells["Photo"].Value = image ?? ImageHelper.GetPlaceholderImage(item.CategoryName, item.ProductName, 48, 48);
+    }
+
     private class StockListItem
     {
         public int ProductId { get; set; }
         public string Barcode { get; set; } = string.Empty;
         public string ProductName { get; set; } = string.Empty;
+        public string? ImageUrl { get; set; }
         public string CategoryName { get; set; } = string.Empty;
         public int QuantityOnHand { get; set; }
         public int MinStockLevel { get; set; }

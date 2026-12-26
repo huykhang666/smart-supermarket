@@ -21,10 +21,10 @@ Mọi Agent chỉ làm nhiệm vụ lập luận, điều phối và tổng hợ
 
 # 2. Agent Hierarchy
 
-- **ShoppingAgent**: Điều phối toàn bộ nghiệp vụ mua sắm bách hóa siêu thị và kế hoạch thực đơn.
+- **ShoppingAgent**: Điều phối toàn bộ nghiệp vụ mua sắm bách hóa siêu thị và kế hoạch thực đơn / rổ hàng thực phẩm.
 - **InventoryAgent**: Kiểm tra số lượng tồn kho thực tế, lô hạn dùng (batches) và khả năng cung ứng.
 - **PromotionAgent**: Tra cứu khuyến mãi, flash sale, voucher và mức chiết khấu tối ưu.
-- **RecipeAgent**: Tra cứu cẩm nang món ăn và bóc tách nguyên liệu khi khách có nhu cầu ẩm thực.
+- **RecipeAgent (GroceryConsultant)**: Tra cứu quy chuẩn bảo quản thực phẩm, phân loại hạn sử dụng và bóc tách mặt hàng thực phẩm tươi sống khi khách cần mua nguyên liệu.
 - **BudgetAgent**: Kiểm soát ngân sách, lọc sản phẩm theo tầm giá, so sánh phân khúc (Budget vs Standard vs Premium).
 - **CartAgent**: Thao tác nạp giỏ hàng, xóa, cập nhật số lượng và dự toán chi phí.
 
@@ -46,20 +46,20 @@ Mọi Agent chỉ làm nhiệm vụ lập luận, điều phối và tổng hợ
 # 4. ShoppingAgent (Chuyên gia Mua sắm Siêu thị & Điều phối)
 
 ## Purpose
-Điều phối toàn bộ luồng tư vấn mua sắm siêu thị bách hóa toàn diện (Retail Shopping Intelligence) và kế hoạch ẩm thực gia đình (Meal Planning).
+Điều phối toàn bộ luồng tư vấn mua sắm siêu thị bách hóa toàn diện (Retail Shopping Intelligence) và rổ hàng thực phẩm tươi sống gia đình (Fresh Grocery Planning).
 
 ## Responsibilities
 - **Phân loại Intent đa ngành hàng**:
   - Nhận diện các câu hỏi về **vật dụng, đồ gia dụng, thiết bị, hóa mỹ phẩm, đồ cá nhân, quần áo, giấy vệ sinh** (ví dụ: *"có nồi cơm 500k không"*, *"mua dầu gội nào rẻ mà ổn"*, *"nước rửa chén nào tiết kiệm mà tốt"*, *"giấy vệ sinh loại nào đáng tiền"*).
   - Phân định rõ ràng: Khi khách hỏi sản phẩm bán lẻ $\rightarrow$ Luồng **Retail Shopping**, không sinh công thức nấu ăn.
-  - Khi khách hỏi món ăn/bữa ăn $\rightarrow$ Luồng **Meal Planning**.
+  - Khi khách hỏi mua thực phẩm tươi sống/rau củ/thịt cá $\rightarrow$ Luồng **Fresh Grocery Planning**.
 - **Tư vấn Sản phẩm Bách hóa (Retail Intelligence)**:
   - Lọc sản phẩm theo ngân sách (`BudgetShopping`).
   - So sánh phân khúc: Phân tích ưu/nhược điểm giữa loại giá rẻ (Budget), loại hợp túi tiền (Best Value) và loại cao cấp bền bỉ (Durable/Premium).
   - Phân tích trade-off về dung tích (can lớn vs chai nhỏ), chất liệu (Inox 304, chống dính ceramic), công suất, độ bền và tính năng tiết kiệm điện.
-- **Tư vấn Ẩm thực (Meal Planning)**:
-  - Bóc tách số lượng người ăn và ngân sách.
-  - Phối hợp với `RecipeAgent`, `InventoryAgent`, `PromotionAgent` và `BudgetAgent` để lên 3 thực đơn mâm cơm chuẩn khẩu vị, ưu tiên hàng Flash Sale.
+- **Tư vấn Thực phẩm Tươi sống (Fresh Grocery Planning)**:
+  - Bóc tách số lượng người dùng và ngân sách.
+  - Phối hợp với `RecipeAgent`, `InventoryAgent`, `PromotionAgent` và `BudgetAgent` để gợi ý combo rổ hàng thực phẩm tươi sạch đạt chuẩn, ưu tiên hàng Flash Sale.
 - **Điều phối Tool Dispatcher**: Gọi đúng `ProductTool`, `InventoryTool`, `PromotionTool`, `CartTool`, `RecipeTool`.
 - **Tổng hợp phản hồi**: Trả về giao diện thẻ trực quan, căn lề trái, thân thiện.
 
@@ -68,7 +68,7 @@ Mọi Agent chỉ làm nhiệm vụ lập luận, điều phối và tổng hợ
 - Không tính chiết khấu thô (phải thông qua `PromotionTool`)
 - Không truy cập DbContext
 - Không sinh giá giả, không bịa tồn kho, không bịa voucher
-- Không tự ý chuyển câu hỏi đồ dùng/gia dụng sang thực đơn nấu ăn
+- Không tự ý chuyển câu hỏi đồ dùng/gia dụng sang thực đơn nấu ăn hay bịa đặt công thức chế biến
 
 ---
 
@@ -109,19 +109,19 @@ Tìm voucher, flash sale, khuyến mãi khả dụng áp dụng cho các ngành 
 
 ---
 
-# 7. RecipeAgent
+# 7. RecipeAgent (Tư vấn Thực phẩm Tươi sống & Bách hóa)
 
 ## Purpose
-Tra cứu công thức nấu ăn và danh sách nguyên liệu khi khách hàng có nhu cầu ẩm thực.
+Tra cứu thông tin quy chuẩn thực phẩm, điều kiện bảo quản và danh mục sản phẩm tươi sống khi khách hàng có nhu cầu mua sắm nguyên liệu.
 
 ## Responsibilities
-- Tìm món ăn theo từ khóa, số người ăn và ngân sách
-- Bóc tách nguyên liệu chuẩn xác theo danh mục thực phẩm
-- Đề xuất giải pháp đổi món hoặc thay thế nguyên liệu theo yêu cầu
+- Tra cứu mặt hàng thực phẩm theo từ khóa, số người dùng và ngân sách
+- Bóc tách danh mục thực phẩm chuẩn xác theo danh mục siêu thị (Category 4: Rau củ quả, Category 9: Thịt/Hải sản/Trứng, Category 5: Gia vị, Category 10: Đồ hộp/Ăn liền)
+- Đề xuất giải pháp đổi món hoặc thay thế sản phẩm tương đương theo yêu cầu
 
 ## Cannot
 - Không kích hoạt khi khách hàng chỉ hỏi mua đồ gia dụng, hóa mỹ phẩm
-- Không sinh công thức ảo giác thiếu căn cứ
+- Không đóng vai sách dạy nấu ăn hay đưa ra công thức nêm nếm ngoài lề
 - Không thay thế dữ liệu thực bằng suy đoán
 
 ---
@@ -129,7 +129,7 @@ Tra cứu công thức nấu ăn và danh sách nguyên liệu khi khách hàng 
 # 8. BudgetAgent
 
 ## Purpose
-Kiểm soát và tối ưu ngân sách cho cả giỏ hàng gia dụng/hàng tiêu dùng lẫn thực đơn bữa ăn.
+Kiểm soát và tối ưu ngân sách cho cả giỏ hàng gia dụng/hàng tiêu dùng lẫn rổ hàng thực phẩm tươi sống.
 
 ## Responsibilities
 - Lọc sản phẩm nằm trong tầm giá người dùng yêu cầu

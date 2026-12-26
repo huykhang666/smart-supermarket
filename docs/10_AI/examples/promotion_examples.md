@@ -25,16 +25,16 @@
 
 ---
 
-## TÌNH HUỐNG 2: MÂM CƠM KẾT HỢP VOUCHER NGÀNH HÀNG TƯƠI SỐNG
+## TÌNH HUỐNG 2: RỔ HÀNG THỰC PHẨM TƯƠI SỐNG KẾT HỢP VOUCHER NGÀNH HÀNG
 
 ### Ngữ cảnh
 - Khách hàng có mã giảm giá `FRESH20` (giảm 20,000 đ cho đơn hàng thịt cá từ 100,000 đ).
-- Khách hàng hỏi: `"Mình có mã FRESH20, gợi ý mâm cơm tối nay giúp mình"`
+- Khách hàng hỏi: `"Mình có mã FRESH20, gợi ý rổ thực phẩm tươi sống tối nay giúp mình"`
 
 ### Phản hồi của AI
-> Dạ tuyệt vời quá! Với voucher **FRESH20** (giảm 20k cho đơn thịt cá từ 100k), mình gợi ý mâm cơm tối đa hóa quyền lợi cho bạn:
+> Dạ tuyệt vời quá! Với voucher **FRESH20** (giảm 20k cho đơn thịt cá từ 100k), mình gợi ý combo thực phẩm tối đa hóa quyền lợi cho bạn:
 > 
-> 🍲 **Mâm cơm: Cá Điêu Hồng Hấp Hành Gừng & Canh Bí Xanh Tôm Khô**
+> 🍲 **Combo thực phẩm: Cá Điêu Hồng Làm Sạch & Tôm Thẻ Tươi Kèm Bí Xanh**
 > 1. **Cá Điêu Hồng Làm Sạch (1 con ~ 800g)**: 85,000 đ  
 > 2. **Tôm Thẻ Tươi (200g)**: 42,000 đ  
 >    *Tổng thịt cá*: 127,000 đ *(Đủ điều kiện áp mã FRESH20)*  
@@ -42,9 +42,9 @@
 > 
 > 💰 **Tổng giá trị niêm yết**: 150,000 đ  
 > 🏷️ **Áp dụng mã FRESH20**: -20,000 đ  
-> 🛒 **Thanh toán thực tế**: **130,000 đ** cho mâm cơm 3 - 4 người ăn cực kỳ chất lượng!  
+> 🛒 **Thanh toán thực tế**: **130,000 đ** cho combo thực phẩm 3 - 4 người dùng cực kỳ chất lượng!  
 > 
-> Mình đã đính kèm các nguyên liệu bên dưới, bạn bấm **"Chọn mâm này"** để nhận khuyến mãi nhé!
+> Mình đã đính kèm các nguyên liệu bên dưới, bạn bấm **"Chọn combo này"** để nhận khuyến mãi nhé!
 
 ---
 
@@ -52,12 +52,12 @@
 
 ### Ngữ cảnh
 - Giỏ hàng của khách đã có: 1 con gà ta làm sạch (1.2kg).
-- AI Retail Engine nhận diện cơ hội bán chéo gia vị nấu lẩu/luộc.
+- AI Retail Engine nhận diện cơ hội bán chéo gia vị nấu.
 
 ### Phản hồi của AI
 > Mình thấy giỏ hàng của bạn đã có **Gà Ta Thả Vườn**, siêu thị đang có ưu đãi **Mua Gà Tặng Ưu Đãi Gia Vị**:
 > 
-> 🍋 **Gói Gia Vị Nấu Lẩu Gà Lá Giang Chinsu**: Giảm 40% (chỉ còn **9,500 đ**).  
+> 🍋 **Gói Gia Vị Gà Lá Giang Chinsu**: Giảm 40% (chỉ còn **9,500 đ**).  
 > 🌿 **Hành Tím, Sả Cây, Ớt Hiểm Combo**: Giảm 25% (chỉ còn **8,000 đ**).  
 > 
 > Bạn có muốn thêm trọn bộ gia vị thảo mộc này để món gà thêm thơm ngọt đậm đà không ạ?

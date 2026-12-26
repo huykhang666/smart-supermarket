@@ -48,7 +48,7 @@ public class CartAgent : BaseAgent
             {
                 return AgentResultDto.Success(
                     AgentName,
-                    "Hiện tại chưa có mâm cơm nào được chọn trong phiên trò chuyện. Bạn hãy bảo mình gợi ý món ăn trước nhé!",
+                    "Hiện tại chưa có sản phẩm nào được chọn trong phiên trò chuyện. Bạn hãy bảo mình gợi ý mặt hàng trước nhé!",
                     false);
             }
 

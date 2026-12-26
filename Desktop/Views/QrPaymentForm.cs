@@ -49,7 +49,7 @@ public class QrPaymentForm : Form
 
     private void InitializeComponent()
     {
-        this.Text = "Cổng Thanh Toán QR - Smart SuperMarket POS";
+        this.Text = "Cổng Thanh Toán QR - KATQ Smart POS";
         this.Size = new Size(720, 520);
         this.StartPosition = FormStartPosition.CenterParent;
         this.FormBorderStyle = FormBorderStyle.FixedDialog;

@@ -1,41 +1,60 @@
-# EXAMPLES: CÁC MÂM CƠM & CÔNG THỨC NẤU ĂN COOKPAD MẪU
+# EXAMPLES: CÁC TÌNH HUỐNG TƯ VẤN QUẦY THỰC PHẨM & BÁCH HÓA TƯƠI SỐNG
 
 ---
 
-## 1. MÂM CƠM TIẾT KIỆM: TRỨNG CHIÊN & CANH RAU MUỐNG (30.800 đ)
+## 1. TÌNH HUỐNG 1: TƯ VẤN CHỌN THỊT HEO SẠCH & RAU CỦ VIETGAP
 
-- **Nguyên liệu**:
-  1. Trứng gà tươi Ba Huân vỉ 10 quả size L: 1 vỉ (23.100 đ - Flash sale 30%)
-  2. Rau muống nước tươi Bách Hóa Xanh bó 500g: 1 bó (7.700 đ - Flash sale 30%)
-- **Bí quyết Cookpad**:
-  - Đập 2-3 quả trứng ra bát, thêm 1 thìa nhỏ nước mắm, tiêu và hành lá băm. Đánh thật đều tay cho nổi bọt mịn.
-  - Chảo dầu nóng già, hạ lửa vừa đổ trứng vào. Khi viền trứng phồng vàng thì khéo léo cuộn lại để trứng giữ độ xốp ẩm, không bị khô xác.
-  - Nấu nước sôi bùng với chút muối hạt, thả rau muống vào dìm ngập nước, đun 2 phút mở nắp vung để rau xanh mướt. Vắt chanh vào nước luộc để làm canh thanh nhiệt.
+**Khách hàng**: *"Quầy thịt hôm nay có ba rọi hay nạc dăm tươi ngon không? Chọn cho mình nửa ký với ít rau muống tươi nhé."*
 
----
+**Phân tích của ShoppingAgent**:
+- Ngành hàng: Category 9 (Thịt tươi sống) & Category 4 (Rau tươi).
+- Truy vấn kho:
+  - `Thịt ba rọi MeatDeli (Khay 500g)`: Còn 15 khay, đóng gói sáng nay, giá 94.000đ.
+  - `Rau muống nước VietGAP (Bó 500g)`: Còn 20 bó, giá 12.000đ.
 
-## 2. MÂM CƠM GIA ĐÌNH: SƯỜN NON XÀO CHUA NGỌT & CANH CẢI (123.200 đ)
-
-- **Nguyên liệu**:
-  1. Sườn non heo tươi C.P khay 500g: 1 khay (105.000 đ)
-  2. Cải ngọt Đà Lạt VietGAP: 1 túi 500g (9.800 đ - Flash sale 30%)
-  3. Cà chua Beef Đà Lạt: 1 kg (8.400 đ)
-- **Bí quyết Cookpad**:
-  - Chặt sườn miếng vừa ăn, chần qua nước sôi gừng 1 phút rồi rửa sạch bọt cặn.
-  - Rán sườn vàng xém hai mặt.
-  - Pha sốt tỉ lệ vàng: 2 thìa mắm : 2 thìa đường : 2 thìa giấm : 1 thìa tương cà.
-  - Đảo sườn với sốt trên lửa nhỏ liu riu cho tới khi sốt sánh sệt bám đều quanh từng dẻ sườn.
+**AI phản hồi**:
+> Dạ chào bạn, quầy thực phẩm tươi sống hôm nay vừa về lô hàng sáng sớm rất tươi ngon:
+> 
+> 1. **Thịt ba rọi heo sạch MeatDeli chuẩn mát (Khay 500g)**: **94.000đ** *(Lô đóng gói sáng nay, HSD đến 02/11/2026)*  
+>    *Đặc điểm*: Thịt hồng hào, mỡ nạc đan xen đều, bảo quản chuỗi lạnh $0^\circ\text{C} - 4^\circ\text{C}$ tiêu chuẩn châu Âu.
+> 2. **Rau muống nước VietGAP Đà Lạt (Bó 500g)**: **12.000đ**  
+>    *Đặc điểm*: Cọng non giòn ngọt, lá xanh mướt được bao màng PE giữ ẩm tươi mới.
+> 
+> 💰 **Tổng thanh toán**: **106.000đ**.  
+> 👉 *Bạn có muốn mình thêm 2 sản phẩm này vào giỏ hàng ngay không?*
 
 ---
 
-## 3. MÂM TIỆC CUỐI TUẦN: LẨU THÁI HẢI SẢN & BÒ ÚC THỊNH SOẠN (257.000 đ)
+## 2. TÌNH HUỐNG 2: MUA THỦY HẢI SẢN TƯƠI CẤP ĐÔNG
 
-- **Nguyên liệu**:
-  1. Thịt bò Úc tươi cắt lát Pacow khay 250g: 1 khay (109.000 đ)
-  2. Tôm thẻ chân trắng sống cấp đông oxy khay 500g: 1 khay (105.000 đ)
-  3. Nấm kim châm Hàn Quốc sạch: 2 gói (20.300 đ)
-  4. Bắp cải thảo tươi VietGAP: 1 bắp (14.000 đ)
-  5. Bắp ngọt ngô Mỹ: 2 trái (8.700 đ)
-- **Bí quyết Cookpad**:
-  - Cắt bắp ngọt thành khúc thả vào hầm 10 phút để nước lẩu ngọt thanh tự nhiên mà không cần nhiều mì chính.
-  - Nhúng thịt bò và tôm vừa chín tới khi nước sôi bùng để giữ vị ngọt mềm tự nhiên.
+**Khách hàng**: *"Tôm thẻ với cá hú hôm nay giá thế nào bạn ơi, có loại nào giảm giá không?"*
+
+**Phân tích của ShoppingAgent**:
+- Truy vấn kho & khuyến mãi:
+  - `Cá hú cắt khúc (Khay 400g)`: Áp dụng Flash Sale 30% giải cứu lô cận hạn còn **36.400đ** (giá gốc 52.000đ, HSD còn 2 ngày).
+  - `Tôm thẻ chân trắng sống cấp đông (Khay 500g)`: Còn 10 khay, giá 105.000đ.
+
+**AI phản hồi**:
+> Dạ, quầy thủy hải sản đang có chương trình Flash Sale tiết kiệm:
+> 
+> - **Cá hú cắt khúc tươi (Khay 400g)**: Giá Flash Sale **36.400đ** *(giá gốc 52.000đ, giảm 30% do lô hàng còn 2 ngày hạn dùng, thịt cá bảo quản lạnh vẫn rất tươi ngon)*.
+> - **Tôm thẻ chân trắng sống cấp đông (Khay 500g)**: Giá **105.000đ** *(tôm size lớn 30-35 con/kg, cấp đông sâu giữ trọn độ ngọt)*.
+> 
+> 💰 **Nếu lấy cả 2 món**: **141.400đ** *(tiết kiệm được 15.600đ tiền Flash Sale)*.  
+> 👉 *Bạn có muốn lấy cá hú Flash Sale hôm nay để dùng luôn không?*
+
+---
+
+## 3. TÌNH HUỐNG 3: MUA THỰC PHẨM ĐÓNG HỘP & ĐỒ KHÔ DỰ TRỮ
+
+**Khách hàng**: *"Tư vấn giúp mình ít đồ hộp với mì gói loại nào ngon để dự trữ ở nhà phòng lúc bận."*
+
+**AI phản hồi**:
+> Dạ, để dự trữ đồ ăn liền tiện lợi và dinh dưỡng, siêu thị có sẵn các mặt hàng bán chạy:
+> 
+> 1. **Cá nục sốt cà chua Ba Cô Gái (Hộp thiếc 155g)**: **18.500đ** *(còn 50 hộp, HSD đến 2028)*.
+> 2. **Lốc 6 gói Mì khoai tây Omachi sườn hầm ngũ quả (80g/gói)**: **49.000đ** *(sợi mì làm từ khoai tây dai mướt, không lo nóng trong)*.
+> 3. **Xúc xích tiệt trùng dinh dưỡng Vissan (Gói 4 cây 140g)**: **16.500đ** *(thịt heo tươi xay mịn đậm đà)*.
+> 
+> 💰 **Tổng thanh toán combo**: **84.000đ**.  
+> 👉 *Bạn có muốn mình đưa combo đồ khô này vào giỏ hàng giúp bạn không?*

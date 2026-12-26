@@ -30,6 +30,24 @@ public class ReportControllerTests
     }
 
     [Fact]
+    public async Task RevenueProfit_UsesBaseUnitsForConvertedSales()
+    {
+        _dbContext.Categories.Add(new Category { CategoryId = 1, CategoryName = "Sữa", Slug = "sua" });
+        _dbContext.Products.Add(new Product { ProductId = 1, ProductName = "Sữa", Barcode = "123",
+            CategoryId = 1, Price = 15000, CostPrice = 10000, Status = ProductStatus.Active });
+        _dbContext.Orders.Add(new Order { OrderId = 1, BranchId = 1, EmployeeId = 1,
+            OrderDate = DateTime.UtcNow, Status = OrderStatus.Completed, TotalAmount = 180000,
+            FinalAmount = 180000, OrderDetails = new List<OrderDetail> {
+                new() { ProductId = 1, Quantity = 1, ConversionRate = 12, UnitPrice = 180000, SubTotal = 180000 }
+            } });
+        await _dbContext.SaveChangesAsync();
+        var result = await _controller.GetRevenueProfit(DateTime.UtcNow.AddDays(-1), DateTime.UtcNow.AddDays(1), 1);
+        var ok = Assert.IsType<OkObjectResult>(result.Result);
+        var report = Assert.IsType<ApiResult<RevenueProfitReportDto>>(ok.Value).Data;
+        Assert.Equal(120000m, report!.TotalCost);
+    }
+
+    [Fact]
     public async Task GetRevenueProfit_CalculatesRevenueCostAndProfitCorrectly()
     {
         // Arrange: 1 Category, 1 Product with CostPrice = 10,000 and Price = 15,000

@@ -4,10 +4,10 @@
 
 ## 1. TỔNG QUAN LUỒNG (WORKFLOW OVERVIEW)
 
-- **Tên luồng**: `[Ví dụ: Luồng Tự Động Phân Bổ Mâm Cơm Thông Minh Theo Ngân Sách]`
+- **Tên luồng**: `[Ví dụ: Luồng Gợi Ý Combo Sản Phẩm & Rổ Hàng Thông Minh Theo Ngân Sách]`
 - **Mã luồng**: `[WF-MEAL-PLAN-01]`
-- **Tác nhân kích hoạt (Trigger)**: `Người dùng gửi tin nhắn hoặc bấm nút gợi ý mâm cơm trên giao diện`
-- **Mục tiêu hoàn thành**: `Trả về 3 mâm cơm Cookpad hợp lệ kèm giá niêm yết và trạng thái tồn kho`
+- **Tác nhân kích hoạt (Trigger)**: `Người dùng gửi tin nhắn hoặc bấm nút gợi ý combo trên giao diện`
+- **Mục tiêu hoàn thành**: `Trả về combo sản phẩm siêu thị hợp lệ kèm giá niêm yết và trạng thái tồn kho`
 
 ---
 
@@ -24,7 +24,7 @@ flowchart TD
     ExecTool --> LLM
     ToolCall -- Không --> Parse[Parse JSON & Validate Category]
     Parse --> SaveCache[Lưu vào MemoryCache]
-    SaveCache --> End([Hiển thị mâm cơm lên UI])
+    SaveCache --> End([Hiển thị combo sản phẩm lên UI])
 ```
 
 ---
@@ -38,7 +38,7 @@ flowchart TD
 
 ### Bước 2: Truy xuất Dữ liệu & Gọi Tools
 - Lấy danh mục sản phẩm tươi sống đang có sẵn trong kho (`StockQuantity > 0`).
-- Kiểm tra danh sách sản phẩm cận date để ưu tiên gắn vào mâm cơm Flash Sale.
+- Kiểm tra danh sách sản phẩm cận date để ưu tiên gắn vào combo Flash Sale.
 
 ### Bước 3: Phân tích & Suy luận (Inference)
 - Sử dụng mô hình `gemini-2.5-flash` với system prompt nghiêm ngặt.
@@ -58,4 +58,4 @@ flowchart TD
 - [ ] Thời gian phản hồi trung bình $\le$ 2.5 giây.
 - [ ] 100% nguyên liệu gợi ý có ID sản phẩm tồn tại trong cơ sở dữ liệu.
 - [ ] Không có sản phẩm nào bị phân loại sai danh mục (VD: Không để mì gói vào danh mục thịt tươi).
-- [ ] Giao diện thẻ mâm cơm hiển thị căn trái (`text-align: left`) rõ ràng và tương thích trên mobile.
+- [ ] Giao diện thẻ sản phẩm/combo hiển thị căn trái (`text-align: left`) rõ ràng và tương thích trên mobile.

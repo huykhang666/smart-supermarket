@@ -67,16 +67,16 @@ flowchart TD
 
 ---
 
-## 3. QUY TRÌNH 2: MEAL & GROCERY PLANNING (TƯ VẤN THỰC ĐƠN BỮA ĂN)
+## 3. QUY TRÌNH 2: FRESH GROCERY BASKET PLANNING (TƯ VẤN RỔ HÀNG THỰC PHẨM TƯƠI SỐNG)
 
-*Chỉ kích hoạt khi câu hỏi có từ khóa món ăn hoặc nấu nướng rõ rệt.*
+*Kích hoạt khi khách hàng cần tư vấn gom mua thực phẩm tươi sống, rau củ quả, thịt cá theo ngân sách.*
 
 ### Các Intent cập nhật trạng thái:
-1. `CreatePlan`: Bắt đầu lên mâm cơm mới (*"Có 300k, nấu lẩu bò cho 4 người"*).
+1. `CreatePlan`: Bắt đầu lên combo rổ hàng mới (*"Có 300k, cần mua thịt bò và rau củ làm lẩu cho 4 người"*).
    - Gọi `RecipeTool` $\rightarrow$ `InventoryTool` $\rightarrow$ `PromotionTool` $\rightarrow$ `BudgetTool`.
-   - Sinh 3 phương án mâm cơm (Tiết kiệm, Tiêu chuẩn, Thịnh soạn).
+   - Sinh các phương án rổ hàng (Tiết kiệm, Tiêu chuẩn, Cao cấp).
 2. `ReplaceIngredient`: Đổi một nguyên liệu cụ thể (*"Đổi bò Úc thành bò ta"*).
-   - Giữ nguyên toàn bộ mâm cơm, chỉ đổi mã hàng của nguyên liệu yêu cầu.
+   - Giữ nguyên toàn bộ giỏ hàng, chỉ đổi mã hàng của sản phẩm yêu cầu.
    - Tính lại tổng tiền và kiểm tra tính khả thi của ngân sách.
 3. `RemoveIngredient`: Bỏ một nguyên liệu (*"Bỏ nấm"*).
    - Xóa nguyên liệu khỏi danh sách, tính lại tiền. Nếu nguyên liệu bắt buộc, đề xuất món thay thế.

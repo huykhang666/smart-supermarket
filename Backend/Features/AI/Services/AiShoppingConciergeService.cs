@@ -161,7 +161,7 @@ public class AiShoppingConciergeService : IAiShoppingConciergeService
         {
             return ReturnEnriched(new MealPlanChatResponse
             {
-                AssistantMessage = "Dạ mình là Trợ lý Mua sắm & Đầu bếp của Smart Supermarket. Mình chuyên tư vấn thực đơn gia đình, nguyên liệu nấu ăn tươi ngon và các sản phẩm bán lẻ tại siêu thị. Bạn cần mình hỗ trợ món ăn hay mặt hàng nào hôm nay ạ?",
+                AssistantMessage = "Dạ mình là Trợ lý Mua sắm Siêu thị của Smart Supermarket. Mình sẵn sàng tư vấn chọn mua thiết bị gia dụng, đồ dùng nhà bếp, hóa mỹ phẩm, đồ tiêu dùng gia đình cũng như các combo thực phẩm tươi sạch đạt chuẩn theo đúng ngân sách của bạn. Bạn cần mình hỗ trợ tìm mặt hàng nào hôm nay ạ?",
                 HasMealSuggestion = false,
                 DishName = string.Empty,
                 Servings = servings,
@@ -199,7 +199,7 @@ public class AiShoppingConciergeService : IAiShoppingConciergeService
             }, isCacheHit: true);
         }
 
-        // Dedicated Branch: QueryPromotion (Không re-render cả mâm cơm nếu chỉ hỏi khuyến mãi)
+        // Dedicated Branch: QueryPromotion (Không re-render cả giỏ hàng nếu chỉ hỏi khuyến mãi)
         if (intent == ShoppingIntent.QueryPromotion)
         {
             return ReturnEnriched(await HandleQueryPromotionAsync(request, cancellationToken));
@@ -207,13 +207,13 @@ public class AiShoppingConciergeService : IAiShoppingConciergeService
 
         if (intent == ShoppingIntent.Greeting)
         {
-            string greetingMsg = "Chào bạn! Mình là Đầu Bếp & Trợ Lý Đi Chợ Thông Minh của Smart Supermarket 🛒.\n\n" +
-                                 "Mình có thể gợi ý các mâm cơm gia đình hàng ngày chuẩn vị (theo cẩm nang Cookpad), tư vấn bí quyết chế biến thơm ngon bất bại, cân đối ngân sách và chuẩn bị sẵn mâm nguyên liệu tươi mới từ kho siêu thị.\n\n" +
-                                 "Hôm nay bạn muốn nấu món gì hay cần mình gợi ý mâm cơm ngon cho gia đình ạ?";
+            string greetingMsg = "Chào bạn! Mình là Trợ Lý Mua Sắm Bách Hóa Thông Minh của Smart Supermarket 🛒.\n\n" +
+                                 "Mình sẵn sàng tư vấn chọn mua thiết bị gia dụng, đồ dùng nhà bếp, hóa mỹ phẩm, đồ tiêu dùng gia đình cũng như các combo thực phẩm tươi sạch đạt chuẩn theo đúng ngân sách của bạn.\n\n" +
+                                 "Hôm nay bạn cần tìm mặt hàng hay sản phẩm nào cho gia đình ạ?";
 
             try
             {
-                string greetingPrompt = $"Khách hàng vừa chào: \"{prompt}\". Hãy đáp lại thân thiện bằng tiếng Việt, xưng là 'mình' và gọi 'bạn', giới thiệu bản thân là Trợ lý Đầu bếp Smart Supermarket và hỏi xem khách muốn nấu món gì hoặc cần mâm cơm cho mấy người ăn.";
+                string greetingPrompt = $"Khách hàng vừa chào: \"{prompt}\". Hãy đáp lại thân thiện bằng tiếng Việt, xưng là 'mình' và gọi 'bạn', giới thiệu bản thân là Trợ lý Mua sắm Siêu thị Thông minh Smart Supermarket và hỏi xem khách đang cần tìm mua mặt hàng hoặc sản phẩm nào.";
                 var geminiGreeting = await _llmClient.GenerateAsync(greetingPrompt, null, false, cancellationToken);
                 if (!string.IsNullOrWhiteSpace(geminiGreeting) &&
                     !geminiGreeting.StartsWith("[Gemini API chưa") &&
@@ -248,7 +248,7 @@ public class AiShoppingConciergeService : IAiShoppingConciergeService
 
             try
             {
-                string adviceSystem = "Bạn là Đầu Bếp chuyên gia am hiểu cẩm nang nấu ăn hàng ngày của Cookpad Việt Nam. Bạn xưng 'mình' và gọi 'bạn'. Tư vấn mẹo nấu ăn chính xác, súc tích, gạch đầu dòng rõ ràng, không lan man.";
+                string adviceSystem = "Bạn là Chuyên viên Tư vấn Sản phẩm Bách hóa Siêu thị Smart Supermarket. Bạn xưng 'mình' và gọi 'bạn'. Tư vấn thông tin sản phẩm, đặc tính, độ bền, phân khúc giá chính xác, súc tích, gạch đầu dòng rõ ràng, không lan man.";
                 var llmAdvice = await _llmClient.GenerateAsync(prompt, adviceSystem, false, cancellationToken);
                 if (!string.IsNullOrWhiteSpace(llmAdvice) &&
                     !llmAdvice.StartsWith("[Gemini API chưa") &&
@@ -321,7 +321,7 @@ public class AiShoppingConciergeService : IAiShoppingConciergeService
             });
         }
 
-        // Dedicated Branch: QueryPromotion (Không re-render cả mâm cơm nếu chỉ hỏi khuyến mãi)
+        // Dedicated Branch: QueryPromotion (Không re-render cả giỏ hàng nếu chỉ hỏi khuyến mãi)
         if (intent == ShoppingIntent.QueryPromotion)
         {
             return await HandleQueryPromotionAsync(request, cancellationToken);
@@ -345,7 +345,7 @@ public class AiShoppingConciergeService : IAiShoppingConciergeService
                 g => new ProductBatchSummary(g.Sum(x => x.Quantity), g.Min(x => x.ExpiryDate)));
 
         // TẦNG 1: PLAN STATE LAYER
-        // 1. Khởi tạo mâm cơm gốc
+        // 1. Khởi tạo rổ hàng thực phẩm gốc
         var currentMealOptions = BuildMealOptions(mainDishTheme, dbProducts, batchLookup, servings, targetBudget, request.PrioritizePromotions);
 
         // 2. Replay các thay đổi từ lịch sử hội thoại để duy trì trạng thái kế hoạch
@@ -433,7 +433,7 @@ public class AiShoppingConciergeService : IAiShoppingConciergeService
         {
             string? activeSystemPrompt = _promptVersionManager.GetActivePrompt(PromptVersioning.Models.PromptType.SystemIdentity)?.Content;
             string systemInstruction = !string.IsNullOrWhiteSpace(activeSystemPrompt) ? activeSystemPrompt :
-                "Bạn là Đầu Bếp & Trợ Lý Đi Chợ Thông Minh của Smart Supermarket.\n" +
+                "Bạn là Trợ lý Mua sắm Siêu thị Thông minh của Smart Supermarket.\n" +
                 "Đại từ xưng hô bắt buộc: xưng là 'mình' và gọi người dùng là 'bạn'. Tuyệt đối không dùng em/tôi/chúng tôi.\n" +
                 "QUY TẮC BẮT BUỘC (05_System_Prompt & 06_Workflow):\n" +
                 "1. Ngân sách là ưu tiên số một. Phương án trong ngân sách phải xếp lên đầu tiên.\n" +
@@ -448,7 +448,7 @@ public class AiShoppingConciergeService : IAiShoppingConciergeService
                     $"- {o.OptionName}: Tổng chi phí {o.TotalEstimatedCost:N0} đ. " +
                     $"Trạng thái: {(o.TotalEstimatedCost <= targetBudget ? "Trong ngân sách" : "Vượt ngân sách")}. " +
                     $"Mô tả: {o.Description}. Nguyên liệu: {string.Join(", ", o.Ingredients.Take(4).Select(x => x.ProductName))}")) +
-                "\nHãy viết lời tư vấn của đầu bếp ngắn gọn, chuẩn cấu trúc quy định trên.";
+                "\nHãy viết lời tư vấn mua sắm ngắn gọn, chuẩn cấu trúc quy định trên.";
 
             try
             {
@@ -1297,7 +1297,7 @@ public class AiShoppingConciergeService : IAiShoppingConciergeService
             options.Add(new MealOptionDto
             {
                 OptionName = "Option 1: Mâm Nấm Xào & Canh Cải Thảo Thanh Đạm",
-                DishName = "Mâm Cơm Chay Nấm Tươi & Cải Thảo",
+                DishName = "Combo Rau Củ & Nấm Tươi VietGAP",
                 Description = "Nấm đùi gà xào sả ớt giòn thơm, ăn cùng canh cải thảo ngọt thanh mát lành.",
                 TotalEstimatedCost = cost1,
                 TotalSavedAmount = Math.Max(0, orig1 - cost1),
@@ -1460,7 +1460,7 @@ public class AiShoppingConciergeService : IAiShoppingConciergeService
 
     private static string CleanOptionName(string raw)
     {
-        if (string.IsNullOrWhiteSpace(raw)) return "Mâm cơm";
+        if (string.IsNullOrWhiteSpace(raw)) return "Rổ hàng thực phẩm";
         var match = Regex.Match(raw, @"^Option\s*\d+[^:]*:\s*(.*)$", RegexOptions.IgnoreCase);
         return match.Success ? match.Groups[1].Value.Trim() : raw.Trim();
     }
@@ -1530,7 +1530,7 @@ public class AiShoppingConciergeService : IAiShoppingConciergeService
                 sb.AppendLine("   - Lý do: Chỉ nên chọn nếu bạn muốn nâng mức chi\n");
             }
 
-            sb.AppendLine("👉 Bạn có thể xem chi tiết nguyên liệu, giá tiền từng món và tùy ý thêm/bớt ở các thẻ mâm cơm bên dưới, sau đó bấm **\"Chọn mâm này\"** để nạp nhanh vào giỏ hàng nhé!");
+            sb.AppendLine("👉 Bạn có thể xem chi tiết sản phẩm, giá tiền và tùy ý điều chỉnh ở các thẻ combo bên dưới, sau đó bấm **\"Chọn combo này\"** để nạp nhanh vào giỏ hàng nhé!");
         }
         else
         {
@@ -1651,42 +1651,40 @@ public class AiShoppingConciergeService : IAiShoppingConciergeService
 
         if (p.Contains("rau muống") || p.Contains("luộc rau"))
         {
-            return "🥬 **Bí quyết luộc rau muống xanh mướt, giòn ngọt chuẩn đầu bếp (Cẩm nang Cookpad):**\n\n" +
-                   "1. **Lửa lớn, nước ngập:** Nấu nước thật sôi bùng trên lửa lớn, lượng nước phải ngập hoàn toàn rau.\n" +
-                   "2. **Thêm muối hạt:** Cho 1/2 thìa cà phê muối vào nước sôi để giữ sắc tố diệp lục tươi tắn.\n" +
-                   "3. **Không đậy nắp vung:** Thả rau vào dùng đũa dìm ngập nước ngay, giữ lửa lớn và mở nắp để rau thoát nhiệt tốt.\n" +
-                   "4. **Sốc nhiệt nước đá:** Luộc nhanh 2 - 3 phút, vớt ra thả ngay vào âu nước đá lạnh 2 phút rồi vớt ráo. Rau sẽ giòn sần sật suốt nhiều tiếng.\n\n" +
-                   "💡 Nước luộc rau chỉ cần vắt thêm chút chanh tươi hoặc dầm sấu là có ngay bát canh thanh mát giải nhiệt!";
+            return "🥬 **Tiêu chuẩn chất lượng & Bảo quản rau muống nước VietGAP (Siêu thị):**\n\n" +
+                   "1. **Chuẩn VietGAP:** Rau được thu hoạch từ nông trại an toàn, kiểm nghiệm không dư lượng thuốc BVTV.\n" +
+                   "2. **Đóng gói chuẩn:** Bó 500g quấn màng PE thoáng khí, đã cắt sạch gốc rễ.\n" +
+                   "3. **Bảo quản lạnh:** Lưu trữ ở nhiệt độ mát 4°C - 8°C để giữ trọn độ giòn ngọt và dưỡng chất.\n" +
+                   "4. **Hạn bán tươi:** Tiêu chuẩn sử dụng trong 2 - 3 ngày kể từ ngày thu hoạch sáng sớm.";
         }
 
         if (p.Contains("thịt bò") || p.Contains("không bị dai") || p.Contains("ướp bò"))
         {
-            return "🥩 **Bí quyết ướp & xào thịt bò mềm mọng, không bị dai (Cẩm nang Cookpad):**\n\n" +
-                   "1. **Cắt ngang thớ:** Nhìn rõ đường thớ thịt và dùng dao sắc thái lát mỏng ngang thớ. Thái dọc thớ thịt sẽ bị dai cứng.\n" +
-                   "2. **Khóa ẩm bằng dầu & bột bắp:** Ướp thịt bò với 1 thìa cà phê dầu ăn, 1/2 thìa bột bắp (hoặc bột năng), tỏi băm, tiêu và hạt nêm. Tránh ướp nhiều muối hay nước mắm sớm vì muối sẽ hút nước khiến thịt bị khô.\n" +
-                   "3. **Xào lửa cực đại:** Đun chảo thật nóng, cho dầu vào phi tỏi thơm rồi trút thịt bò vào đảo nhanh tay 1-2 phút vừa chín tái thì tắt bếp ngay.";
+            return "🥩 **Quy chuẩn chất lượng & Bảo quản thịt bò / thịt tươi sống (Siêu thị):**\n\n" +
+                   "1. **Nguồn gốc kiểm dịch:** 100% thịt bò và thịt heo tươi được kiểm soát nguồn gốc và có chứng nhận thú y.\n" +
+                   "2. **Đóng khay mát Oxy-Fresh:** Khay kín bảo quản mát ở nhiệt độ 0°C - 4°C, ngăn ngừa tối đa vi khuẩn xâm nhập.\n" +
+                   "3. **Thời gian lưu quầy:** Khuyến nghị dùng trong 3 - 5 ngày (ngăn mát) hoặc cấp đông sâu -18°C nếu dùng lâu dài.";
         }
 
         if (p.Contains("mực") || p.Contains("cá") || p.Contains("không bị tanh") || p.Contains("khử mùi"))
         {
-            return "🐟 **Bí quyết khử tanh hải sản & giữ trọn độ tươi giòn (Cẩm nang Cookpad):**\n\n" +
-                   "1. **Với cá tươi:** Rửa sạch màng đen trong bụng, xoa muối hạt và một chút rượu trắng hoặc nước cốt chanh lên thân cá trong 3 phút rồi rửa lại bằng nước sạch.\n" +
-                   "2. **Với mực ống:** Bóc túi mực và mắt, khía vảy rồng mặt trong. Chần nhanh mực qua nước sôi có pha vài lát gừng đập dập trong 15 giây rồi vớt ra xả nước lạnh để mực giòn sần sật và không ra nước khi xào.";
+            return "🐟 **Quy chuẩn tươi sạch thủy hải sản (Siêu thị):**\n\n" +
+                   "1. **Độ tươi quầy mát:** Hải sản tươi được bảo quản chuỗi lạnh liên tục với đá vảy y tế.\n" +
+                   "2. **Sơ chế sạch sẽ:** Cá và tôm được nhân viên quầy sơ chế sạch, đóng khay hút màng bảo quản nhiệt độ chuẩn.\n" +
+                   "3. **Hạn dùng an toàn:** Sử dụng trong ngày đối với hàng tươi hoặc cấp đông lạnh -18°C.";
         }
 
         if (p.Contains("sườn") || p.Contains("kho tàu"))
         {
-            return "🍖 **Bí quyết ướp sườn & thịt kho tàu chuẩn vị Cookpad:**\n\n" +
-                   "1. **Chần sơ nước sôi:** Chần sườn hoặc thịt qua nước sôi có thả nhánh gừng đập dập và củ hành tím để sạch bọt cặn và thơm thịt.\n" +
-                   "2. **Thắng đường caramen chuẩn:** Cho 1 thìa dầu ăn và 1.5 thìa đường vào chảo, đun lửa nhỏ đến khi đường sôi bọt khí li ti và chuyển sang màu cánh gián thì cho hành tỏi vào phi thơm rồi đổ thịt vào đảo đều.\n" +
-                   "3. **Kho với nước dừa tươi:** Nước dừa giúp thịt mềm rục, mỡ trong veo béo ngậy mà không hề ngấy.\n" +
-                   "4. **Tỷ lệ sốt sườn chua ngọt vàng:** 2 thìa nước mắm : 2 thìa đường : 2 thìa giấm gạo : 1 thìa tương cà.";
+            return "🍖 **Tiêu chuẩn đóng gói & Bảo quản thịt mát MeatDeli / C.P (Siêu thị):**\n\n" +
+                   "1. **Công nghệ thịt mát:** Thịt được làm mát khép kín ngay sau khi sơ chế, đảm bảo độ mềm mọng tự nhiên.\n" +
+                   "2. **Thông tin minh bạch:** Nhãn mác ghi rõ ngày đóng gói, giờ sản xuất và mã truy xuất nguồn gốc QR.\n" +
+                   "3. **Nhiệt độ lưu trữ:** Bảo quản liên tục từ 0°C đến 4°C.";
         }
 
-        return "👨‍🍳 **Mẹo ẩm thực hàng ngày từ Cookpad:**\n" +
-               "Khi chế biến món ăn Việt hàng ngày, sự cân bằng ngũ vị (chua - cay - mặn - ngọt - đắng) và độ tươi ngon của nguyên liệu là yếu tố then chốt. " +
-               "Tại Smart Supermarket, toàn bộ thịt tươi, hải sản và rau củ đều được kiểm định nguồn gốc mỗi sáng. " +
-               "Nếu bạn cần lên thực đơn chi tiết cho bữa cơm gia đình hôm nay, hãy nhắn số người ăn hoặc món bạn muốn nấu nhé!";
+        return "💡 **Tiêu chuẩn chất lượng & Hàng hóa Smart Supermarket:**\n" +
+               "Tại Smart Supermarket, toàn bộ mặt hàng bách hóa, thiết bị gia dụng và thực phẩm tươi sống đều được kiểm định chất lượng nghiêm ngặt. " +
+               "Nếu bạn cần tư vấn chọn mua sản phẩm hay cân đối rổ hàng theo ngân sách, hãy nhắn tin để mình hỗ trợ ngay nhé!";
     }
 
     private static int ParseServings(string prompt, List<ChatMessageDto>? history)

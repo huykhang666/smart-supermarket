@@ -18,7 +18,7 @@ namespace SmartSupermarket.Backend.Features.AI.Agents;
 public class ShoppingAgent : BaseAgent
 {
     public override string AgentName => "ShoppingAgent";
-    public override string Role => "Chuyên viên tư vấn mua sắm & lập mâm cơm gia đình thông minh";
+    public override string Role => "Chuyên viên tư vấn mua sắm bách hóa & siêu thị thông minh";
 
     public ShoppingAgent(
         ILLMGateway llmGateway,
@@ -74,10 +74,10 @@ public class ShoppingAgent : BaseAgent
         int servings = context.Servings > 0 ? context.Servings : 4;
         decimal targetBudget = context.TargetBudget > 0 ? context.TargetBudget : 300000m;
 
-        _logger.LogInformation("[ShoppingAgent] Lập kế hoạch mâm cơm: {DishName}, khẩu phần: {Servings}, ngân sách: {Budget:N0} đ",
+        _logger.LogInformation("[ShoppingAgent] Lập kế hoạch rổ hàng thực phẩm: {DishName}, số người: {Servings}, ngân sách: {Budget:N0} đ",
             dishName, servings, targetBudget);
 
-        // 1. Gọi RecipeTool lấy nguyên liệu chuẩn Cookpad qua ToolDispatcher
+        // 1. Gọi RecipeTool lấy danh mục thực phẩm theo quy chuẩn siêu thị qua ToolDispatcher
         var recipeToolCall = await CallToolAsync<List<MealIngredientItemDto>>(
             "RecipeTool.GetIngredients",
             new Dictionary<string, object>
@@ -232,7 +232,7 @@ public class ShoppingAgent : BaseAgent
             budgetCall.Data?.AdjustmentNote,
             cancellationToken);
 
-        // Lưu mâm cơm vào bộ nhớ ngữ cảnh phiên (working memory)
+        // Lưu rổ hàng thực phẩm vào bộ nhớ ngữ cảnh phiên (working memory)
         var mealResponse = new MealPlanChatResponse
         {
             AssistantMessage = responseText,
@@ -262,7 +262,7 @@ public class ShoppingAgent : BaseAgent
         {
             return AgentResultDto.Success(
                 AgentName,
-                "Hiện tại giỏ của bạn chưa có danh sách mâm cơm nào được chọn. Bạn hãy nói cho mình biết bạn muốn nấu món gì nhé!",
+                "Hiện tại giỏ của bạn chưa có sản phẩm nào được chọn. Bạn hãy nói cho mình biết mặt hàng bạn muốn tìm nhé!",
                 false);
         }
 
@@ -434,7 +434,7 @@ public class ShoppingAgent : BaseAgent
     {
         if (string.IsNullOrWhiteSpace(prompt))
         {
-            return "Mâm cơm gia đình thanh đạm";
+            return "Rổ hàng thực phẩm tươi sống gia đình";
         }
 
         var lower = prompt.ToLowerInvariant();

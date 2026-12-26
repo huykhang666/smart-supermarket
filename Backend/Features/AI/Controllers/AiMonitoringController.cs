@@ -13,6 +13,7 @@ using SmartSupermarket.Backend.Features.AI.PromptVersioning.Models;
 namespace SmartSupermarket.Backend.Features.AI.Controllers;
 
 [ApiController]
+[NonController]
 [Route("api/v1/ai/monitoring")]
 [Route("api/ai/monitoring")]
 [Authorize(Roles = "Admin,Manager")]

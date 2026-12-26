@@ -53,7 +53,7 @@ public static class ExcelExportService
             var worksheet = workbook.Worksheets.Add("Báo Cáo");
 
             // 1. Tiêu đề Báo Cáo
-            worksheet.Cell(1, 1).Value = "SMART SUPERMARKET - ENTERPRISE ERP SYSTEM";
+            worksheet.Cell(1, 1).Value = "KATQ Smart - ENTERPRISE ERP SYSTEM";
             worksheet.Cell(1, 1).Style.Font.Bold = true;
             worksheet.Cell(1, 1).Style.Font.FontSize = 11;
             worksheet.Cell(1, 1).Style.Font.FontColor = XLColor.FromHtml("#475569");
@@ -75,7 +75,7 @@ public static class ExcelExportService
             var visibleCols = new List<DataGridViewColumn>();
             foreach (DataGridViewColumn col in dgv.Columns)
             {
-                if (col.Visible)
+                if (col.Visible && col is not DataGridViewImageColumn)
                 {
                     visibleCols.Add(col);
                     var headerCell = worksheet.Cell(startRow, colIndex);
@@ -209,7 +209,7 @@ public static class ExcelExportService
             var ws = workbook.Worksheets.Add("BienBanKiemKe");
 
             // 1. HEADER DOANH NGHIỆP
-            ws.Cell(1, 1).Value = "SMART SUPERMARKET - HỆ THỐNG QUẢN LÝ SIÊU THỊ THÔNG MINH";
+            ws.Cell(1, 1).Value = "KATQ Smart - HỆ THỐNG QUẢN LÝ SIÊU THỊ THÔNG MINH";
             ws.Cell(1, 1).Style.Font.Bold = true;
             ws.Cell(1, 1).Style.Font.FontSize = 10;
             ws.Cell(1, 1).Style.Font.FontColor = XLColor.FromHtml("#64748B");

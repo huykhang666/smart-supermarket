@@ -51,7 +51,7 @@ public class FormThanhToanVietQR : Form
 
     private void BuildFormLayout()
     {
-        this.Text = "Thanh Toán VietQR - Smart SuperMarket";
+        this.Text = "Thanh Toán VietQR - KATQ Smart";
         this.Size = new Size(460, 620);
         this.StartPosition = FormStartPosition.CenterParent;
         this.FormBorderStyle = FormBorderStyle.FixedDialog;

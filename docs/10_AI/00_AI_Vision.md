@@ -42,9 +42,9 @@ Bao quát toàn bộ danh mục hàng tiêu dùng và vật dụng sinh hoạt g
   - *Hành vi AI*: So sánh số lớp, cuộn có lõi vs không lõi, độ dai và tính tiện ích.
 - **Nước giải khát, bánh kẹo & đồ ăn liền**: Đồ uống, snack, mì gói, đồ hộp...
 
-### 2.2 Trụ cột 2: Meal & Grocery Planning (Lên Thực đơn & Nguyên liệu Bữa ăn)
-- Chỉ kích hoạt khi người dùng **có nhu cầu ẩm thực rõ rệt** (chứa từ khóa: *"nấu gì", "ăn gì", "món lẩu", "mâm cơm", "thực đơn", "cho 4 người ăn"...*).
-- Tư vấn mâm cơm chuẩn vị cân đối dinh dưỡng, tối ưu trong ngân sách chính xác đến từng nghìn đồng, ưu tiên giải cứu nguyên liệu Flash Sale cận date.
+### 2.2 Trụ cột 2: Fresh Grocery & Pantry Planning (Tư vấn Rổ hàng Thực phẩm Tươi sống & Bách hóa)
+- Kích hoạt khi khách hàng cần mua sắm thực phẩm tươi sống (thịt, cá, tôm, trứng, rau củ quả) hoặc đồ khô gia đình theo ngân sách và số người.
+- Tư vấn rổ hàng thực phẩm tươi sạch đạt chuẩn an toàn vệ sinh (VietGAP, MeatDeli), tối ưu định lượng theo ngân sách thực tế của khách, ưu tiên các lô hàng tươi mới hoặc lô hàng Flash Sale cận hạn để tiết kiệm chi phí.
 
 ---
 
@@ -54,7 +54,7 @@ Bao quát toàn bộ danh mục hàng tiêu dùng và vật dụng sinh hoạt g
 | :--- | :--- | :--- |
 | **1. Tư vấn mua sắm bách hóa thông minh** | • Phản hồi $\le 1.5\text{s}$ với phân tích 3 phân khúc (Tiết kiệm - Tiêu chuẩn - Cao cấp).<br/>• Tỷ lệ hiểu đúng intent mua sắm vật dụng đạt $\ge 98\%$. | Khách hàng chọn đúng sản phẩm gia dụng, hóa mỹ phẩm bền đẹp, vừa túi tiền mà không phải so sánh thủ công. |
 | **2. Tối ưu hóa ngân sách mọi phân khúc** | • Lọc chuẩn sản phẩm theo ngân sách (từ đồ dùng 20k đến thiết bị 1-2 triệu).<br/>• Độ chính xác đơn giá quy chuẩn $\ge 99\%$. | Người dùng kiểm soát chi tiêu gia đình tối ưu, tránh mua hớ. |
-| **3. Giải bài toán "Hôm nay ăn gì?"** | • Gợi ý 3 phương án mâm cơm chuẩn khẩu vị, sai số ngân sách $\le 10\%$.<br/>• Nạp 1-click toàn bộ nguyên liệu vào giỏ hàng. | Tiết kiệm 30 phút suy nghĩ đi chợ mỗi ngày cho người nội trợ. |
+| **3. Tối ưu rổ hàng thực phẩm tươi sống** | • Gợi ý combo thực phẩm & rau củ tươi sạch theo đúng ngân sách yêu cầu.<br/>• Nạp 1-click toàn bộ sản phẩm vào giỏ hàng. | Tiết kiệm 30 phút chọn lựa thực phẩm mỗi ngày cho khách hàng. |
 | **4. Giảm thiểu thất thoát hàng cận date** | • Tự động gắn nhãn Flash Sale giảm 30% - 50% cho lô hàng cận hạn.<br/>• Giảm $25\%$ lượng hàng tươi sống bị hủy bỏ. | Tối ưu biên lợi nhuận siêu thị, bảo vệ môi trường (Zero Food Waste). |
 | **5. Tự động hóa vận hành bán lẻ** | • Rút ngắn $70\%$ thời gian lập phiếu nhập kho nháp (AI Copilot).<br/>• Phân tích giỏ hàng (Market Basket Analysis) tăng giá trị đơn hàng AOV. | Ban quản lý và thủ kho ra quyết định mua hàng chính xác dựa trên số liệu. |
 
@@ -67,7 +67,7 @@ Bao quát toàn bộ danh mục hàng tiêu dùng và vật dụng sinh hoạt g
 1. **Khách hàng Mua sắm (Web Client - React Vite)**:
    - Cửa sổ chat thông minh **Smart Shopping Concierge** (`AiShoppingAssistant.tsx`).
    - **Tư vấn Sản phẩm Bách hóa (Retail Product Recommendation)**: Phân loại nhu cầu gia dụng, hóa mỹ phẩm, đồ dùng sinh hoạt, so sánh độ bền, phân tích ưu/nhược điểm theo từng tầm giá.
-   - **Tư vấn Thực đơn & Bữa ăn (Meal Planning)**: Tự động bóc tách số người ăn và ngân sách, lên mâm cơm và nạp nguyên liệu vào giỏ hàng.
+   - **Tư vấn Rổ hàng Thực phẩm Tươi sống (Fresh Grocery Basket)**: Tự động bóc tách số lượng người dùng và ngân sách yêu cầu, gom đủ thịt cá rau củ quả vào giỏ hàng.
    - **Tìm kiếm theo Ngân sách & Khuyến mãi**: Lọc sản phẩm dưới ngân sách người dùng chỉ định, tự động áp voucher và quét hàng Flash Sale.
    - **Thao tác giỏ hàng**: Thêm nhanh sản phẩm gợi ý vào `/cart`.
 
@@ -96,7 +96,7 @@ Bao quát toàn bộ danh mục hàng tiêu dùng và vật dụng sinh hoạt g
 graph TD
     AI((SMART SUPERMARKET AI))
     
-    AI -->|Tư vấn gia dụng, hóa phẩm, đồ dùng gia đình<br/>Gợi ý mâm cơm ngon rẻ & Nạp giỏ hàng| User[Khách hàng Mua sắm Web]
+    AI -->|Tư vấn thiết bị, gia dụng, hóa mỹ phẩm<br/>Gợi ý rổ hàng thực phẩm tươi sạch & Nạp giỏ hàng| User[Khách hàng Mua sắm Web]
     AI -->|Gợi ý combo bán kèm cross-sell<br/>Tăng giá trị giỏ hàng AOV| Cashier[Thu ngân Quầy POS]
     AI -->|Dự báo đứt hàng & lập phiếu nhập kho<br/>Cảnh báo hạn dùng theo lô| Manager[Quản lý & Thủ kho]
     AI -->|Giải cứu hàng cận date<br/>Tối ưu dòng tiền & tỷ lệ chuyển đổi| Supermarket[Chủ Siêu thị]
@@ -104,8 +104,8 @@ graph TD
 
 | Nhóm khách hàng | Nhu cầu mua sắm thực tế | Giải pháp từ Smart SuperMarket AI | Lợi ích thu được |
 | :--- | :--- | :--- | :--- |
-| **Gia đình / Người nội trợ** | Cần mua sắm đồ dùng gia đình (nước giặt, nước rửa chén can to, giấy vệ sinh) và lo bữa cơm hàng ngày. | Phân tích dung tích tiết kiệm, gợi ý sản phẩm bền đẹp và đề xuất thực đơn gia đình trong tầm giá. | Tiết kiệm chi phí sinh hoạt hàng tháng, mua sắm nhanh gọn. |
-| **Sinh viên & Người đi làm** | Ngân sách giới hạn, cần tìm đồ gia dụng rẻ mà bền (nồi cơm mini 200k-500k, chảo nhỏ), bữa ăn nhanh 30k-50k. | Lọc chính xác theo ngân sách, phân tích ưu/nhược điểm các dòng sản phẩm bình dân. | Mua đúng đồ dùng hợp túi tiền, không lo vượt ngân sách. |
+| **Gia đình / Người nội trợ** | Cần mua sắm đồ dùng gia đình (nước giặt, nước rửa chén can to, giấy vệ sinh) và thực phẩm tươi sạch hàng ngày. | Phân tích dung tích tiết kiệm, gợi ý sản phẩm bền đẹp và đề xuất combo bách hóa - thực phẩm trong tầm giá. | Tiết kiệm chi phí sinh hoạt hàng tháng, mua sắm nhanh gọn. |
+| **Sinh viên & Người đi làm** | Ngân sách giới hạn, cần tìm đồ gia dụng rẻ mà bền (nồi cơm mini 200k-500k, chảo nhỏ), thực phẩm ăn liền/nhanh 30k-50k. | Lọc chính xác theo ngân sách, phân tích ưu/nhược điểm các dòng sản phẩm bình dân. | Mua đúng đồ dùng hợp túi tiền, không lo vượt ngân sách. |
 | **Khách hàng quan tâm sức khỏe / Mẹ & Bé** | Tìm hóa mỹ phẩm không kích ứng, đồ em bé an toàn, tã bỉm lành tính. | Tra cứu thành phần, ưu tiên thương hiệu uy tín đạt chuẩn an toàn. | Yên tâm tuyệt đối về chất lượng hàng tiêu dùng. |
 | **Nhân viên thu mua & Thủ kho** | Quản lý hàng nghìn mã hàng đa ngành, tránh tồn ứ thiết bị và hàng cận hạn. | Tự động quét ngưỡng `MinStockLevel` và lập đơn nhập kho nháp. | Nhanh chóng, chính xác, không lo cạn hàng hoặc tồn kho chết. |
 

@@ -1,27 +1,38 @@
 flowchart TD
     subgraph ClientLayer["1. Client Layer"]
-        User([User / Khách Hàng]) --> UI["Angular / Web Chat UI"]
+        User([User / Khách Hàng]) --> WebUI["React Vite Web Chat UI<br/>(AiShoppingAssistant.tsx)"]
+        Staff([Quản Lý / Thu Ngân]) --> DesktopUI["Desktop WinForms / Desktop.Wpf<br/>(AiCopilotView.cs)"]
     end
 
     subgraph ControllerLayer["2. API Controller Layer"]
-        UI -->|HTTP POST /api/ai/chat| Ctrl["AIController<br/>(Validate & Return DTO)"]
+        WebUI -->|HTTP POST /api/v1/ai/chat| Ctrl["AiController<br/>(Validate & Return DTO)"]
+        WebUI -->|HTTP POST /api/v1/ai/retail/search| RetailCtrl["AiRetailController<br/>(Retail Goods Search)"]
+        Staff -->|HTTP GET /api/v1/ai/monitoring| MonitorCtrl["AiMonitoringController"]
     end
 
-    subgraph PipelineLayer["3. Context & Pipeline Layer"]
-        Ctrl --> ConvSvc["ConversationService<br/>(Session Memory & Context History)"]
-        ConvSvc --> PromptBld["PromptBuilder<br/>(System + Task + Fewshot + Knowledge)"]
+    subgraph CachingLayer["3. AI Caching Subsystem (Redis)"]
+        ConvCache["ConversationCache<br/>(Session State & Multi-turn Context)"]
+        RespCache["ResponseCache<br/>(Instant Common Query Answer)"]
+        KnowCache["KnowledgeCache<br/>(Category Profiles & FAQs)"]
+        PromptCache["PromptCache<br/>(Versioned Templates)"]
     end
 
-    subgraph OrchestrationLayer["4. Agent Orchestrator Layer"]
-        PromptBld --> Orch["AgentOrchestrator<br/>(Intent Analysis & Multi-Agent Coordination)"]
+    subgraph PipelineLayer["4. Context & Pipeline Layer"]
+        Ctrl --> ConvSvc["ConversationContextService"]
+        ConvSvc <--> ConvCache
+        ConvSvc --> PromptBld["PromptBuilder<br/>(System + Retail Rules + Fewshot)"]
+    end
+
+    subgraph OrchestrationLayer["5. Agent Orchestrator Layer"]
+        PromptBld --> Orch["AgentOrchestrator<br/>(Retail-First Intent Analyzer)"]
         
         subgraph Agents["Agent Subsystem (BaseAgent Pattern)"]
             BaseAgent["IAgent / BaseAgent<br/>(Logging, Memory, Retry, Dispatch)"]
-            ShopAgent["ShoppingAgent<br/>(Planning & Synthesis)"]
-            InvAgent["InventoryAgent<br/>(Stock, Batches, Expiry)"]
-            PromoAgent["PromotionAgent<br/>(Voucher, Flash Sale)"]
-            RecAgent["RecipeAgent<br/>(Cookpad Knowledge)"]
-            BudAgent["BudgetAgent<br/>(Rebalance & Substitutions)"]
+            ShopAgent["ShoppingAgent<br/>(Retail Intelligence & Meal Planning)"]
+            InvAgent["InventoryAgent<br/>(Stock, Batches, Shelf-life)"]
+            PromoAgent["PromotionAgent<br/>(Voucher, Flash Sale, 5-Tier Discount)"]
+            RecAgent["RecipeAgent<br/>(Vietnamese Recipes & Ingredients)"]
+            BudAgent["BudgetAgent<br/>(Price Filter, Tier Rebalance)"]
             CartAgent["CartAgent<br/>(Add, Remove, Estimate)"]
 
             BaseAgent -.-> ShopAgent
@@ -32,82 +43,80 @@ flowchart TD
             BaseAgent -.-> CartAgent
         end
         Orch --> ShopAgent
-        ShopAgent --> RecAgent
         ShopAgent --> InvAgent
         ShopAgent --> PromoAgent
         ShopAgent --> BudAgent
         ShopAgent --> CartAgent
+        ShopAgent --> RecAgent
     end
 
-    subgraph GatewayLayer["5. LLM Gateway Layer"]
+    subgraph GatewayLayer["6. LLM Gateway Layer"]
         LlmGw["ILLMGateway<br/>(Model Router & Resilient Fallback)"]
-        GeminiGw["GeminiGateway<br/>(Gemini 2.5 Flash)"]
-        GroqGw["GroqGateway<br/>(Llama 3.3 70B LPU)"]
-        OpenAiGw["OpenAIGateway<br/>(GPT-4o Mini)"]
+        GeminiGw["GeminiGateway<br/>(Gemini 2.5 Flash / 2.0 Flash)"]
+        GroqGw["GroqGateway<br/>(Llama 3.3 70B Versatile LPU)"]
         LocalGw["LocalFallbackGateway<br/>(Deterministic Engine)"]
 
         LlmGw --> GeminiGw
         LlmGw --> GroqGw
-        LlmGw --> OpenAiGw
         LlmGw --> LocalGw
 
         Agents <--> LlmGw
+        LlmGw <--> RespCache
     end
 
-    subgraph DispatcherLayer["6. Tool Dispatcher Layer"]
+    subgraph DispatcherLayer["7. Tool Dispatcher Layer"]
         Dispatcher["Tool Dispatcher<br/>(Logging, Retry, Timeout, Parallel Execution, Metrics)"]
-        
         Agents --> Dispatcher
     end
 
-    subgraph ToolLayer["7. Tool Layer"]
+    subgraph ToolLayer["8. Tool Layer"]
         ProdTool["ProductTool"]
         InvTool["InventoryTool"]
         PromoTool["PromotionTool"]
-        RecTool["RecipeTool"]
         CartTool["CartTool"]
+        RecTool["RecipeTool"]
 
         Dispatcher --> ProdTool
         Dispatcher --> InvTool
         Dispatcher --> PromoTool
-        Dispatcher --> RecTool
         Dispatcher --> CartTool
+        Dispatcher --> RecTool
     end
 
-    subgraph BusinessServiceLayer["8. Business Service Layer"]
+    subgraph BusinessServiceLayer["9. Business Service Layer"]
         ProdSvc["ProductService"]
         InvSvc["InventoryService"]
         PromoSvc["PromotionService"]
-        RecSvc["RecipeService"]
         OrderSvc["OrderService / CartService"]
+        RecSvc["RecipeService"]
 
         ProdTool --> ProdSvc
         InvTool --> InvSvc
         PromoTool --> PromoSvc
-        RecTool --> RecSvc
         CartTool --> OrderSvc
+        RecTool --> RecSvc
     end
 
-    subgraph RepositoryLayer["9. Repository Layer (EF Core)"]
+    subgraph RepositoryLayer["10. Repository Layer (EF Core)"]
         ProdRepo["ProductRepository"]
         InvRepo["InventoryRepository"]
         PromoRepo["PromotionRepository"]
-        RecRepo["RecipeRepository"]
         OrderRepo["OrderRepository"]
+        RecRepo["RecipeRepository"]
 
         ProdSvc --> ProdRepo
         InvSvc --> InvRepo
         PromoSvc --> PromoRepo
-        RecSvc --> RecRepo
         OrderSvc --> OrderRepo
+        RecSvc --> RecRepo
     end
 
-    subgraph DatabaseLayer["10. Data Persistence Layer"]
-        DB[("SQL Server Database<br/>Products, InventoryBatches, Promotions, Orders, Recipes")]
+    subgraph DatabaseLayer["11. Data Persistence Layer (PostgreSQL 16)"]
+        DB[("PostgreSQL 16 Database (AISupermarketDB)<br/>Products, Categories, InventoryBatches, Promotions, Orders, Vouchers")]
         
         ProdRepo --> DB
         InvRepo --> DB
         PromoRepo --> DB
-        RecRepo --> DB
         OrderRepo --> DB
+        RecRepo --> DB
     end

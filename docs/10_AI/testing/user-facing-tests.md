@@ -5,7 +5,7 @@
 
 ## 1. Mục tiêu & Nguyên tắc
 Xác thực các kịch bản thực tế của người dùng cuối khi tương tác với Trợ lý AI Đi Chợ & Mua Sắm:
-- Lên kế hoạch mâm cơm theo số người và ngân sách.
+- Gợi ý combo rổ hàng thực phẩm tươi sống theo số người và ngân sách.
 - Cập nhật, thay thế nguyên liệu, điều chỉnh ngân sách đa lượt (multi-turn).
 - Kiểm tra khuyến mãi và tình trạng tồn kho thực tế.
 - Tư vấn danh mục hàng bán lẻ siêu thị (Retail Shopping Intelligence) theo 4 phân khúc giá trị.
@@ -17,7 +17,7 @@ Xác thực các kịch bản thực tế của người dùng cuối khi tươn
 
 ### 2.1 Lên Thực đơn & Tối ưu Ngân sách (Meal / Shopping Planning)
 - **Chuỗi hội thoại mẫu**:
-  1. `User`: "Mình có 300k, nấu lẩu bò cho 4 người."
+  1. `User`: "Mình có 300k, cần mua thịt bò và rau làm lẩu cho 4 người."
      - *Kỳ vọng*: Nhận diện đúng món (Lẩu bò), số lượng (4 người), ngân sách (300,000 đ). Các phương án trong ngân sách xếp đầu tiên.
   2. `User`: "Đổi bò Úc thành bò ta."
      - *Kỳ vọng*: Giữ nguyên mâm lẩu bò, thay thế nguyên liệu bò Úc thành bò ta, tính toán lại tổng tiền.
@@ -60,12 +60,12 @@ Xác thực các kịch bản thực tế của người dùng cuối khi tươn
 ### 2.5 Retail-First Intent Routing (Prompt Fix)
 - **Kịch bản**:
   1. `User`: "có nồi cơm 500k không"
-     - *Kỳ vọng*: Hệ thống nhận diện đây là câu hỏi mua sắm thiết bị gia dụng bán lẻ, ngân sách 500k là thuộc tính lọc sản phẩm, KHÔNG được chuyển thành Meal Planning (không sinh mâm cơm hay công thức nấu ăn). Đề xuất Nồi cơm Comet 0.8L (250k, trong ngân sách) và Nồi cơm Sharp 1.8L (690k, vượt ngân sách kèm giải thích).
+     - *Kỳ vọng*: Hệ thống nhận diện đây là câu hỏi mua sắm thiết bị gia dụng bán lẻ, ngân sách 500k là thuộc tính lọc sản phẩm, KHÔNG được chuyển thành Meal Planning (không sinh công thức nấu ăn hay thực đơn ẩm thực). Đề xuất Nồi cơm Comet 0.8L (250k, trong ngân sách) và Nồi cơm Sharp 1.8L (690k, vượt ngân sách kèm giải thích).
   2. `User`: "mua chảo 300k"
      - *Kỳ vọng*: Điều hướng sang `RetailShopping` (nhóm Đồ dùng gia đình & Nhà bếp), đề xuất Chảo Sunhouse 24cm (165k) và Chảo Elmich đáy từ (245k), cả hai đều nằm trong ngân sách 300k.
   3. `User`: "giấy vệ sinh loại nào đáng tiền"
      - *Kỳ vọng*: Phân loại vào `ValueForMoneyShopping` thuộc ngành hàng Giấy vệ sinh & Khăn giấy, phân tích trade-off giữa Pulppy 3 lớp và An An không lõi.
-  4. `User`: "Mình có 300k, nấu lẩu bò cho 4 người."
+  4. `User`: "Mình có 300k, cần mua thịt bò và rau làm lẩu cho 4 người."
      - *Kỳ vọng*: Có từ khóa ngữ cảnh nấu ăn rõ ràng ("nấu", "lẩu", "4 người") nên bảo toàn điều hướng sang `MealPlanning`.
 
 ---

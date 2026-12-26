@@ -239,9 +239,9 @@ public class KnowledgeRetrievalService : IKnowledgeRetrievalService
             new()
             {
                 Id = "recipe-rau-muong",
-                Title = "Bí quyết luộc rau muống giòn xanh thanh nhiệt",
+                Title = "Tiêu chuẩn đóng gói & Bảo quản Rau muống VietGAP",
                 Type = KnowledgeType.RecipeGuide,
-                Category = "Cẩm nang Cookpad",
+                Category = "Quy chuẩn Thực phẩm Siêu thị",
                 SourceDoc = "docs/10_AI/knowledge/recipes/vietnamese_recipes.md",
                 Keywords = new List<string> { "luộc rau muống", "xanh mướt", "giòn", "canh rau muống" },
                 Content = "Đun sôi nước với 1/2 thìa cà phê muối hạt, thả rau ngập nước ở lửa lớn trong 2-3 phút, vớt ra ngâm ngay vào âu nước đá để rau giòn sần sật và giữ màu xanh lục bảo. Nước luộc dầm chanh hoặc sấu làm canh mát."
@@ -251,9 +251,9 @@ public class KnowledgeRetrievalService : IKnowledgeRetrievalService
             new()
             {
                 Id = "recipe-thit-kho-tau",
-                Title = "Công thức Thịt ba chỉ kho tàu chuẩn vị Nam Bộ",
+                Title = "Quy chuẩn bảo quản Thịt ba rọi heo mát MeatDeli",
                 Type = KnowledgeType.RecipeGuide,
-                Category = "Cẩm nang Cookpad",
+                Category = "Quy chuẩn Thực phẩm Siêu thị",
                 SourceDoc = "docs/10_AI/knowledge/recipes/vietnamese_recipes.md",
                 Keywords = new List<string> { "thịt kho tàu", "kho trứng", "nước dừa", "thịt ba chỉ" },
                 Content = "Thịt ba chỉ thái vuông 3-4cm, ướp hành tỏi băm, nước mắm ngon, hạt nêm trong 30 phút. Kho cùng nước dừa xiêm tươi trên lửa nhỏ liu riu 45 phút cho mỡ trong veo, thịt mềm rục không nát."

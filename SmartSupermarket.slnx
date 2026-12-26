@@ -4,6 +4,8 @@
     <Project Path="Tests/Tests.csproj" />
   </Folder>
   <Folder Name="/Desktop/">
+    <Project Path="Coursework.Data/Coursework.Data.csproj" />
+    <Project Path="Coursework.SmokeTests/Coursework.SmokeTests.csproj" />
     <Project Path="Desktop/Desktop.csproj" />
     <Project Path="Desktop.Wpf/Desktop.Wpf.csproj" />
   </Folder>

@@ -24,4 +24,4 @@ Nhiệm vụ:
 
 ## 3. VÍ DỤ MINH HỌA
 
-> *"Tin vui cho bạn hôm nay: Trong mâm cơm đề xuất, mình đã ghép sẵn **Trứng gà tươi Ba Huân** và **Rau muống nước** đang có chương trình **Flash Sale giảm 30%** (do lô hàng còn date 5 ngày). Nhờ đó, mâm cơm 1 người ăn hôm nay của bạn chỉ còn **30.800 đ** (tiết kiệm được tới **13.200 đ** so với giá gốc)! Nấu ăn vừa ngon vừa tiết kiệm tuyệt đối bạn nhé! ✨"*
+> *"Tin vui cho bạn hôm nay: Trong combo thực phẩm đề xuất, mình đã ghép sẵn **Trứng gà tươi Ba Huân** và **Rau muống nước VietGAP** đang có chương trình **Flash Sale giảm 30%** (do lô hàng còn date 5 ngày). Nhờ đó, rổ hàng thực phẩm của bạn chỉ còn **30.800 đ** (tiết kiệm được tới **13.200 đ** so với giá gốc)! Vừa tươi sạch vừa tiết kiệm chi phí mua sắm bạn nhé! ✨"*

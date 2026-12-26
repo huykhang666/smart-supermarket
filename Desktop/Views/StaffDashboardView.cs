@@ -76,7 +76,7 @@ public class StaffDashboardView : UserControl
 
         var lblTitle = new Label
         {
-            Text = "📊 Bảng Điều Khiển Ca Trực Nhân Viên (Staff Dashboard)",
+            Text = "Tổng quan ca làm",
             Font = AppTheme.FontH1,
             ForeColor = AppTheme.TextPrimary,
             Location = new Point(0, 4),
@@ -85,7 +85,7 @@ public class StaffDashboardView : UserControl
 
         var lblSub = new Label
         {
-            Text = "Theo dõi chỉ số hiệu suất bán hàng hôm nay, khách phục vụ, top sản phẩm và cảnh báo quầy POS",
+            Text = "Theo dõi kết quả bán hàng trong ngày.",
             Font = AppTheme.FontCaption,
             ForeColor = AppTheme.TextSecondary,
             Location = new Point(2, 34),

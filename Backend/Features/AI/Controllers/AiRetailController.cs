@@ -9,6 +9,7 @@ using SmartSupermarket.Backend.Features.AI.Services;
 namespace SmartSupermarket.Backend.Features.AI.Controllers;
 
 [ApiController]
+[NonController]
 [Route("api/v1/ai")]
 [Authorize(Roles = "Admin,Manager")]
 public class AiRetailController : ControllerBase

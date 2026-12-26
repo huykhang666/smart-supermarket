@@ -31,8 +31,8 @@ Hệ thống tuân thủ nghiêm ngặt thứ tự ưu tiên sau:
 [3. Retail Shopping Intelligence (ƯU TIÊN HÀNG ĐẦU CHO SẢN PHẨM)]
    └── Khách hàng hỏi về sản phẩm tiêu dùng cụ thể hoặc nhóm hàng bán lẻ siêu thị.
        ↓ (Chỉ khi có ngữ cảnh nấu nướng / bữa ăn rõ rệt)
-[4. Meal Planning & Culinary Advice]
-   └── Khách hàng hỏi công thức, gợi ý mâm cơm, thực đơn ăn uống cho gia đình.
+[4. Fresh Grocery Basket Planning]
+   └── Khách hàng hỏi combo thực phẩm tươi sống, rau củ quả, thịt cá theo ngân sách.
        ↓ (Nếu không khớp)
 [5. General Chat / Clarification Fallback]
    └── Yêu cầu làm rõ nhu cầu hoặc chào hỏi thân thiện.
@@ -47,14 +47,14 @@ Hệ thống tuân thủ nghiêm ngặt thứ tự ưu tiên sau:
 | **Có sản phẩm hóa phẩm**: `nước rửa chén`, `nước giặt`, `nước xả`, `bột giặt`, `lau sàn`... | `RetailShopping` (nhóm *Hóa phẩm & Giặt xả*) | Đề xuất mua can lớn tiết kiệm, so sánh đơn giá/kg. |
 | **Có sản phẩm giấy**: `giấy vệ sinh`, `khăn giấy`, `khăn ướt`... | `RetailShopping` (nhóm *Giấy vệ sinh & Khăn giấy*) | So sánh số lớp, độ mềm, cuộn có lõi vs không lõi. |
 | **Có sản phẩm mẹ & bé**: `em bé`, `tã`, `bỉm`, `sữa bột`, `khăn ướt bé`... | `RetailShopping` (nhóm *Mẹ & Bé*) | Khuyến nghị sản phẩm đạt chuẩn y tế, lành tính 0% cồn. |
-| **Có từ khóa ẩm thực rõ rệt**: `nấu gì`, `ăn gì`, `món gì`, `lẩu`, `canh chua`, `kho tàu`, `mâm cơm`, `bữa cơm`, `thực đơn`, `người ăn`... | `MealPlanning` | Lên thực đơn mâm cơm gia đình, tính định lượng nguyên liệu cho số người ăn, tối ưu trong ngân sách. |
-| **Có từ khóa hành động giỏ**: `thêm vào giỏ`, `cho vào giỏ`, `nạp giỏ`, `chọn mâm này`... | `CartAction` | Chuyển toàn bộ nguyên liệu hoặc sản phẩm vào giỏ hàng. |
+| **Có nhu cầu mua thực phẩm tươi sống**: `thịt bò`, `thịt heo`, `rau củ`, `hải sản`, `trứng`, `combo ăn uống`, `lẩu cho 4 người`... | `FreshGroceryPlanning` | Gom rổ hàng thực phẩm tươi sạch đạt chuẩn VietGAP/MeatDeli, tính trọng lượng đủ cho số người dùng, tối ưu theo ngân sách. |
+| **Có từ khóa hành động giỏ**: `thêm vào giỏ`, `cho vào giỏ`, `nạp giỏ`, `chọn combo này`... | `CartAction` | Chuyển toàn bộ sản phẩm trong combo vào giỏ hàng. |
 
 > [!IMPORTANT]
 > **Quy tắc về Ngân sách (Budget Invariant)**:
 > Khi người dùng nhắc đến số tiền (ví dụ: `500k`, `300k`, `100 nghìn`):
 > - Nếu câu hỏi đi kèm sản phẩm (vd: *"có nồi cơm 500k không"*, *"mua chảo 300k"*): Số tiền là **thuộc tính lọc sản phẩm** (`BudgetShopping`). **KHÔNG ĐƯỢC CHUYỂN THÀNH MEAL PLANNING**.
-> - Chỉ khi câu hỏi đi kèm ngữ cảnh nấu nướng (vd: *"có 300k, nấu lẩu bò cho 4 người"*): Số tiền mới là **ngân sách bữa ăn** cho `MealPlanning`.
+> - Chỉ khi câu hỏi đi kèm ngữ cảnh gom thực phẩm/tiệc (vd: *"có 300k, mua thịt bò và rau làm lẩu cho 4 người"*): Số tiền mới là **ngân sách rổ hàng** cho `FreshGroceryPlanning`.
 
 ---
 
@@ -94,15 +94,15 @@ Cấu trúc trả về bắt buộc gồm 4 phần:
 [Bảng so sánh đa chiều (Comparison Table)]
 ```
 
-### 4.2 Định dạng Kế hoạch Bữa ăn (Meal Planning Response)
+### 4.2 Định dạng Rổ hàng Thực phẩm Tươi sống (Fresh Grocery Basket Response)
 
 Cấu trúc trả về bắt buộc gồm:
-- **Tên món chính & Số người ăn** (`Servings`).
+- **Tên combo thực phẩm & Số lượng người dùng** (`Servings`).
 - **Tổng chi phí ước tính & Số tiền tiết kiệm** (`TotalEstimatedCost`, `TotalSavedAmount`).
 - **Trạng thái ngân sách**: `[Trong ngân sách]` hoặc `⚠️ [Vượt ngân sách: +X.000 đ]`.
-- **Danh sách nguyên liệu định lượng chi tiết**: Gồm mã barcode, đơn vị, đơn giá thực tế, cờ khuyến mãi.
-- **Mẹo chế biến Cookpad**: 3-4 gạch đầu dòng bí quyết nấu ngon chuẩn vị.
-- **Các phương án mâm cơm mẫu**: 3 lựa chọn (Tiết kiệm, Cân bằng dinh dưỡng, Thịnh soạn).
+- **Danh sách sản phẩm định lượng chi tiết**: Gồm mã barcode, đơn vị, đơn giá thực tế, cờ khuyến mãi.
+- **Tiêu chuẩn chất lượng & Bảo quản**: Tiêu chuẩn an toàn VietGAP/MeatDeli và nhiệt độ lưu trữ.
+- **Các phương án combo mẫu**: Các lựa chọn (Tiết kiệm, Tiêu chuẩn, Tươi ngon chất lượng).
 
 ### 4.3 Định dạng Giám sát & Quản trị (Admin Ops Response)
 
@@ -176,7 +176,7 @@ flowchart LR
 
 ### Phía Khách hàng (User-Facing)
 - [x] Retail-first intent luôn ưu tiên hơn Meal planning khi câu hỏi chứa tên sản phẩm hoặc nhóm hàng tiêu dùng.
-- [x] Meal planning chỉ kích hoạt khi có từ khóa rõ ràng về món ăn / bữa cơm / công thức nấu / số người ăn.
+- [x] Fresh grocery basket chỉ kích hoạt khi có nhu cầu gom mua thịt cá, rau củ quả tươi sống.
 - [x] Cập nhật ngân sách tự động tính toán lại toàn bộ chi phí và gắn nhãn các lựa chọn vượt ngân sách.
 - [x] Đổi hoặc bỏ nguyên liệu duy trì tính toàn vẹn của ngữ cảnh hội thoại, không reset về ban đầu.
 - [x] Đề xuất sản phẩm luôn kèm phân khúc (Tier 1-4), chỉ số tiết kiệm và phân tích ưu / nhược điểm.

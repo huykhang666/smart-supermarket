@@ -1,28 +1,33 @@
 flowchart LR
-    subgraph DatabaseEntities["CÁC THỰC THỂ CSDL GỐC (DATABASE ENTITIES)"]
-        P["Products<br/>- ProductId, ProductName, Price, Unit, Barcode"]
-        C["Categories<br/>- CategoryId, CategoryName, Slug"]
-        B["InventoryBatches<br/>- BatchCode, Quantity, ExpiryDate"]
-        R["DiscountRules<br/>- DaysBeforeExpiry, DiscountPercent"]
-        O["OrderDetails<br/>- OrderId, ProductId, Quantity"]
+    subgraph DatabaseEntities["1. THỰC THỂ CSDL GỐC (POSTGRESQL ENTITIES)"]
+        P["Products<br/>- ProductId, ProductName, Price, Unit, Barcode, CategoryId"]
+        C["Categories<br/>- CategoryId, CategoryName, Slug (10 ngành hàng)"]
+        B["InventoryBatches<br/>- BatchCode, Quantity, ExpiryDate, Status"]
+        R["DiscountRules / Promotions<br/>- DaysBeforeExpiry, DiscountPercent, VoucherCode"]
+        O["Orders / OrderDetails<br/>- OrderId, ProductId, Quantity, UnitPrice"]
     end
 
-    subgraph ServiceMapping["LỚP MAPPING NGHIỆP VỤ (SERVICE DOMAIN RECORDS)"]
-        IQ["IngredientQuery<br/>- CategoryId (Bắt buộc)<br/>- Keyword<br/>- DefaultQty<br/>- ExcludeWord"]
-        PBS["ProductBatchSummary<br/>- TotalStock = Sum(Quantity)<br/>- MinExpiry = Min(ExpiryDate)<br/>- DaysLeft"]
+    subgraph ServiceMapping["2. LỚP MAPPING NGHIỆP VỤ (SERVICE DOMAIN RECORDS)"]
+        RPQ["RetailProductQuery<br/>- CategoryId (Gia dụng, Hóa phẩm...)<br/>- Keyword & Criteria (Durable, Cheap, Value)<br/>- MaxPrice (Ngân sách lọc)"]
+        IQ["IngredientQuery<br/>- CategoryId ẩm thực<br/>- Keyword món ăn & DefaultQty"]
+        PBS["ProductBatchSummary<br/>- TotalStock = Sum(Quantity)<br/>- MinExpiry = Min(ExpiryDate)<br/>- ShelfLifeStatus"]
         MBA["BasketCoOccurrence<br/>- Pair(ProductA, ProductB)<br/>- Confidence & Support"]
     end
 
-    subgraph OutputDTOs["ĐẦU RA CÔNG CỤ & CONTEXT AI (TOOL OUTPUT & PROMPTS)"]
+    subgraph OutputDTOs["3. ĐẦU RA CÔNG CỤ & CONTEXT AI (DTO & PROMPTS)"]
+        RPD["RetailProductItemDto<br/>- ProductId, ProductName, Price, Category<br/>- Tier: Budget / BestValue / Durable<br/>- Pros / Cons / NormalizedUnitPrice<br/>- InStock"]
         MID["MealIngredientItemDto<br/>- FinalPrice = RegularPrice * (1 - Discount)<br/>- IsPromotionOrNearExpiry"]
         MOD["MealOptionDto<br/>- OptionName, TotalEstimatedCost, Ingredients"]
-        CTX["Compact Prompt Context<br/>- Top 12 sản phẩm đại diện đưa vào LLM"]
+        CTX["Compact Prompt Context<br/>- Dữ liệu sản phẩm & phân khúc đưa vào LLM"]
     end
 
+    P & C --> RPQ
     P & C --> IQ
     B & R --> PBS
     O --> MBA
 
+    RPQ & PBS --> RPD
     IQ & PBS --> MID
     MID --> MOD
-    MID --> CTX
+    RPD --> CTX
+    MOD --> CTX

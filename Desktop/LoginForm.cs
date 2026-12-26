@@ -54,384 +54,183 @@ public class LoginForm : Form
 
     private void InitializeComponent()
     {
-        this.Text = "DangNhap - KATQ Smart Workstation";
-        this.Size = new Size(460, 660);
-        this.StartPosition = FormStartPosition.CenterScreen;
-        this.FormBorderStyle = FormBorderStyle.None;
-        this.BackColor = SkyBluePrimary;
+        Text = "KATQ Smart | Đăng nhập";
+        StartPosition = FormStartPosition.CenterScreen;
+        FormBorderStyle = FormBorderStyle.Sizable;
+        WindowState = FormWindowState.Maximized;
+        MinimumSize = new Size(760, 540);
+        AutoScaleMode = AutoScaleMode.Dpi;
+        BackColor = Color.White;
+        Font = new Font("Segoe UI", 10.5f);
+        var showcase = new LoginShowcase { Dock = DockStyle.Fill };
+        var right = new Panel { BackColor = Color.White, AutoScroll = true };
+        var form = new Panel { Size = new Size(420, 472), BackColor = Color.White };
+        right.Controls.Add(form);
 
-        // Custom Paint for Bright Sky Blue Gradient Background
-        this.Paint += (s, e) =>
+        void CenterForm()
         {
-            using var brush = new LinearGradientBrush(
-                this.ClientRectangle,
-                SkyBluePrimary,
-                SkyBlueGradientEnd,
-                90f);
-            e.Graphics.FillRectangle(brush, this.ClientRectangle);
+            int width = Math.Min(420, Math.Max(260, right.ClientSize.Width - 48));
+            form.Width = width;
+            form.Location = new Point(Math.Max(12, (right.ClientSize.Width - width) / 2),
+                                      Math.Max(12, (right.ClientSize.Height - form.Height) / 2));
+        }
+        right.Resize += (_, _) => CenterForm();
 
-            // Crisp 1px border
-            using var borderPen = new Pen(Color.FromArgb(120, 255, 255, 255), 1);
-            e.Graphics.DrawRectangle(borderPen, 0, 0, this.Width - 1, this.Height - 1);
-        };
-
-        // Enable Dragging Form
-        this.MouseDown += (s, e) =>
+        Label MakeLabel(string text, float size, FontStyle style, Color color, int y, int height)
         {
-            if (e.Button == MouseButtons.Left)
+            return new Label
             {
-                ReleaseCapture();
-                SendMessage(this.Handle, WM_NCLBUTTONDOWN, HT_CAPTION, 0);
-            }
-        };
-
-        // --- 1. Top Title Bar ---
-        pnlTitleBar = new Panel
+                Text = text, Font = new Font("Segoe UI", size, style), ForeColor = color,
+                Location = new Point(0, y), Height = height, Width = form.Width,
+                Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right,
+                TextAlign = ContentAlignment.MiddleLeft
+            };
+        }
+        var logo = new PictureBox
         {
-            Dock = DockStyle.Top,
-            Height = 40,
-            BackColor = TitleBarBlue
+            Location = new Point(-6, 0), Size = new Size(160, 62),
+            SizeMode = PictureBoxSizeMode.Zoom, BackColor = Color.White
         };
-        pnlTitleBar.MouseDown += (s, e) =>
-        {
-            if (e.Button == MouseButtons.Left)
-            {
-                ReleaseCapture();
-                SendMessage(this.Handle, WM_NCLBUTTONDOWN, HT_CAPTION, 0);
-            }
-        };
-
-        var picWindowIcon = new IconPictureBox
-        {
-            IconChar = IconChar.ShoppingBasket,
-            IconColor = Color.FromArgb(180, 240, 255),
-            IconSize = 20,
-            Size = new Size(20, 20),
-            Location = new Point(12, 10),
-            BackColor = Color.Transparent
-        };
-
-        lblTitle = new Label
-        {
-            Text = "DangNhap - KATQ Smart Workstation",
-            Font = new Font("Segoe UI", 9.5f, FontStyle.Bold),
-            ForeColor = Color.White,
-            BackColor = Color.Transparent,
-            AutoSize = true,
-            Location = new Point(38, 10)
-        };
-
-        btnClose = new IconButton
-        {
-            IconChar = IconChar.Times,
-            IconColor = Color.White,
-            IconSize = 16,
-            Size = new Size(38, 40),
-            FlatStyle = FlatStyle.Flat,
-            Dock = DockStyle.Right,
-            Cursor = Cursors.Hand
-        };
-        btnClose.FlatAppearance.BorderSize = 0;
-        btnClose.Click += (s, e) => Application.Exit();
-
-        btnMinimize = new IconButton
-        {
-            IconChar = IconChar.Minus,
-            IconColor = Color.White,
-            IconSize = 16,
-            Size = new Size(38, 40),
-            FlatStyle = FlatStyle.Flat,
-            Dock = DockStyle.Right,
-            Cursor = Cursors.Hand
-        };
-        btnMinimize.FlatAppearance.BorderSize = 0;
-        btnMinimize.Click += (s, e) => this.WindowState = FormWindowState.Minimized;
-
-        pnlTitleBar.Controls.Add(lblTitle);
-        pnlTitleBar.Controls.Add(picWindowIcon);
-        pnlTitleBar.Controls.Add(btnMinimize);
-        pnlTitleBar.Controls.Add(btnClose);
-
-        // --- 2. Top Header Container Card (X = 30, Width = 400, Height = 215) ---
-        pnlHeaderCard = new Panel
-        {
-            Size = new Size(400, 215),
-            Location = new Point(30, 52),
-            BackColor = CardGlassBg // Translucent white glass card container
-        };
-        pnlHeaderCard.Resize += (s, e) =>
-        {
-            if (pnlHeaderCard.Width > 0 && pnlHeaderCard.Height > 0)
-            {
-                using var path = GetRoundedPath(pnlHeaderCard.ClientRectangle, 12);
-                pnlHeaderCard.Region = new Region(path);
-            }
-        };
-        pnlHeaderCard.Paint += (s, e) =>
-        {
-            e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
-            // Subtle glass border
-            using var glassPen = new Pen(Color.FromArgb(120, 255, 255, 255), 1.5f);
-            using var borderPath = GetRoundedPath(new Rectangle(0, 0, pnlHeaderCard.Width - 1, pnlHeaderCard.Height - 1), 12);
-            e.Graphics.DrawPath(glassPen, borderPath);
-
-            // Green dot status indicator
-            using var badgeBrush = new SolidBrush(Color.FromArgb(16, 185, 129));
-            e.Graphics.FillEllipse(badgeBrush, 20, 16, 10, 10);
-        };
-
-        var lblSystemTag = new Label
-        {
-            Text = "HỆ THỐNG POS & BÁN LẺ",
-            Font = new Font("Segoe UI", 9f, FontStyle.Bold),
-            ForeColor = Color.White,
-            BackColor = Color.Transparent,
-            AutoSize = true,
-            Location = new Point(36, 13)
-        };
-
-        var lblSystemId = new Label
-        {
-            Text = "ID: ST-0428",
-            Font = new Font("Segoe UI", 9f, FontStyle.Bold),
-            ForeColor = Color.FromArgb(180, 230, 255),
-            BackColor = Color.Transparent,
-            AutoSize = true,
-            Location = new Point(310, 13)
-        };
-
-        // White Inner Logo Card (Width = 376, Height = 158)
-        pnlLogoBox = new Panel
-        {
-            Size = new Size(376, 158),
-            Location = new Point(12, 42),
-            BackColor = Color.White
-        };
-        pnlLogoBox.Resize += (s, e) =>
-        {
-            if (pnlLogoBox.Width > 0 && pnlLogoBox.Height > 0)
-            {
-                using var path = GetRoundedPath(pnlLogoBox.ClientRectangle, 10);
-                pnlLogoBox.Region = new Region(path);
-            }
-        };
-        var picLogo = new PictureBox
-        {
-            Dock = DockStyle.Fill,
-            SizeMode = PictureBoxSizeMode.Zoom,
-            BackColor = Color.White
-        };
-
         try
         {
             string logoPath = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Assets", "logo_katq.png");
             if (System.IO.File.Exists(logoPath))
             {
-                picLogo.Image = Image.FromFile(logoPath);
+                using var original = Image.FromFile(logoPath);
+                logo.Image = new Bitmap(original);
+                logo.Disposed += (_, _) => logo.Image?.Dispose();
             }
         }
         catch { }
+        form.Controls.Add(logo);
+        form.Controls.Add(MakeLabel("Đăng nhập", 26, FontStyle.Bold, NavyBrand, 68, 48));
+        form.Controls.Add(MakeLabel("Truy cập hệ thống KATQ Smart của bạn.", 11, FontStyle.Regular,
+            Color.FromArgb(77, 99, 121), 118, 30));
 
-        pnlLogoBox.Controls.Add(picLogo);
+        var userLabel = MakeLabel("Tên đăng nhập", 10.5f, FontStyle.Bold, NavyBrand, 160, 25);
+        var passLabel = MakeLabel("Mật khẩu", 10.5f, FontStyle.Bold, NavyBrand, 242, 25);
+        lblUsername = userLabel;
+        lblPassword = passLabel;
 
-        pnlHeaderCard.Controls.Add(lblSystemTag);
-        pnlHeaderCard.Controls.Add(lblSystemId);
-        pnlHeaderCard.Controls.Add(pnlLogoBox);
-
-        // Set Rounded Regions initially
-        using (var pathCard = GetRoundedPath(pnlHeaderCard.ClientRectangle, 12))
-            pnlHeaderCard.Region = new Region(pathCard);
-
-        using (var pathBox = GetRoundedPath(pnlLogoBox.ClientRectangle, 10))
-            pnlLogoBox.Region = new Region(pathBox);
-
-        // --- 3. Username Input Row (EMPTY by default) ---
-        lblUsername = new Label
+        Panel MakeField(int y)
         {
-            Text = "Tên đăng nhập:",
-            Font = new Font("Segoe UI", 10.5f, FontStyle.Bold),
-            ForeColor = Color.White,
-            BackColor = Color.Transparent,
-            AutoSize = true,
-            Location = new Point(30, 288)
-        };
-
+            var box = new Panel
+            {
+                Location = new Point(0, y), Size = new Size(form.Width, 44),
+                Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right,
+                BackColor = Color.FromArgb(248, 251, 255), BorderStyle = BorderStyle.FixedSingle
+            };
+            return box;
+        }
+        var userBox = MakeField(188);
+        pnlPasswordBox = MakeField(270);
         txtUsername = new TextBox
         {
-            Text = "",
-            Font = new Font("Segoe UI", 11f),
-            ForeColor = Color.FromArgb(20, 30, 40),
-            Size = new Size(240, 36),
-            Location = new Point(190, 283),
-            BorderStyle = BorderStyle.FixedSingle,
-            BackColor = Color.White,
-            TextAlign = HorizontalAlignment.Center
+            BorderStyle = BorderStyle.None, Font = new Font("Segoe UI", 12),
+            BackColor = Color.FromArgb(248, 251, 255), ForeColor = NavyBrand,
+            PlaceholderText = "Nhập tên đăng nhập", TabIndex = 0
         };
-
-        // --- 4. Password Input Row with Integrated Eye Toggle Button (EMPTY by default) ---
-        lblPassword = new Label
-        {
-            Text = "Mật khẩu:",
-            Font = new Font("Segoe UI", 10.5f, FontStyle.Bold),
-            ForeColor = Color.White,
-            BackColor = Color.Transparent,
-            AutoSize = true,
-            Location = new Point(30, 340)
-        };
-
-        pnlPasswordBox = new Panel
-        {
-            Size = new Size(240, 36),
-            Location = new Point(190, 335),
-            BackColor = Color.White,
-            BorderStyle = BorderStyle.FixedSingle
-        };
-
         txtPassword = new TextBox
         {
-            Text = "",
-            Font = new Font("Segoe UI", 11f),
-            ForeColor = Color.FromArgb(20, 30, 40),
-            PasswordChar = '•',
-            Size = new Size(200, 28),
-            Location = new Point(3, 4),
-            BorderStyle = BorderStyle.None,
-            BackColor = Color.White,
-            TextAlign = HorizontalAlignment.Center
+            BorderStyle = BorderStyle.None, Font = new Font("Segoe UI", 12),
+            BackColor = Color.FromArgb(248, 251, 255), ForeColor = NavyBrand,
+            PlaceholderText = "Nhập mật khẩu", PasswordChar = '•', TabIndex = 1
         };
-
         btnTogglePassword = new IconButton
         {
-            IconChar = IconChar.Eye,
-            IconColor = Color.FromArgb(120, 130, 140),
-            IconSize = 18,
-            Size = new Size(30, 30),
-            Location = new Point(206, 2),
-            FlatStyle = FlatStyle.Flat,
-            BackColor = Color.White,
-            Cursor = Cursors.Hand
+            IconChar = IconChar.Eye, IconColor = Color.FromArgb(76, 104, 130), IconSize = 18,
+            FlatStyle = FlatStyle.Flat, BackColor = Color.FromArgb(248, 251, 255),
+            Cursor = Cursors.Hand, Size = new Size(36, 36), TabStop = false
         };
         btnTogglePassword.FlatAppearance.BorderSize = 0;
-        btnTogglePassword.Click += (s, e) =>
+        btnTogglePassword.Click += (_, _) =>
         {
-            if (txtPassword.PasswordChar == '•')
-            {
-                txtPassword.PasswordChar = '\0';
-                btnTogglePassword.IconChar = IconChar.EyeSlash;
-            }
-            else
-            {
-                txtPassword.PasswordChar = '•';
-                btnTogglePassword.IconChar = IconChar.Eye;
-            }
+            bool show = txtPassword.PasswordChar != '\0';
+            txtPassword.PasswordChar = show ? '\0' : '•';
+            btnTogglePassword.IconChar = show ? IconChar.EyeSlash : IconChar.Eye;
         };
-
+        void SizeFields()
+        {
+            int userHeight = txtUsername.PreferredHeight;
+            int passHeight = txtPassword.PreferredHeight;
+            txtUsername.Bounds = new Rectangle(12, Math.Max(2, (userBox.ClientSize.Height - userHeight) / 2),
+                Math.Max(20, userBox.ClientSize.Width - 24), userHeight);
+            txtPassword.Bounds = new Rectangle(12, Math.Max(2, (pnlPasswordBox.ClientSize.Height - passHeight) / 2),
+                Math.Max(20, pnlPasswordBox.ClientSize.Width - 58), passHeight);
+            btnTogglePassword.Location = new Point(pnlPasswordBox.ClientSize.Width - 40, 3);
+        }
+        userBox.Controls.Add(txtUsername);
         pnlPasswordBox.Controls.Add(txtPassword);
         pnlPasswordBox.Controls.Add(btnTogglePassword);
+        userBox.Resize += (_, _) => SizeFields();
+        pnlPasswordBox.Resize += (_, _) => SizeFields();
 
-        // --- 5. Checkbox & Forgot Link ---
         chkRemember = new CheckBox
         {
-            Text = "Ghi nhớ",
-            Checked = true,
-            Font = new Font("Segoe UI", 9.5f, FontStyle.Bold),
-            ForeColor = Color.White,
-            BackColor = Color.Transparent,
-            AutoSize = true,
-            Location = new Point(190, 383)
+            Text = "Ghi nhớ", Checked = true, AutoSize = true, Location = new Point(0, 325),
+            ForeColor = NavyBrand, BackColor = Color.White
         };
-
         lblForgotPassword = new Label
         {
-            Text = "Quên mật khẩu?",
-            Font = new Font("Segoe UI", 9.5f, FontStyle.Underline),
-            ForeColor = Color.FromArgb(220, 245, 255),
-            BackColor = Color.Transparent,
-            AutoSize = true,
-            Location = new Point(310, 383),
-            Cursor = Cursors.Hand
+            Text = "Quên mật khẩu?", AutoSize = true, Font = new Font("Segoe UI", 10, FontStyle.Underline),
+            ForeColor = Color.FromArgb(0, 105, 188), Cursor = Cursors.Hand,
+            Anchor = AnchorStyles.Top | AnchorStyles.Right
         };
-        lblForgotPassword.Click += (s, e) => AntdUI.Message.info(this, "Vui lòng liên hệ bộ phận Kỹ Thuật Admin để reset mật khẩu.");
+        void PositionForgot() => lblForgotPassword.Location = new Point(form.ClientSize.Width - lblForgotPassword.PreferredWidth, 325);
+        form.Resize += (_, _) => PositionForgot();
+        PositionForgot();
+        lblForgotPassword.Click += (_, _) => AntdUI.Message.info(this, "Vui lòng liên hệ quản trị viên để đặt lại mật khẩu.");
 
-        // --- 6. Action Buttons ---
         btnLogin = new Button
         {
-            Text = "↪  Đăng Nhập",
-            Font = new Font("Segoe UI", 12f, FontStyle.Bold),
-            ForeColor = Color.FromArgb(0, 90, 200),
-            BackColor = Color.White,
-            FlatStyle = FlatStyle.Flat,
-            Size = new Size(400, 48),
-            Location = new Point(30, 425),
-            Cursor = Cursors.Hand
+            Text = "Đăng nhập", Font = new Font("Segoe UI", 12, FontStyle.Bold),
+            ForeColor = Color.White, BackColor = Color.FromArgb(0, 113, 205),
+            FlatStyle = FlatStyle.Flat, Cursor = Cursors.Hand,
+            Location = new Point(0, 365), Size = new Size(form.Width, 46),
+            Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
         };
         btnLogin.FlatAppearance.BorderSize = 0;
+        btnLogin.FlatAppearance.MouseOverBackColor = Color.FromArgb(0, 94, 178);
         btnLogin.Click += BtnLogin_Click;
-
         btnRegister = new Button
         {
-            Text = "Đăng Ký / Phân Quyền Mới",
-            Font = new Font("Segoe UI", 10.5f, FontStyle.Bold),
-            ForeColor = Color.White,
-            BackColor = CardGlassBg,
-            FlatStyle = FlatStyle.Flat,
-            Size = new Size(400, 44),
-            Location = new Point(30, 485),
-            Cursor = Cursors.Hand
+            Text = "Đăng ký / Phân quyền mới", Font = new Font("Segoe UI", 10.5f, FontStyle.Bold),
+            ForeColor = Color.FromArgb(0, 96, 174), BackColor = Color.FromArgb(237, 247, 255),
+            FlatStyle = FlatStyle.Flat, Cursor = Cursors.Hand,
+            Location = new Point(0, 420), Size = new Size(form.Width, 40),
+            Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
         };
-        btnRegister.FlatAppearance.BorderSize = 1;
-        btnRegister.FlatAppearance.BorderColor = Color.FromArgb(180, 235, 255);
-        btnRegister.MouseEnter += (s, e) => btnRegister.BackColor = Color.FromArgb(70, 255, 255, 255);
-        btnRegister.MouseLeave += (s, e) => btnRegister.BackColor = CardGlassBg;
-        btnRegister.Click += (s, e) => AntdUI.Message.info(this, "Chức năng đăng ký tài khoản mới yêu cầu quyền Admin.");
-
-        // --- 7. Footer Bar ---
-        pnlFooter = new Panel
+        btnRegister.FlatAppearance.BorderColor = Color.FromArgb(185, 219, 244);
+        btnRegister.Click += (_, _) => AntdUI.Message.info(this, "Vui lòng liên hệ quản trị viên để cấp tài khoản.");
+        form.Controls.AddRange(new Control[] { userLabel, userBox, passLabel, pnlPasswordBox,
+            chkRemember, lblForgotPassword, btnLogin, btnRegister });
+        void PositionCard()
         {
-            Dock = DockStyle.Bottom,
-            Height = 36,
-            BackColor = FooterBlue
-        };
-
-        lblFooterStatus = new Label
-        {
-            Text = "🟢 Máy chủ POS: Sẵn sàng kết nối",
-            Font = new Font("Segoe UI", 8.5f, FontStyle.Bold),
-            ForeColor = Color.FromArgb(200, 240, 255),
-            BackColor = Color.Transparent,
-            AutoSize = true,
-            Location = new Point(15, 9)
-        };
-
-        lblFooterVersion = new Label
-        {
-            Text = "v2.5.0 - KATQ Sky Edition",
-            Font = new Font("Segoe UI", 8.5f, FontStyle.Regular),
-            ForeColor = Color.FromArgb(170, 215, 255),
-            BackColor = Color.Transparent,
-            AutoSize = true,
-            Location = new Point(285, 9)
-        };
-
-        pnlFooter.Controls.Add(lblFooterStatus);
-        pnlFooter.Controls.Add(lblFooterVersion);
-
-        // Add Controls to Form
-        this.Controls.Add(pnlFooter);
-        this.Controls.Add(pnlHeaderCard);
-        this.Controls.Add(lblUsername);
-        this.Controls.Add(txtUsername);
-        this.Controls.Add(lblPassword);
-        this.Controls.Add(pnlPasswordBox);
-        this.Controls.Add(chkRemember);
-        this.Controls.Add(lblForgotPassword);
-        this.Controls.Add(btnLogin);
-        this.Controls.Add(btnRegister);
-        this.Controls.Add(pnlTitleBar);
-
-        this.AcceptButton = btnLogin;
+            int width = Math.Min(510, Math.Max(350, (int)(ClientSize.Width * .36)));
+            int height = Math.Min(540, Math.Max(300, ClientSize.Height - 36));
+            int gap = Math.Max(18, (int)(ClientSize.Width * .055));
+            right.Bounds = new Rectangle(Math.Max(0, ClientSize.Width - width - gap),
+                Math.Max(0, (ClientSize.Height - height) / 2), width, height);
+            if (right.Width > 20 && right.Height > 20)
+            {
+                using var path = GetRoundedPath(right.ClientRectangle, 16);
+                var previous = right.Region;
+                right.Region = new Region(path);
+                previous?.Dispose();
+            }
+            CenterForm();
+            right.Invalidate();
+        }
+        Controls.Add(showcase);
+        Controls.Add(right);
+        right.BringToFront();
+        Resize += (_, _) => PositionCard();
+        PositionCard();
+        CenterForm();
+        SizeFields();
+        AcceptButton = btnLogin;
+        Shown += (_, _) => txtUsername.Focus();
     }
-
     private async void BtnLogin_Click(object? sender, EventArgs e)
     {
         string username = txtUsername.Text.Trim();

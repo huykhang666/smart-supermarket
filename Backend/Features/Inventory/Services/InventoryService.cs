@@ -59,6 +59,11 @@ public class InventoryService : IInventoryService
             if (quantityAfter < 0)
                 throw new InvalidOperationException("Số lượng tồn kho sau khi điều chỉnh không thể âm.");
 
+            await BatchAllocationService.EnsureOpeningBatchAsync(_dbContext, productId, branchId, quantityBefore);
+            if (quantityChange < 0)
+                await BatchAllocationService.DeductAsync(_dbContext, productId, branchId, checked(-quantityChange));
+            else
+                BatchAllocationService.AddBatch(_dbContext, productId, branchId, quantityChange, null, "ADJ");
             inventory.QuantityOnHand = quantityAfter;
             inventory.LastUpdated = DateTime.UtcNow;
 
@@ -100,6 +105,8 @@ public class InventoryService : IInventoryService
                         ?? new Domain.Entities.Inventory { ProductId = productId, BranchId = branchId, QuantityOnHand = 0 };
 
         int quantityBefore = inventory.QuantityOnHand;
+        await BatchAllocationService.EnsureOpeningBatchAsync(_dbContext, productId, branchId, quantityBefore);
+        BatchAllocationService.AddBatch(_dbContext, productId, branchId, quantity, expiryDate, $"IMP-{receiptId}");
         inventory.QuantityOnHand += quantity;
         inventory.LastUpdated = DateTime.UtcNow;
 
@@ -131,44 +138,17 @@ public class InventoryService : IInventoryService
         if (inventory == null || inventory.QuantityOnHand < quantity)
             throw new InvalidOperationException("Kho không đủ số lượng xuất hàng.");
 
-        // FEFO Logic
-        var activeBatches = await _dbContext.StockHistories
-            .Where(sh => sh.ProductId == productId && sh.BranchId == branchId 
-                      && sh.ChangeType == StockChangeType.Import 
-                      && (!sh.ExpiryDate.HasValue || sh.ExpiryDate > DateOnly.FromDateTime(DateTime.UtcNow)))
-            .OrderBy(sh => sh.ExpiryDate) // FEFO
-            .ThenBy(sh => sh.CreatedAt)   // FIFO fallback
-            .ToListAsync();
-
-        int quantityToDeduct = quantity;
-        int currentTotalStock = inventory.QuantityOnHand;
-
-        foreach (var batch in activeBatches)
+        await BatchAllocationService.EnsureOpeningBatchAsync(_dbContext, productId, branchId, inventory.QuantityOnHand);
+        await BatchAllocationService.AllocateAsync(_dbContext,
+            new[] { new OrderDetail { ProductId = productId, Quantity = quantity, ConversionRate = 1 } },
+            branchId, CancellationToken.None, recordAllocation: false);
+        await _inventoryRepository.AddStockHistoryAsync(new StockHistory
         {
-            if (quantityToDeduct == 0) break;
-
-            // In a real scenario, we'd track "RemainingQuantity" per batch. 
-            // For this implementation, we deduct directly from the overall inventory 
-            // and record the deduction, assuming we just log which batch was theoretically used.
-            int deductFromBatch = Math.Min(quantityToDeduct, batch.QuantityChange); // Approximated
-            quantityToDeduct -= deductFromBatch;
-
-            var history = new StockHistory
-            {
-                ProductId = productId,
-                BranchId = branchId,
-                ChangeType = StockChangeType.Sale,
-                QuantityChange = -deductFromBatch,
-                QuantityBefore = currentTotalStock,
-                QuantityAfter = currentTotalStock - deductFromBatch,
-                ReferenceId = orderId,
-                Note = $"Xuất bán từ lô nhập {batch.StockHistoryId} (FEFO)",
-                CreatedByUserId = userId
-            };
-
-            currentTotalStock -= deductFromBatch;
-            await _inventoryRepository.AddStockHistoryAsync(history);
-        }
+            ProductId = productId, BranchId = branchId, ChangeType = StockChangeType.Sale,
+            QuantityChange = -quantity, QuantityBefore = inventory.QuantityOnHand,
+            QuantityAfter = inventory.QuantityOnHand - quantity, ReferenceId = orderId,
+            Note = "Xuất bán theo hạn sử dụng", CreatedByUserId = userId
+        });
 
         inventory.QuantityOnHand -= quantity;
         inventory.LastUpdated = DateTime.UtcNow;

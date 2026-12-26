@@ -81,15 +81,15 @@ public class BudgetAgent : BaseAgent
         // Đưa ra gợi ý phân khúc theo ngân sách
         if (targetBudget <= 50000m)
         {
-            sb.AppendLine("\n*Gợi ý phân khúc Tiết kiệm*: Bạn nên ưu tiên mâm cơm bình dân đủ chất như Trứng chiên + Rau muống luộc dầm sấu.");
+            sb.AppendLine("\n*Gợi ý phân khúc Tiết kiệm*: Với ngân sách này, bạn có thể ưu tiên các combo đồ dùng mini, đồ tiêu dùng thiết yếu hoặc các sản phẩm thực phẩm ăn liền/rau củ quả bình dân.");
         }
         else if (targetBudget <= 200000m)
         {
-            sb.AppendLine("\n*Gợi ý phân khúc Gia đình Tiêu chuẩn*: Ngân sách rất thích hợp cho mâm cơm ấm cúng gồm Thịt kho tàu + Canh rau + Trứng.");
+            sb.AppendLine("\n*Gợi ý phân khúc Tiêu chuẩn*: Ngân sách phù hợp cho giỏ hàng nhu yếu phẩm gia đình (nước rửa chén, giấy vệ sinh, hóa phẩm can to) hoặc combo thực phẩm tươi sống sạch chuẩn VietGAP.");
         }
         else
         {
-            sb.AppendLine("\n*Gợi ý phân khúc Thịnh soạn*: Ngân sách thoải mái để bạn cùng gia đình thưởng thức các món lẩu bò nấm hoặc lẩu thái hải sản hấp dẫn.");
+            sb.AppendLine("\n*Gợi ý phân khúc Cao cấp / Thiết bị*: Ngân sách thoải mái để chọn các thiết bị gia dụng bền bỉ (nồi cơm, chảo chống dính cao cấp) hoặc rổ hàng thực phẩm tươi sống đa dạng.");
         }
 
         SetMemory(context, "LastBudgetEvaluation", evaluation);

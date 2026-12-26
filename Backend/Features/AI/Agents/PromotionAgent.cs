@@ -51,7 +51,7 @@ public class PromotionAgent : BaseAgent
         var vouchers = vouchersTask.Result.Data ?? new List<Promotion>();
         var flashSales = flashSalesTask.Result.Data ?? new List<NearExpiryBatchDto>();
 
-        // 2. Tính toán chiết khấu cho các sản phẩm trong mâm cơm (nếu có)
+        // 2. Tính toán chiết khấu cho các sản phẩm trong giỏ hàng / rổ hàng (nếu có)
         var lastMeal = GetMemory<MealPlanChatResponse>(context, "LastMealPlan");
         var items = lastMeal?.Ingredients ?? new List<MealIngredientItemDto>();
         decimal calculatedDiscount = 0m;
@@ -96,7 +96,7 @@ public class PromotionAgent : BaseAgent
 
         if (calculatedDiscount > 0)
         {
-            sb.AppendLine($"\n*Mẹo tiết kiệm*: Khi mua mâm cơm hôm nay, bạn sẽ tiết kiệm được **{calculatedDiscount:N0} đ** nhờ kết hợp Flash Sale và voucher!");
+            sb.AppendLine($"\n*Mẹo tiết kiệm*: Khi mua các sản phẩm hôm nay, bạn sẽ tiết kiệm được **{calculatedDiscount:N0} đ** nhờ kết hợp Flash Sale và voucher!");
         }
 
         var resultData = new

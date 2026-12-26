@@ -6,8 +6,7 @@ using System.IO;
 namespace SmartSupermarket.Backend.Infrastructure.Persistence;
 
 /// <summary>
-/// Design-time factory for EF Core CLI migrations targeting PostgreSQL.
-/// This ensures 'dotnet ef migrations add' uses Npgsql provider instead of InMemory.
+/// Design-time factory for SQL Server migrations.
 /// </summary>
 public class DesignTimeDbContextFactory : IDesignTimeDbContextFactory<AppDbContext>
 {
@@ -28,11 +27,11 @@ public class DesignTimeDbContextFactory : IDesignTimeDbContextFactory<AppDbConte
             .AddJsonFile("appsettings.Development.json", optional: true)
             .Build();
 
-        var connectionString = configuration.GetConnectionString("DefaultConnection") 
-            ?? "Host=localhost;Port=5432;Database=AISupermarketDB;Username=postgres;Password=YourPassword123!";
+        var connectionString = configuration.GetConnectionString("SqlServerConnection")
+            ?? @"Server=(localdb)\MSSQLLocalDB;Database=SmartSupermarketSqlServer;Integrated Security=true;TrustServerCertificate=true";
 
         var builder = new DbContextOptionsBuilder<AppDbContext>();
-        builder.UseNpgsql(connectionString);
+        builder.UseSqlServer(connectionString);
 
         return new AppDbContext(builder.Options);
     }

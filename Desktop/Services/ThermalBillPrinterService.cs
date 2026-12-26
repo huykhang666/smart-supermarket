@@ -12,7 +12,7 @@ public class ThermalBillPrinterService
 {
     public static void PrintOrPreview(InvoicePrintModel model, bool directPrint = false, string printerName = "")
     {
-        var pd = new PrintDocument();
+        using var pd = new PrintDocument();
         pd.DocumentName = $"Bill_{model.OrderCode}";
 
         if (!string.IsNullOrEmpty(printerName))
@@ -22,7 +22,9 @@ public class ThermalBillPrinterService
 
         // Khổ K80: Rộng ~80mm (tương đương 315/100 inch hay ~80mm), chiều dài tự co giãn theo nội dung
         int paperWidth = 314; // ~80mm
-        pd.DefaultPageSettings.PaperSize = new PaperSize("K80_80mm", paperWidth, 2000);
+        // Size the roll preview to the receipt instead of a fixed 20-inch page.
+        int receiptHeight = 410 + model.Items.Sum(item => 24 + 15 * Math.Max(1, (item.ProductName.Length + 34) / 35));
+        pd.DefaultPageSettings.PaperSize = new PaperSize("K80_80mm", paperWidth, receiptHeight);
         pd.DefaultPageSettings.Margins = new Margins(10, 10, 15, 20);
 
         pd.PrintPage += (sender, e) =>
@@ -37,14 +39,16 @@ public class ThermalBillPrinterService
         }
         else
         {
-            var previewDlg = new PrintPreviewDialog
+            using var previewDlg = new PrintPreviewDialog
             {
                 Document = pd,
-                Width = 480,
-                Height = 720,
+                Width = 850,
+                Height = 780,
                 StartPosition = FormStartPosition.CenterParent,
                 Text = $"Xem Trước Hóa Đơn Nhiệt K80 - {model.OrderCode}"
             };
+            previewDlg.PrintPreviewControl.AutoZoom = false;
+            previewDlg.PrintPreviewControl.Zoom = 2.0;
             previewDlg.ShowDialog();
         }
     }
@@ -68,7 +72,7 @@ public class ThermalBillPrinterService
         var leftFormat = new StringFormat { Alignment = StringAlignment.Near };
 
         // 1. Header Siêu Thị
-        g.DrawString("SMART SUPERMARKET", fontStore, brush, new RectangleF(left, y, width, 22), centerFormat);
+        g.DrawString("KATQ Smart", fontStore, brush, new RectangleF(left, y, width, 22), centerFormat);
         y += 24;
         g.DrawString(model.BranchName, fontHeader, brush, new RectangleF(left, y, width, 18), centerFormat);
         y += 18;
@@ -103,13 +107,8 @@ public class ThermalBillPrinterService
 
         // 3. Tiêu đề Cột
         // Layout: [Tên SP / Đơn giá] [SL] [Thành tiền]
-        float colQtyWidth = 35;
-        float colTotalWidth = 85;
-        float colNameWidth = width - colQtyWidth - colTotalWidth;
-
         g.DrawString("TÊN HÀNG", fontBold, brush, left, y);
-        g.DrawString("SL", fontBold, brush, new RectangleF(left + colNameWidth, y, colQtyWidth, 18), rightFormat);
-        g.DrawString("T.TIỀN", fontBold, brush, new RectangleF(left + width - colTotalWidth, y, colTotalWidth, 18), rightFormat);
+        g.DrawString("T.TIỀN", fontBold, brush, new RectangleF(left, y, width, 18), rightFormat);
         y += 18;
 
         g.DrawLine(penDashed, left, y, left + width, y);
@@ -118,18 +117,14 @@ public class ThermalBillPrinterService
         // 4. Danh sách Mặt Hàng
         foreach (var item in model.Items)
         {
-            // Dòng 1: Tên món
-            var nameRect = new RectangleF(left, y, colNameWidth - 4, 34);
+            // Give long product names the full receipt width.
+            var nameSize = g.MeasureString(item.ProductName, fontRegular, width);
+            var nameRect = new RectangleF(left, y, width, nameSize.Height + 4);
             g.DrawString(item.ProductName, fontRegular, brush, nameRect, leftFormat);
-
-            // Cột SL và Thành tiền căn ngang với tên món
-            g.DrawString(item.Quantity.ToString(), fontBold, brush, new RectangleF(left + colNameWidth, y, colQtyWidth, 18), rightFormat);
-            g.DrawString($"{item.SubTotal:N0}đ", fontBold, brush, new RectangleF(left + width - colTotalWidth, y, colTotalWidth, 18), rightFormat);
-
-            // Dòng phụ: Đơn giá x SL
-            y += 17;
+            y += nameSize.Height + 4;
             g.DrawString($"  {item.Quantity} x {item.UnitPrice:N0}đ", fontSmall, brush, left, y);
-            y += 16;
+            g.DrawString($"{item.SubTotal:N0}đ", fontBold, brush, new RectangleF(left, y, width, 18), rightFormat);
+            y += 20;
         }
 
         g.DrawLine(penDashed, left, y, left + width, y);

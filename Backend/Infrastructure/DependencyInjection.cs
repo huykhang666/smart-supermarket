@@ -28,10 +28,10 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
     {
-        // Runtime uses the configured PostgreSQL database, matching appsettings and migrations.
-        var connectionString = configuration.GetConnectionString("DefaultConnection");
+        var connectionString = configuration.GetConnectionString("SqlServerConnection")
+            ?? @"Server=(localdb)\MSSQLLocalDB;Database=SmartSupermarketSqlServer;Integrated Security=true;TrustServerCertificate=true";
         services.AddDbContext<AppDbContext>(options =>
-            options.UseNpgsql(connectionString));
+            options.UseSqlServer(connectionString));
 
         // Register Security Services & JWT Authentication / Authorization
         services.AddJwtAuthentication(configuration);

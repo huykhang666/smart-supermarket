@@ -6,7 +6,7 @@
 
 - **Tên Agent**: `[Tên Agent, ví dụ: AiNutritionistAgent]`
 - **Mã định danh (Identifier)**: `[ai-nutritionist-v1]`
-- **Vai trò chính (Role)**: `[Chuyên gia tư vấn chế độ dinh dưỡng, calo và khẩu phần ăn lành mạnh]`
+- **Vai trò chính (Role)**: `[Chuyên gia tư vấn quy chuẩn thực phẩm tươi sống và chất lượng hàng hóa siêu thị]`
 - **Mô hình AI phụ trách**: `Gemini 2.5 Flash / Rule-based Fallback`
 - **Scope / Giới hạn quyền hạn**: `Chỉ đọc danh mục sản phẩm, tính toán calo và dinh dưỡng; không trực tiếp sửa đơn hàng hay trừ tồn kho.`
 

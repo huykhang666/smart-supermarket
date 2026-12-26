@@ -106,7 +106,7 @@ public class AgentOrchestrator : IAgentOrchestrator
                 SourceProvider = _llmGateway.ActiveProvider
             };
 
-            // Nếu là MealPlanning, đính kèm các thẻ mâm cơm mẫu chuẩn Cookpad
+            // Nếu là MealPlanning, đính kèm các thẻ combo sản phẩm mẫu siêu thị
             if (response.HasMealSuggestion)
             {
                 AttachDefaultMealOptionCards(response, context);

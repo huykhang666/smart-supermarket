@@ -75,7 +75,7 @@ public partial class Form1 : Form
 
     private void BuildCustomLayout()
     {
-        Text = "SMART SUPERMARKET - DESKTOP POS DEMO (QUÉT MÃ VẠCH SẢN PHẨM)";
+        Text = "KATQ Smart - DESKTOP POS DEMO (QUÉT MÃ VẠCH SẢN PHẨM)";
         Size = new Size(1280, 800);
         StartPosition = FormStartPosition.CenterScreen;
         BackColor = Color.FromArgb(245, 247, 250);
@@ -89,7 +89,7 @@ public partial class Form1 : Form
         };
         var lblTitle = new Label
         {
-            Text = "🛒 SMART SUPERMARKET POS — MÔ PHỎNG QUÉT MÃ VẠCH TÍNH TIỀN",
+            Text = "🛒 KATQ Smart POS — MÔ PHỎNG QUÉT MÃ VẠCH TÍNH TIỀN",
             Font = new Font("Segoe UI", 16, FontStyle.Bold),
             ForeColor = Color.White,
             AutoSize = true,

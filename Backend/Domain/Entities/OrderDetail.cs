@@ -10,6 +10,7 @@ public class OrderDetail
     public decimal SubTotal { get; set; }
     public int ConversionRate { get; set; } = 1;
     public string? UnitName { get; set; }
+    public List<OrderBatchAllocation> BatchAllocations { get; set; } = new();
 
     public Order Order { get; set; } = null!;
     public Product Product { get; set; } = null!;

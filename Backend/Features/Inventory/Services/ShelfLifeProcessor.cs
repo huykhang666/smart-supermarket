@@ -28,11 +28,14 @@ public class ShelfLifeProcessor : IShelfLifeProcessor
         ShelfLifeScanRequest request, 
         CancellationToken cancellationToken = default)
     {
+        await using var transaction = !request.DryRun && _dbContext.Database.IsRelational()
+            ? await _dbContext.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable, cancellationToken)
+            : null;
         _logger.LogInformation("-- Quét dữ liệu ---(FlashSale: {IsFlash}, DryRun: {DryRun})", 
             request.IsEveningFlashSale, request.DryRun);
 
         var now = DateTime.UtcNow;
-        var today = now.Date;
+        var today = now.AddHours(7).Date;
 
         var response = new ShelfLifeScanResponse
         {
@@ -42,11 +45,11 @@ public class ShelfLifeProcessor : IShelfLifeProcessor
         };
 
         // Quét hạn dùng và phân loại theo 3 bậc FEFO
-        var thresholdDate = today.AddDays(3);
+        var thresholdDate = today.AddDays(4).AddHours(-7);
         var batches = await _dbContext.InventoryBatches
             .Include(b => b.Product)
             .ThenInclude(p => p.Category)
-            .Where(b => b.Quantity > 0 && b.ExpiryDate <= thresholdDate)
+            .Where(b => b.BranchId == request.BranchId && b.Quantity > 0 && b.ExpiryDate < thresholdDate)
             .ToListAsync(cancellationToken);
 
         response.TotalProductsScanned = batches.Count;
@@ -56,42 +59,47 @@ public class ShelfLifeProcessor : IShelfLifeProcessor
             if (batch.Product == null) continue;
 
             var product = batch.Product;
-            int daysRemaining = (batch.ExpiryDate.Date - today).Days;
+            int originalQuantity = batch.Quantity;
+            int daysRemaining = (batch.ExpiryDate.AddHours(7).Date - today).Days;
 
             // Bậc 1: Quá hạn hôm nay -> Khóa bán và tạo xuất hủy
             if (daysRemaining <= 0)
             {
                 if (!request.DryRun)
                 {
+                    bool alreadyExpired = batch.Status == "Expired";
+                    int expiredQuantity = batch.Quantity;
+                    var inventory = await _dbContext.Inventories.FirstOrDefaultAsync(i =>
+                        i.ProductId == product.ProductId && i.BranchId == batch.BranchId, cancellationToken);
+                    int before = inventory?.QuantityOnHand ?? 0;
+                    int after = Math.Max(0, before - expiredQuantity);
+                    if (inventory != null)
+                    {
+                        inventory.QuantityOnHand = after;
+                        inventory.LastUpdated = now;
+                    }
+                    if (before < expiredQuantity)
+                        _logger.LogWarning("Tồn tổng thấp hơn lượng hết hạn của lô {BatchCode}", batch.BatchCode);
+                    batch.DisposedQuantity += expiredQuantity;
+                    batch.Quantity = 0;
                     batch.Status = "Expired";
 
                     // Ghi lịch sử xuất hủy
-                    _dbContext.StockHistories.Add(new StockHistory
+                    if (!alreadyExpired) _dbContext.StockHistories.Add(new StockHistory
                     {
                         ProductId = product.ProductId,
                         BranchId = request.BranchId,
                         ChangeType = StockChangeType.Expired,
-                        QuantityChange = -batch.Quantity,
-                        QuantityBefore = batch.Quantity,
-                        QuantityAfter = 0,
-                        ExpiryDate = DateOnly.FromDateTime(batch.ExpiryDate),
+                        QuantityChange = after - before,
+                        QuantityBefore = before,
+                        QuantityAfter = after,
+                        ExpiryDate = DateOnly.FromDateTime(batch.ExpiryDate.AddHours(7)),
                         Note = $"[Tự động] Khóa bán lô {batch.BatchCode} hết hạn ngày {batch.ExpiryDate:dd/MM/yyyy}",
                         CreatedAt = now,
                         CreatedByUserId = 1
                     });
 
-                    // Kiểm tra còn lô nào khác còn hạn hay không
-                    bool hasOtherBatches = await _dbContext.InventoryBatches
-                        .AnyAsync(b => b.ProductId == product.ProductId &&
-                                       b.BatchId != batch.BatchId &&
-                                       b.Quantity > 0 &&
-                                       b.ExpiryDate > today, cancellationToken);
-
-                    if (!hasOtherBatches)
-                    {
-                        product.Status = ProductStatus.Inactive;
-                        product.UpdatedAt = now;
-                    }
+                    // Expiry applies to this batch, so other batches can still be sold.
                 }
 
                 response.ExpiredAndLockedCount++;
@@ -102,7 +110,7 @@ public class ShelfLifeProcessor : IShelfLifeProcessor
                     ProductName = product.ProductName,
                     CategoryName = product.Category?.CategoryName ?? "Chưa phân loại",
                     BatchCode = batch.BatchCode,
-                    AffectedQuantity = batch.Quantity,
+                    AffectedQuantity = originalQuantity,
                     Unit = product.Unit,
                     ManufacturingDate = batch.ManufacturingDate,
                     StorageLocation = batch.StorageLocation,
@@ -211,6 +219,7 @@ public class ShelfLifeProcessor : IShelfLifeProcessor
         if (!request.DryRun)
         {
             await _dbContext.SaveChangesAsync(cancellationToken);
+            if (transaction != null) await transaction.CommitAsync(cancellationToken);
         }
 
         response.Message = $"Quét hoàn tất: {response.ExpiredAndLockedCount} lô hết hạn (xuất hủy), " +

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1020 720" width="1020" height="720" style="background:#ffffff;font-family:'Times New Roman',Arial,sans-serif;">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#000000"/>
+    </marker>
+  </defs><rect x="260" y="20" width="735" height="680" fill="#ffffff" stroke="#000000" stroke-width="2.5"/><text x="627" y="50" text-anchor="middle" font-size="18" font-weight="bold" fill="#000000">HỆ THỐNG SMART SUPERMARKET (WINFORMS &amp; BACKEND API)</text>
+  <circle cx="105" cy="102" r="14" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+  <line x1="105" y1="116" x2="105" y2="144" stroke="#000000" stroke-width="2"/>
+  <line x1="87" y1="126" x2="123" y2="126" stroke="#000000" stroke-width="2"/>
+  <line x1="105" y1="144" x2="91" y2="164" stroke="#000000" stroke-width="2"/>
+  <line x1="105" y1="144" x2="119" y2="164" stroke="#000000" stroke-width="2"/>
+  <text x="105" y="184" text-anchor="middle" font-size="17" font-weight="bold" fill="#000000">Admin</text>
+  <text x="105" y="204" text-anchor="middle" font-size="14" fill="#000000">(Quản trị viên)</text>
+  <circle cx="105" cy="332" r="14" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+  <line x1="105" y1="346" x2="105" y2="374" stroke="#000000" stroke-width="2"/>
+  <line x1="87" y1="356" x2="123" y2="356" stroke="#000000" stroke-width="2"/>
+  <line x1="105" y1="374" x2="91" y2="394" stroke="#000000" stroke-width="2"/>
+  <line x1="105" y1="374" x2="119" y2="394" stroke="#000000" stroke-width="2"/>
+  <text x="105" y="414" text-anchor="middle" font-size="17" font-weight="bold" fill="#000000">Manager</text>
+  <text x="105" y="434" text-anchor="middle" font-size="14" fill="#000000">(Quản lý)</text>
+  <circle cx="105" cy="562" r="14" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+  <line x1="105" y1="576" x2="105" y2="604" stroke="#000000" stroke-width="2"/>
+  <line x1="87" y1="586" x2="123" y2="586" stroke="#000000" stroke-width="2"/>
+  <line x1="105" y1="604" x2="91" y2="624" stroke="#000000" stroke-width="2"/>
+  <line x1="105" y1="604" x2="119" y2="624" stroke="#000000" stroke-width="2"/>
+  <text x="105" y="644" text-anchor="middle" font-size="17" font-weight="bold" fill="#000000">Staff</text>
+  <text x="105" y="664" text-anchor="middle" font-size="14" fill="#000000">(Thu ngân / Kho)</text><rect x="450" y="75" width="460" height="50" rx="25" ry="25" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+<text x="680" y="105.6" text-anchor="middle" font-size="16" font-weight="normal" fill="#000000">Đăng nhập &amp; Phân quyền JWT (YC01)</text><rect x="450" y="145" width="460" height="50" rx="25" ry="25" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+<text x="680" y="175.6" text-anchor="middle" font-size="16" font-weight="normal" fill="#000000">Quản lý Tài khoản &amp; Nhân viên</text><rect x="450" y="215" width="460" height="50" rx="25" ry="25" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+<text x="680" y="245.6" text-anchor="middle" font-size="16" font-weight="normal" fill="#000000">Quản lý Sản phẩm, Danh mục &amp; NCC (YC02)</text><rect x="450" y="285" width="460" height="50" rx="25" ry="25" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+<text x="680" y="315.6" text-anchor="middle" font-size="16" font-weight="normal" fill="#000000">Lập &amp; Xác nhận Phiếu nhập hàng (YC03)</text><rect x="450" y="355" width="460" height="50" rx="25" ry="25" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+<text x="680" y="385.6" text-anchor="middle" font-size="16" font-weight="normal" fill="#000000">Kiểm kê &amp; Điều chỉnh tồn kho</text><rect x="450" y="425" width="460" height="50" rx="25" ry="25" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+<text x="680" y="455.6" text-anchor="middle" font-size="16" font-weight="normal" fill="#000000">Thống kê &amp; Xuất báo cáo Excel / PDF (YC05)</text><rect x="450" y="495" width="460" height="50" rx="25" ry="25" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+<text x="680" y="525.6" text-anchor="middle" font-size="16" font-weight="normal" fill="#000000">AI Copilot Dự báo &amp; Gợi ý nhập kho</text><rect x="450" y="565" width="460" height="50" rx="25" ry="25" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+<text x="680" y="595.6" text-anchor="middle" font-size="16" font-weight="normal" fill="#000000">Bán hàng POS &amp; Quét mã vạch (YC04)</text><rect x="450" y="635" width="460" height="50" rx="25" ry="25" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+<text x="680" y="665.6" text-anchor="middle" font-size="16" font-weight="normal" fill="#000000">Thanh toán Tiền mặt / VietQR &amp; In hóa đơn</text><polyline points="150,125 210,125" fill="none" stroke="#000000" stroke-width="2" /><polyline points="210,100 210,450" fill="none" stroke="#000000" stroke-width="2" /><polyline points="210,100 450,100" fill="none" stroke="#000000" stroke-width="2" marker-end="url(#arr)"/><polyline points="210,170 450,170" fill="none" stroke="#000000" stroke-width="2" marker-end="url(#arr)"/><polyline points="210,240 450,240" fill="none" stroke="#000000" stroke-width="2" marker-end="url(#arr)"/><polyline points="210,310 450,310" fill="none" stroke="#000000" stroke-width="2" marker-end="url(#arr)"/><polyline points="210,450 450,450" fill="none" stroke="#000000" stroke-width="2" marker-end="url(#arr)"/><polyline points="150,355 310,355" fill="none" stroke="#000000" stroke-width="2" /><polyline points="310,110 310,520" fill="none" stroke="#000000" stroke-width="2" /><polyline points="310,110 450,110" fill="none" stroke="#000000" stroke-width="2" marker-end="url(#arr)"/><polyline points="310,250 450,250" fill="none" stroke="#000000" stroke-width="2" marker-end="url(#arr)"/><polyline points="310,320 450,320" fill="none" stroke="#000000" stroke-width="2" marker-end="url(#arr)"/><polyline points="310,380 450,380" fill="none" stroke="#000000" stroke-width="2" marker-end="url(#arr)"/><polyline points="310,460 450,460" fill="none" stroke="#000000" stroke-width="2" marker-end="url(#arr)"/><polyline points="310,520 450,520" fill="none" stroke="#000000" stroke-width="2" marker-end="url(#arr)"/><polyline points="150,585 385,585" fill="none" stroke="#000000" stroke-width="2" /><polyline points="385,90 385,660" fill="none" stroke="#000000" stroke-width="2" /><polyline points="385,90 450,90" fill="none" stroke="#000000" stroke-width="2" marker-end="url(#arr)"/><polyline points="385,590 450,590" fill="none" stroke="#000000" stroke-width="2" marker-end="url(#arr)"/><polyline points="385,660 450,660" fill="none" stroke="#000000" stroke-width="2" marker-end="url(#arr)"/></svg>

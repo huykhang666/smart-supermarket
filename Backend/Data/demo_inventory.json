@@ -1,0 +1,10 @@
+[
+  { "barcode": "8930000009001", "sourceBarcode": "8934588012015", "scenario": "Hết hàng", "minStock": 10, "batches": [] },
+  { "barcode": "8930000009002", "sourceBarcode": "8934588012022", "scenario": "Tồn thấp", "minStock": 10, "batches": [{ "quantity": 4, "expiryInDays": 60, "location": "Kệ DEMO A2" }] },
+  { "barcode": "8930000009003", "sourceBarcode": "8934588012053", "scenario": "Gần mức tối thiểu", "minStock": 10, "batches": [{ "quantity": 9, "expiryInDays": 90, "location": "Kệ DEMO A3" }] },
+  { "barcode": "8930000009004", "sourceBarcode": "8934673123012", "scenario": "Cận hạn 1 ngày", "minStock": 10, "batches": [{ "quantity": 12, "expiryInDays": 1, "location": "Kệ DEMO B1" }] },
+  { "barcode": "8930000009005", "sourceBarcode": "8934673123029", "scenario": "Cận hạn 3 ngày", "minStock": 10, "batches": [{ "quantity": 18, "expiryInDays": 3, "location": "Kệ DEMO B2" }] },
+  { "barcode": "8930000009006", "sourceBarcode": "8934673123050", "scenario": "Hết hạn và còn lô mới", "minStock": 10, "batches": [{ "quantity": 3, "expiryInDays": -2, "location": "Kệ DEMO Hủy" }, { "quantity": 22, "expiryInDays": 20, "location": "Kệ DEMO B3" }] },
+  { "barcode": "8930000009007", "sourceBarcode": "8936011016041", "scenario": "Luân chuyển chậm", "minStock": 10, "batches": [{ "quantity": 45, "expiryInDays": 120, "location": "Kệ DEMO C1" }] },
+  { "barcode": "8930000009008", "sourceBarcode": "8934988013101", "scenario": "Tồn đủ", "minStock": 10, "batches": [{ "quantity": 32, "expiryInDays": 45, "location": "Kệ DEMO C2" }] }
+]

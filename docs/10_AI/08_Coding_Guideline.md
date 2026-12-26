@@ -42,25 +42,25 @@ Toàn bộ lập trình viên tham gia phát triển phân hệ **10_AI** trong 
   - **Tuyệt đối KHÔNG xưng `"em"`** trong bất kỳ hoàn cảnh nào.
   - Không xưng `"tôi"`, `"chúng tôi"`, `"chúng mình"`.
   - Không xưng hô máy móc kiểu robot: *"hệ thống ghi nhận"*, *"tôi là AI"*.
-- **Văn phong**: Lịch thiệp, ấm áp, nhiệt tình, am hiểu văn hóa đi chợ và ẩm thực gia đình chuẩn phong vị Cookpad Việt Nam.
+- **Văn phong**: Lịch thiệp, ấm áp, nhiệt tình, am hiểu văn hóa đi chợ và ẩm thực gia đình chuẩn quy cách bán lẻ hiện đại của siêu thị.
 
 ---
 
 ## 4. QUY CHUẨN CĂN LỀ GIAO DIỆN NGƯỜI DÙNG (UI LEFT-ALIGNMENT)
 
 - **Căn lề trái tuyệt đối (`text-align: left`)**:
-  - Toàn bộ nội dung hội thoại, danh sách gạch đầu dòng, bảng giá và các thẻ chọn mâm (`MealOptionCards`) trên Web (`AiShoppingAssistant.tsx`) **phải được căn lề trái**.
-  - **Tuyệt đối KHÔNG dùng `text-align: center`** cho bong bóng hội thoại và thẻ mâm cơm vì gây lệch tầm nhìn và mất tính thẩm mỹ trên thiết bị di động/máy tính.
+  - Toàn bộ nội dung hội thoại, danh sách gạch đầu dòng, bảng giá và các thẻ chọn sản phẩm/combo (`ProductOptionCards`) trên Web (`AiShoppingAssistant.tsx`) **phải được căn lề trái**.
+  - **Tuyệt đối KHÔNG dùng `text-align: center`** cho bong bóng hội thoại và thẻ sản phẩm/combo vì gây lệch tầm nhìn và mất tính thẩm mỹ trên thiết bị di động/máy tính.
 - **Triệt tiêu lặp văn bản (No Text Duplication)**:
-  - Lời thoại của đầu bếp chỉ tóm tắt ngắn gọn 3 phương án và chi phí ước tính.
-  - Không in lại toàn bộ danh sách gạch đầu dòng nguyên liệu trong tin nhắn text vì các thẻ mâm cơm tương tác bên dưới đã thể hiện trực quan.
+  - Lời thoại của trợ lý AI chỉ tóm tắt ngắn gọn các phương án gợi ý và chi phí ước tính.
+  - Không in lại toàn bộ danh sách gạch đầu dòng nguyên liệu trong tin nhắn text vì các thẻ sản phẩm tương tác bên dưới đã thể hiện trực quan.
 
 ---
 
 ## 5. QUY CHUẨN TRUY VẤN CSDL & CÁCH LY DANH MỤC
 
 - **Cách ly danh mục (Category Isolation)**:
-  - Khi tìm kiếm nguyên liệu cho mâm cơm, bắt buộc phải dùng cấu trúc `IngredientQuery` chỉ định mã `CategoryId` cụ thể:
+  - Khi tìm kiếm sản phẩm cho rổ hàng thực phẩm, bắt buộc phải dùng cấu trúc `ProductQuery` chỉ định mã `CategoryId` cụ thể:
     * `CategoryId = 9`: Thịt, cá, trứng tươi sống.
     * `CategoryId = 4`: Rau củ quả tươi.
     * `CategoryId = 10`: Mì tôm, đồ ăn liền, đồ hộp.
@@ -74,8 +74,8 @@ Toàn bộ lập trình viên tham gia phát triển phân hệ **10_AI** trong 
 - **Bảo vệ toàn diện (Graceful Degradation)**:
   - Mọi lời gọi HTTP ra bên ngoài tới Google Gemini hoặc Groq API đều phải đặt trong khối `try/catch`.
   - Nếu gặp lỗi mạng, sai API key (400) hoặc không tìm thấy model (404), hệ thống phải tự động chuyển tiếp:
-    $$\text{Gemini 2.5 Flash} \longrightarrow \text{Groq Llama 3.3} \longrightarrow \text{Local Cookpad Rule Engine}$$
-  - Kết quả trả về cho Frontend luôn là HTTP `200 OK` với mâm cơm chuẩn xác từ kho, không bao giờ để người dùng nhìn thấy màn hình lỗi kỹ thuật.
+    $$\text{Gemini 2.5 Flash} \longrightarrow \text{Groq Llama 3.3} \longrightarrow \text{Local Category Rule Engine}$$
+  - Kết quả trả về cho Frontend luôn là HTTP `200 OK` với danh sách sản phẩm chuẩn xác từ kho, không bao giờ để người dùng nhìn thấy màn hình lỗi kỹ thuật.
 
 ---
 
@@ -89,8 +89,3 @@ Trước khi commit và push lên nhánh `feature/AI`, lập trình viên bắt 
    ```
    *Yêu cầu*: Đạt **0 Error(s)**.
 
-2. **Frontend Verification**:
-   ```powershell
-   npm run build --prefix "Frontend"
-   ```
-   *Yêu cầu*: Vượt qua TypeScript strict type-check (`tsc -b`) và Vite build đạt **0 Error(s)**.

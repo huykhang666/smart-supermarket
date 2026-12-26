@@ -91,7 +91,7 @@ Hệ thống phân chia công việc độc lập, không dẫm chân nhau giữ
 ### 2.4. Tiêu chí Nghiệm thu Hoàn thành Giai đoạn (Acceptance Criteria)
 
 Một giai đoạn được coi là hoàn thành khi đáp ứng 3 điều kiện:
-1. **Mã nguồn**: Biên dịch `dotnet build` và `npm run build` thành công 0 lỗi.
+1. **Mã nguồn**: Biên dịch `dotnet build` thành công 0 lỗi.
 2. **Tài liệu**: Có file tài liệu tương ứng nằm trong thư mục `docs/XX_Module/`.
 3. **Kiểm thử**: Các tính năng chạy mượt mà không làm đơ đơ (freeze) giao diện WinForms.
 

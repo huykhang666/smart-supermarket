@@ -92,6 +92,11 @@ using (var scope = app.Services.CreateScope())
         var dbContext = services.GetRequiredService<AppDbContext>();
         var passwordHasher = services.GetRequiredService<PasswordHasher>();
         await DbInitializer.SeedDataAsync(dbContext, passwordHasher);
+        if (app.Environment.IsDevelopment())
+        {
+            await DemoInventorySeed.EnsureAsync(dbContext);
+            await DemoSalesSeed.EnsureAsync(dbContext);
+        }
     }
     catch (Exception ex)
     {

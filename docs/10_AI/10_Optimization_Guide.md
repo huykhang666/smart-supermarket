@@ -49,7 +49,7 @@ Phase 4 transforms the Smart Supermarket AI system into an enterprise-grade, cos
   - Greeting intents (`hi`, `hello`, `chào shop`): Ultra-fast welcome message without full inventory pipeline overhead.
   - Quick cooking tips (`cách luộc thịt`, `mẹo ướp bò`): Single-turn culinary knowledge guidance.
 - **Strong Reasoning**:
-  - Meal planning with budget constraints (`mâm cơm 100k cho 4 người`).
+  - Meal planning with budget constraints (`rổ hàng thực phẩm 100k cho 4 người`).
   - Retail category trade-off comparisons (`so sánh nước giặt Omo và Ariel`).
 
 ---

@@ -29,9 +29,9 @@ Khi người dùng gửi câu hỏi, hệ thống phân loại theo thứ tự �
 [3. Retail Shopping Intelligence (ƯU TIÊN HÀNG ĐẦU CHO MỌI SẢN PHẨM TIÊU DÙNG)]
    └── Tìm kiếm, so sánh mọi sản phẩm bách hóa: đồ gia dụng, thiết bị nhà bếp,
        hóa mỹ phẩm, giặt xả, chăm sóc cá nhân, mẹ & bé, giấy gia dụng, may mặc.
-       ↓ (CHỈ KHI CÓ NGỮ CẢNH NẤU ĂN / MÓN ĂN RÕ RỆT)
-[4. Meal Planning & Culinary Advice]
-   └── Hỏi "hôm nay ăn gì", gợi ý thực đơn, nấu lẩu, mâm cơm gia đình, bóc tách nguyên liệu.
+       ↓ (CHỈ KHI CÓ NHU CẦU MUA THỰC PHẨM TƯƠI SỐNG / NGUYÊN LIỆU)
+[4. Fresh Grocery Basket Planning]
+   └── Mua thịt cá tươi sống, rau củ quả sạch, gia vị làm tiệc hoặc ăn uống theo ngân sách.
        ↓ (Nếu không khớp)
 [5. General Chat / Clarification Fallback]
    └── Chào hỏi thân thiện hoặc hỏi lại khi câu hỏi quá mơ hồ.
@@ -52,7 +52,7 @@ Nếu câu hỏi chứa tên hoặc ngữ cảnh của các nhóm sau, **BẮT B
 > [!CAUTION]
 > **CẤM KÍCH HOẠT MEAL PLANNING NẾU THIẾU DẤU HIỆU MÓN ĂN**:
 > - Câu hỏi: *"Mình có 500k, mua nồi cơm nào?"* $\rightarrow$ **ĐÚNG: Retail Product Recommendation** (Lọc nồi cơm $\le 500k$, tư vấn loại bền, loại rẻ).
-> - **SAI NGHIÊM TRỌNG**: Chuyển thành Meal Planning, hỏi số người ăn hoặc sinh mâm cơm 500k!
+> - **SAI NGHIÊM TRỌNG**: Hiểu nhầm nồi cơm điện thành công thức nấu cơm hay sinh thực đơn ăn uống!
 
 ---
 
@@ -84,13 +84,11 @@ Mỗi tin nhắn mới của người dùng trong cùng một phiên chat phải
 - *"Loại này dùng có bền không?"* $\rightarrow$ Đánh giá chi tiết chất liệu, công suất, độ bền của sản phẩm đang được thảo luận.
 - *"Thêm cái này vào giỏ"* $\rightarrow$ Thêm sản phẩm được chọn vào giỏ hàng.
 
-### 4.2 Trong luồng Meal Planning:
-- *"Đổi bò Úc thành bò ta"* $\rightarrow$ Thay đúng nguyên liệu bò trong mâm cơm hiện tại, không reset mâm.
-- *"Bỏ nấm"* $\rightarrow$ Xóa nấm khỏi danh sách nguyên liệu, tính lại tổng tiền.
-- *"Giảm còn 250k"* $\rightarrow$ Tính toán lại định lượng và các món trong mâm cơm để không vượt 250k.
-- *"Thêm tất cả vào giỏ"* $\rightarrow$ Nạp toàn bộ nguyên liệu của mâm cơm được chọn vào `/cart`.
-
----
+### 4.2 Trong luồng Fresh Grocery Basket:
+- *"Đổi bò Úc thành bò ta"* $\rightarrow$ Thay đúng mã hàng bò trong giỏ hàng/combo hiện tại, không reset giỏ.
+- *"Bỏ nấm"* $\rightarrow$ Xóa nấm khỏi danh sách rổ hàng, tính lại tổng tiền.
+- *"Giảm còn 250k"* $\rightarrow$ Cân đối lại số lượng hoặc đổi sản phẩm sang phân khúc tiết kiệm để tổng giỏ hàng $\le 250k$.
+- *"Thêm tất cả vào giỏ"* $\rightarrow$ Nạp toàn bộ sản phẩm trong combo/rổ hàng được chọn vào `/cart`.
 
 ## 5. RÀNG BUỘC NGÂN SÁCH (BUDGET INVARIANT)
 

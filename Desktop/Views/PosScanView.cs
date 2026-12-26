@@ -15,6 +15,7 @@ namespace Desktop.Views;
 
 public class PosScanView : UserControl
 {
+    internal event Action? OrderCompleted;
     // Cột 1: Danh mục & Thẻ sản phẩm
     private TextBox txtSearchProd = null!;
     private FlowLayoutPanel pnlProductCards = null!;
@@ -75,12 +76,23 @@ public class PosScanView : UserControl
 
     private readonly List<CartItem> _cart = new();
     private readonly List<CatalogProduct> _catalog = new();
+    private const int ProductPageSize = 24;
+    private int _visibleProductCount = ProductPageSize;
+    private int _lastCardPanelWidth;
+    private bool _renderingCards;
+    private readonly System.Windows.Forms.Timer _cardResizeTimer = new() { Interval = 180 };
     private readonly List<ParkedOrder> _parkedOrders = new();
     private InvoicePrintModel? _lastInvoiceModel = null;
 
     public PosScanView()
     {
         InitializeComponent();
+        _cardResizeTimer.Tick += (_, _) =>
+        {
+            _cardResizeTimer.Stop();
+            FilterProducts(txtSearchProd?.Text.Trim() ?? "");
+        };
+        Disposed += (_, _) => _cardResizeTimer.Dispose();
         DataStore.ProductAdded += DataStore_ProductAdded;
         LoadCatalogProducts();
         RefreshCartGrid();
@@ -101,6 +113,7 @@ public class PosScanView : UserControl
                 Id = p.ProductId,
                 Barcode = p.Barcode,
                 Name = p.ProductName,
+                ImageUrl = p.ImageUrl,
                 Price = p.Price,
                 CategoryId = p.CategoryId,
                 CategoryName = p.CategoryName ?? "",
@@ -128,10 +141,21 @@ public class PosScanView : UserControl
             RowCount = 1,
             BackColor = Color.Transparent
         };
-        pnlMainContainer.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 300f));
+        pnlMainContainer.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 440f));
         pnlMainContainer.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
-        pnlMainContainer.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 390f));
+        pnlMainContainer.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 360f));
         pnlMainContainer.RowStyles.Add(new RowStyle(SizeType.Percent, 100f));
+        pnlMainContainer.Resize += (_, _) =>
+        {
+            int width = pnlMainContainer.ClientSize.Width;
+            if (width < 1) return;
+            float catalogWidth = width >= 1050 ? 440f : width >= 900 ? 360f : 250f;
+            float paymentWidth = width >= 1050 ? 360f : width >= 900 ? 320f : 260f;
+            if (pnlMainContainer.ColumnStyles[0].Width != catalogWidth)
+                pnlMainContainer.ColumnStyles[0].Width = catalogWidth;
+            if (pnlMainContainer.ColumnStyles[2].Width != paymentWidth)
+                pnlMainContainer.ColumnStyles[2].Width = paymentWidth;
+        };
 
         // ==========================================
         // CỘT 1 (BÊN TRÁI): CHỌN SẢN PHẨM / DANH MỤC
@@ -155,11 +179,11 @@ public class PosScanView : UserControl
 
         var lblCol1Title = new Label
         {
-            Text = "DANH MỤC SẢN PHẨM",
-            Font = new Font("Segoe UI", 10.5f, FontStyle.Bold),
+            Text = "Sản phẩm",
+            Font = AppTheme.FontH2,
             ForeColor = AppTheme.TextPrimary,
             Dock = DockStyle.Top,
-            Height = 24,
+            Height = 30,
             TextAlign = ContentAlignment.MiddleLeft
         };
 
@@ -168,9 +192,13 @@ public class PosScanView : UserControl
             Dock = DockStyle.Bottom,
             Height = 32,
             Font = AppTheme.FontBody,
-            PlaceholderText = "Tìm tên hoặc mã barcode..."
+            PlaceholderText = "Tìm tên hoặc mã hàng"
         };
-        txtSearchProd.TextChanged += (s, e) => FilterProducts(txtSearchProd.Text.Trim());
+        txtSearchProd.TextChanged += (s, e) =>
+        {
+            _visibleProductCount = ProductPageSize;
+            FilterProducts(txtSearchProd.Text.Trim());
+        };
 
         pnlCol1Header.Controls.Add(txtSearchProd);
         pnlCol1Header.Controls.Add(lblCol1Title);
@@ -184,7 +212,13 @@ public class PosScanView : UserControl
             BackColor = Color.Transparent,
             Padding = new Padding(0, 4, 0, 0)
         };
-        pnlProductCards.Resize += (s, e) => FilterProducts(txtSearchProd?.Text.Trim() ?? "");
+        pnlProductCards.Resize += (s, e) =>
+        {
+            if (pnlProductCards.Width == _lastCardPanelWidth) return;
+            _lastCardPanelWidth = pnlProductCards.Width;
+            _cardResizeTimer.Stop();
+            _cardResizeTimer.Start();
+        };
 
         pnlCol1.Controls.Add(pnlProductCards);
         pnlCol1.Controls.Add(pnlCol1Header);
@@ -768,47 +802,31 @@ public class PosScanView : UserControl
         try
         {
             _catalog.Clear();
-            var response = await _httpClient.GetAsync($"{_apiBaseUrl}/api/products?page=1&pageSize=100");
-            if (response.IsSuccessStatusCode)
+            var items = await ProductPageLoader.GetAllAsync(_httpClient, _apiBaseUrl);
+            foreach (var item in items)
             {
-                var content = await response.Content.ReadAsStringAsync();
-                using var doc = JsonDocument.Parse(content);
-                var root = doc.RootElement;
-                JsonElement items = default;
-                if (root.ValueKind == JsonValueKind.Array) items = root;
-                else if (root.TryGetProperty("data", out var data))
-                {
-                    if (data.ValueKind == JsonValueKind.Array) items = data;
-                    else if (data.TryGetProperty("items", out var subItems)) items = subItems;
-                }
+                int id = item.TryGetProperty("id", out var pId) ? pId.GetInt32() : (item.TryGetProperty("productId", out var pId2) ? pId2.GetInt32() : 0);
+                string barcode = item.TryGetProperty("barcode", out var pBc) ? (pBc.GetString() ?? "") : "";
+                string name = item.TryGetProperty("productName", out var pNm) ? (pNm.GetString() ?? "") : (item.TryGetProperty("name", out var n2) ? (n2.GetString() ?? "") : "");
+                decimal price = item.TryGetProperty("sellingPrice", out var pPr) ? pPr.GetDecimal() : (item.TryGetProperty("price", out var pr2) ? pr2.GetDecimal() : 0);
+                int catId = item.TryGetProperty("categoryId", out var pCat) ? pCat.GetInt32() : 0;
 
-                if (items.ValueKind == JsonValueKind.Array)
+                if (!string.IsNullOrEmpty(barcode) && !_catalog.Any(c => c.Barcode == barcode))
                 {
-                    foreach (var item in items.EnumerateArray())
+                    string catName = item.TryGetProperty("categoryName", out var pCn) ? (pCn.GetString() ?? "") : "";
+                    string unit = item.TryGetProperty("unit", out var pUnit) ? (pUnit.GetString() ?? "Cái") : "Cái";
+                    _catalog.Add(new CatalogProduct
                     {
-                        int id = item.TryGetProperty("id", out var pId) ? pId.GetInt32() : (item.TryGetProperty("productId", out var pId2) ? pId2.GetInt32() : 0);
-                        string barcode = item.TryGetProperty("barcode", out var pBc) ? (pBc.GetString() ?? "") : "";
-                        string name = item.TryGetProperty("productName", out var pNm) ? (pNm.GetString() ?? "") : (item.TryGetProperty("name", out var n2) ? (n2.GetString() ?? "") : "");
-                        decimal price = item.TryGetProperty("sellingPrice", out var pPr) ? pPr.GetDecimal() : (item.TryGetProperty("price", out var pr2) ? pr2.GetDecimal() : 0);
-                        int catId = item.TryGetProperty("categoryId", out var pCat) ? pCat.GetInt32() : 0;
-
-                        if (!string.IsNullOrEmpty(barcode) && !_catalog.Any(c => c.Barcode == barcode))
-                        {
-                            string catName = item.TryGetProperty("categoryName", out var pCn) ? (pCn.GetString() ?? "") : "";
-                            string unit = item.TryGetProperty("unit", out var pUnit) ? (pUnit.GetString() ?? "Cái") : "Cái";
-                            _catalog.Add(new CatalogProduct
-                            {
-                                Id = id,
-                                Barcode = barcode,
-                                Name = name,
-                                Price = price,
-                                CategoryId = catId,
-                                CategoryName = catName,
-                                Unit = unit,
-                                Stock = 100
-                            });
-                        }
-                    }
+                        Id = id,
+                        Barcode = barcode,
+                        Name = name,
+                        ImageUrl = item.TryGetProperty("imageUrl", out var image) && image.ValueKind == JsonValueKind.String ? image.GetString() : null,
+                        Price = price,
+                        CategoryId = catId,
+                        CategoryName = catName,
+                        Unit = unit,
+                                Stock = -1
+                    });
                 }
             }
         }
@@ -823,11 +841,12 @@ public class PosScanView : UserControl
                     Id = dsProd.ProductId,
                     Barcode = dsProd.Barcode,
                     Name = dsProd.ProductName,
+                    ImageUrl = dsProd.ImageUrl,
                     Price = dsProd.Price,
                     CategoryId = dsProd.CategoryId,
                     CategoryName = dsProd.CategoryName ?? "",
                     Unit = string.IsNullOrWhiteSpace(dsProd.Unit) ? "Cái" : dsProd.Unit,
-                    Stock = 100
+                    Stock = -1
                 });
             }
         }
@@ -866,12 +885,38 @@ public class PosScanView : UserControl
         }
         catch { }
 
+        await RefreshCatalogStockAsync();
         FilterProducts(txtSearchProd?.Text.Trim() ?? "");
+    }
+
+    private async Task RefreshCatalogStockAsync()
+    {
+        try
+        {
+            var inventory = await StockAlertService.LoadInventoryAsync(_httpClient);
+            var quantities = inventory.GroupBy(i => i.ProductId).ToDictionary(g => g.Key, g => g.Sum(i => i.Quantity));
+            foreach (var product in _catalog)
+                product.Stock = quantities.TryGetValue(product.Id, out int qty) ? qty : 0;
+        }
+        catch (Exception)
+        {
+            foreach (var product in _catalog) product.Stock = -1;
+        }
     }
 
     private void FilterProducts(string keyword)
     {
+        if (_renderingCards || pnlProductCards == null || IsDisposed) return;
+        _renderingCards = true;
+        try { RenderProductCards(keyword); }
+        finally { _renderingCards = false; }
+    }
+
+    private void RenderProductCards(string keyword)
+    {
         pnlProductCards.SuspendLayout();
+        foreach (Control control in pnlProductCards.Controls.Cast<Control>().ToArray())
+            control.Dispose();
         pnlProductCards.Controls.Clear();
         if (_catalog.Count == 0)
         {
@@ -893,101 +938,79 @@ public class PosScanView : UserControl
             ? _catalog
             : _catalog.Where(p => p.Name.Contains(keyword, StringComparison.OrdinalIgnoreCase) || p.Barcode.Contains(keyword)).ToList();
 
-        // 2 cột thẻ sản phẩm vừa vặn: tính dựa trên ClientSize.Width
-        int scrollWidth = pnlProductCards.VerticalScroll.Visible ? SystemInformation.VerticalScrollBarWidth : 0;
-        int availWidth = pnlProductCards.ClientSize.Width - scrollWidth - 12;
-        int cardWidth = Math.Max(124, availWidth / 2);
-        int cardHeight = 120;
+        // Show two cards per row when there is enough room for readable text.
+        int scrollWidth = SystemInformation.VerticalScrollBarWidth;
+        int availableWidth = pnlProductCards.ClientSize.Width - pnlProductCards.Padding.Horizontal - scrollWidth - 4;
+        int columns = availableWidth >= 320 ? 2 : 1;
+        int cardWidth = Math.Max(100, (availableWidth - (columns - 1) * 8) / columns);
 
-        foreach (var prod in list)
+        foreach (var prod in list.Take(_visibleProductCount))
         {
             var card = new Panel
             {
-                Size = new Size(cardWidth, cardHeight),
-                BackColor = prod.IsNearExpiry ? Color.FromArgb(255, 245, 245) : AppTheme.SurfaceWhite,
-                Margin = new Padding(0, 0, 6, 8),
-                Padding = new Padding(6),
-                Cursor = Cursors.Hand
+                Size = new Size(cardWidth, 230), BackColor = AppTheme.SurfaceWhite,
+                Margin = new Padding(0, 0, columns == 2 ? 8 : 0, 10), Padding = new Padding(8), Cursor = Cursors.Hand
             };
-
-            bool isHovered = false;
-            card.MouseEnter += (s, e) => { isHovered = true; card.BackColor = prod.IsNearExpiry ? Color.FromArgb(254, 235, 235) : AppTheme.PrimarySubtle; card.Invalidate(); };
-            card.MouseLeave += (s, e) => { isHovered = false; card.BackColor = prod.IsNearExpiry ? Color.FromArgb(255, 245, 245) : AppTheme.SurfaceWhite; card.Invalidate(); };
-
-            card.Paint += (s, e) =>
+            card.Paint += (_, e) =>
             {
+                if (card.Width < 3) return;
                 e.Graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
-                Color borderColor = prod.IsNearExpiry ? Color.FromArgb(239, 68, 68) : (isHovered ? AppTheme.Primary : AppTheme.BorderLight);
-                using var p = new Pen(borderColor, isHovered ? 1.5f : 1f);
-                using var path = AppTheme.GetRoundedPath(new Rectangle(0, 0, card.Width - 1, card.Height - 1), 8);
-                e.Graphics.DrawPath(p, path);
+                using var path = AppTheme.GetRoundedPath(new Rectangle(0, 0, card.Width - 1, card.Height - 1), 9);
+                using var pen = new Pen(AppTheme.BorderLight);
+                e.Graphics.DrawPath(pen, path);
             };
-
-            var lblName = new Label
+            var layout = new TableLayoutPanel
             {
-                Text = prod.Name,
-                Font = new Font("Segoe UI", 8.5f, FontStyle.Bold),
-                ForeColor = AppTheme.TextPrimary,
-                Location = new Point(8, 6),
-                Size = new Size(card.Width - 16, 46),
-                BackColor = Color.Transparent,
-                AutoEllipsis = false
+                Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 4, Margin = Padding.Empty
             };
-            var lblPrice = new Label
+            foreach (int height in new[] { 108, 52, 32, 22 })
+                layout.RowStyles.Add(new RowStyle(SizeType.Absolute, height));
+            var picture = new ProductHeroPictureBox
             {
-                Text = $"{prod.Price:N0} đ",
-                Font = new Font("Segoe UI", 10f, FontStyle.Bold),
-                ForeColor = prod.IsNearExpiry ? Color.FromArgb(220, 38, 38) : AppTheme.Primary,
-                Location = new Point(8, 62),
-                AutoSize = true,
-                BackColor = Color.Transparent
+                Dock = DockStyle.Fill, Size = new Size(Math.Max(1, cardWidth - 16), 108),
+                BackColor = Color.FromArgb(245, 248, 253), Margin = Padding.Empty,
+                AccessibleName = prod.Name
             };
-            var lblStock = new Label
+            ImageHelper.LoadProductImageAsync(picture, prod.ImageUrl, prod.CategoryName, prod.Name);
+            Label MakeLabel(string text, Font font, Color color) => new()
             {
-                Text = $"Kho: {prod.Stock}",
-                Font = new Font("Segoe UI", 8.5f),
-                ForeColor = AppTheme.TextSecondary,
-                Location = new Point(8, 88),
-                AutoSize = true,
-                BackColor = Color.Transparent
+                Text = text, Font = font, ForeColor = color, Dock = DockStyle.Fill,
+                AutoEllipsis = true, TextAlign = ContentAlignment.MiddleLeft, Margin = Padding.Empty
             };
-
-            card.Controls.Add(lblName);
-            card.Controls.Add(lblPrice);
-            card.Controls.Add(lblStock);
-
-            if (prod.IsNearExpiry)
+            var name = MakeLabel(prod.Name, AppTheme.FontBodyBold, AppTheme.TextPrimary);
+            var price = MakeLabel(prod.IsNearExpiry ? $"{prod.Price:N0} đ · -{prod.DiscountPercent:N0}%" : $"{prod.Price:N0} đ",
+                AppTheme.FontH3, AppTheme.Primary);
+            var stock = MakeLabel(prod.Stock < 0 ? "Chưa tải được tồn kho" : $"Tồn: {prod.Stock} {prod.Unit}",
+                AppTheme.FontCaption, prod.Stock == 0 ? AppTheme.Danger : AppTheme.TextSecondary);
+            layout.Controls.Add(picture, 0, 0);
+            layout.Controls.Add(name, 0, 1);
+            layout.Controls.Add(price, 0, 2);
+            layout.Controls.Add(stock, 0, 3);
+            card.Controls.Add(layout);
+            void AttachClick(Control control)
             {
-                var lblBadge = new Label
-                {
-                    Text = $"-{prod.DiscountPercent:N0}%",
-                    Font = new Font("Segoe UI", 7.5f, FontStyle.Bold),
-                    ForeColor = Color.White,
-                    BackColor = Color.FromArgb(220, 38, 38),
-                    Location = new Point(card.Width - 46, 62),
-                    Size = new Size(38, 18),
-                    TextAlign = ContentAlignment.MiddleCenter
-                };
-                card.Controls.Add(lblBadge);
-                lblBadge.BringToFront();
+                control.Cursor = Cursors.Hand;
+                control.Click += (_, _) => AddCatalogItemToCart(prod);
+                foreach (Control child in control.Controls) AttachClick(child);
             }
-
-            void AttachEvents(Control parent)
-            {
-                foreach (Control ctrl in parent.Controls)
-                {
-                    ctrl.Cursor = Cursors.Hand;
-                    ctrl.MouseEnter += (s, e) => { isHovered = true; card.BackColor = prod.IsNearExpiry ? Color.FromArgb(254, 235, 235) : AppTheme.PrimarySubtle; card.Invalidate(); };
-                    ctrl.MouseLeave += (s, e) => { isHovered = false; card.BackColor = prod.IsNearExpiry ? Color.FromArgb(255, 245, 245) : AppTheme.SurfaceWhite; card.Invalidate(); };
-                    ctrl.Click += (s, e) => AddCatalogItemToCart(prod);
-                    ctrl.DoubleClick += (s, e) => AddCatalogItemToCart(prod);
-                }
-                parent.Click += (s, e) => AddCatalogItemToCart(prod);
-                parent.DoubleClick += (s, e) => AddCatalogItemToCart(prod);
-            }
-            AttachEvents(card);
-
+            AttachClick(card);
             pnlProductCards.Controls.Add(card);
+        }
+        if (list.Count > _visibleProductCount)
+        {
+            var more = new Button
+            {
+                Text = $"Xem thêm ({list.Count - _visibleProductCount} sản phẩm)",
+                Size = new Size(Math.Max(100, availableWidth), 36),
+                Margin = new Padding(0, 0, 0, 10), Cursor = Cursors.Hand
+            };
+            AppTheme.ApplySecondaryButton(more);
+            more.Click += (_, _) =>
+            {
+                _visibleProductCount += ProductPageSize;
+                FilterProducts(txtSearchProd.Text.Trim());
+            };
+            pnlProductCards.Controls.Add(more);
         }
         pnlProductCards.ResumeLayout();
     }
@@ -1481,6 +1504,7 @@ public class PosScanView : UserControl
                         Id = newProd.ProductId,
                         Barcode = newProd.Barcode,
                         Name = newProd.ProductName,
+                        ImageUrl = newProd.ImageUrl,
                         Price = newProd.Price,
                         CategoryId = newProd.CategoryId,
                         CategoryName = newProd.CategoryName ?? "",
@@ -2053,16 +2077,7 @@ public class PosScanView : UserControl
                     CashierId = cashierId
                 };
 
-                try
-                {
-                    _paymentService.CreateTransaction(cashTransaction);
-                }
-                catch (Exception dbEx)
-                {
-                    System.Diagnostics.Debug.WriteLine($"[PosScanView] Error saving cash transaction: {dbEx.Message}");
-                }
-
-                await CompleteOrderAsync(maHoaDon, grandTotal, netSubTotal, vatTotal, "Tiền mặt", numCashPaid.Value, changeAmount);
+                await CompleteOrderAsync(maHoaDon, grandTotal, netSubTotal, vatTotal, "Tiền mặt", numCashPaid.Value, changeAmount, cashTransaction);
             }
             // Bước 2B: Nếu phương thức là VIETQR / CHUYỂN KHOẢN
             else if (_selectedPaymentMethod == 2)
@@ -2119,17 +2134,8 @@ public class PosScanView : UserControl
                     CashierId = cashierId
                 };
 
-                try
-                {
-                    _paymentService.CreateTransaction(cardTransaction);
-                }
-                catch (Exception dbEx)
-                {
-                    System.Diagnostics.Debug.WriteLine($"[PosScanView] Error saving card transaction: {dbEx.Message}");
-                }
-
                 // Tiến hành Lưu Hóa đơn -> Trừ kho -> In Bill -> Xóa giỏ hàng
-                await CompleteOrderAsync(maHoaDon, grandTotal, netSubTotal, vatTotal, "Thẻ POS", grandTotal, 0);
+                await CompleteOrderAsync(maHoaDon, grandTotal, netSubTotal, vatTotal, "Thẻ POS", grandTotal, 0, cardTransaction);
             }
         }
         catch (Exception ex)
@@ -2149,14 +2155,14 @@ public class PosScanView : UserControl
         }
     }
 
-    private async Task CompleteOrderAsync(string maHoaDon, decimal grandTotal, decimal netSubTotal, decimal vatTotal, string methodStr, decimal cashGiven, decimal changeDue)
+    private async Task CompleteOrderAsync(string maHoaDon, decimal grandTotal, decimal netSubTotal, decimal vatTotal, string methodStr, decimal cashGiven, decimal changeDue, PaymentTransactionModel? transaction = null)
     {
         if (_cart.Count == 0) return;
 
         // Snapshot giỏ hàng ngay lập tức và làm rỗng giỏ hàng để ngăn chặn hoàn toàn việc thanh toán 2 lần
         var cartSnapshot = _cart.Select(c => new
         {
-            ProductId = c.ProductId > 0 ? c.ProductId : 1,
+            ProductId = c.ProductId,
             Barcode = c.Barcode,
             Name = c.Name,
             Price = c.Price,
@@ -2164,8 +2170,6 @@ public class PosScanView : UserControl
             ConversionRate = c.ConversionRate,
             UnitName = c.UnitName
         }).ToList();
-        _cart.Clear();
-        RefreshCartGrid();
 
         // 1. Record POS Order in DataStore (Lưu Hóa đơn & Quản lý đơn hàng)
         var orderRecord = new PosOrderRecord
@@ -2188,8 +2192,6 @@ public class PosScanView : UserControl
                 Quantity = c.Quantity
             }).ToList()
         };
-        DataStore.AddOrder(orderRecord);
-
         try
         {
             var reqObj = new
@@ -2218,7 +2220,7 @@ public class PosScanView : UserControl
             };
             string jsonBody = JsonSerializer.Serialize(reqObj);
             using var content = new StringContent(jsonBody, Encoding.UTF8, "application/json");
-            var res = await _httpClient.PostAsync($"{_apiBaseUrl}/api/v1/orders", content);
+            using var res = await _httpClient.PostAsync($"{_apiBaseUrl}/api/v1/orders", content);
             if (res.IsSuccessStatusCode)
             {
                 var resContent = await res.Content.ReadAsStringAsync();
@@ -2236,12 +2238,29 @@ public class PosScanView : UserControl
             {
                 var errBody = await res.Content.ReadAsStringAsync();
                 MessageBox.Show($"Cảnh báo: Không thể đồng bộ hóa đơn lên máy chủ Backend.\nChi tiết: {errBody}", "Cảnh báo lưu đơn Backend", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
             }
         }
         catch (Exception ex)
         {
-            System.Diagnostics.Debug.WriteLine($"[PosScanView] Order post error: {ex.Message}");
+            MessageBox.Show($"Chưa xác nhận được hóa đơn với máy chủ. Hãy kiểm tra danh sách đơn trước khi thanh toán lại.\n{ex.Message}", "Lỗi lưu hóa đơn", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
         }
+
+        DataStore.AddOrder(orderRecord);
+        if (transaction != null)
+        {
+            try { _paymentService.CreateTransaction(transaction); }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"[PosScanView] Error saving payment record: {ex.Message}");
+            }
+        }
+        _cart.Clear();
+        RefreshCartGrid();
+        OrderCompleted?.Invoke();
+        await RefreshCatalogStockAsync();
+        FilterProducts(txtSearchProd?.Text.Trim() ?? "");
 
         var invoiceModel = new InvoicePrintModel
         {
@@ -2324,6 +2343,7 @@ public class PosScanView : UserControl
         public int Id { get; set; }
         public string Barcode { get; set; } = "";
         public string Name { get; set; } = "";
+        public string? ImageUrl { get; set; }
         public int CategoryId { get; set; }
         public string CategoryName { get; set; } = "";
         public string Unit { get; set; } = "Cái";

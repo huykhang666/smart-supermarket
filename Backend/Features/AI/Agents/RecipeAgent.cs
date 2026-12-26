@@ -17,7 +17,7 @@ namespace SmartSupermarket.Backend.Features.AI.Agents;
 public class RecipeAgent : BaseAgent
 {
     public override string AgentName => "RecipeAgent";
-    public override string Role => "Chuyên gia ẩm thực & cẩm nang Cookpad";
+    public override string Role => "Chuyên viên tư vấn quầy thực phẩm tươi sống & bách hóa";
 
     public RecipeAgent(
         ILLMGateway llmGateway,
@@ -58,9 +58,9 @@ public class RecipeAgent : BaseAgent
         var ingredients = ingredientsTask.Result.Data ?? new List<MealIngredientItemDto>();
         var tips = tipsTask.Result.Data ?? "Nêm nếm vừa miệng, canh độ lửa chuẩn để món ăn giữ trọn vị ngon gia đình.";
 
-        // 2. Tạo phản hồi hướng dẫn chuẩn đầu bếp Cookpad
+        // 2. Tạo phản hồi hướng dẫn quy chuẩn sản phẩm & bảo quản thực phẩm siêu thị
         var sb = new StringBuilder();
-        sb.AppendLine($"Công thức chế biến món **{dishName}** chuẩn vị cho {servings} người ăn:");
+        sb.AppendLine($"Thông tin rổ hàng thực phẩm **{dishName}** chuẩn định lượng cho {servings} người ăn (người dùng):");
 
         sb.AppendLine("\n**1. Danh sách nguyên liệu chuẩn định lượng:**");
         if (ingredients.Count > 0)
@@ -75,10 +75,10 @@ public class RecipeAgent : BaseAgent
             sb.AppendLine("- Nguyên liệu chính theo công thức gia đình tươi ngon có sẵn tại siêu thị.");
         }
 
-        sb.AppendLine("\n**2. Bí quyết sơ chế & Nấu nướng chuẩn Cookpad:**");
+        sb.AppendLine("\n**2. Tiêu chuẩn chất lượng & Bảo quản thực phẩm (Siêu thị):**");
         sb.AppendLine($"- {tips}");
-        sb.AppendLine("- **Tỷ lệ ướp**: 1 thìa nước mắm cốt : 1/2 thìa hạt nêm : 1 chút tiêu thơm, ướp trước khi nấu 15 phút.");
-        sb.AppendLine("- **Kỹ thuật lửa**: Lửa lớn khi xào hoặc luộc để giữ màu xanh và độ ngọt; lửa liu riu khi kho để thịt ngấm mềm.");
+        sb.AppendLine("- **Bảo quản lạnh**: Bảo quản ở nhiệt độ 0°C - 4°C đối với thịt cá tươi sống; 4°C - 8°C đối với rau củ quả bọc màng PE thoáng khí.");
+        sb.AppendLine("- **Hạn sử dụng**: Ưu tiên sử dụng sản phẩm tươi trong vòng 1-3 ngày hoặc cấp đông -18°C để giữ trọn dưỡng chất.");
 
         var resultData = new
         {
@@ -96,7 +96,7 @@ public class RecipeAgent : BaseAgent
     {
         if (string.IsNullOrWhiteSpace(prompt))
         {
-            return "Mâm cơm gia đình thanh đạm";
+            return "Rổ hàng thực phẩm tươi sống gia đình";
         }
 
         var lower = prompt.ToLowerInvariant();

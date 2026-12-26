@@ -230,8 +230,13 @@ public class StockAuditService : IStockAuditService
 
                 // 2. Cập nhật số lượng trong lô hàng InventoryBatch (Tuân thủ BR-INV-14 FEFO)
                 var batches = await _context.InventoryBatches
-                    .Where(b => b.ProductId == product.ProductId)
+                    .Where(b => b.ProductId == product.ProductId && b.BranchId == 1)
                     .ToListAsync();
+                if (batches.Count == 0 && qtyBefore > 0)
+                {
+                    BatchAllocationService.AddBatch(_context, product.ProductId, 1, qtyBefore, null, "OPEN");
+                    batches.Add(_context.InventoryBatches.Local.Last(b => b.ProductId == product.ProductId && b.BranchId == 1));
+                }
 
                 if (qtyChange < 0)
                 {
@@ -248,7 +253,9 @@ public class StockAuditService : IStockAuditService
                 else if (qtyChange > 0)
                 {
                     // Tăng tồn (Thừa hàng): cộng vào lô mới nhất
-                    var targetBatch = batches.OrderByDescending(b => b.BatchId).FirstOrDefault();
+                    var targetBatch = batches.Where(b => b.Status != "Expired" &&
+                        b.ExpiryDate >= DateTime.UtcNow.AddHours(7).Date.AddDays(1).AddHours(-7))
+                        .OrderByDescending(b => b.BatchId).FirstOrDefault();
                     if (targetBatch != null)
                     {
                         targetBatch.Quantity += qtyChange;
@@ -258,8 +265,9 @@ public class StockAuditService : IStockAuditService
                         _context.InventoryBatches.Add(new InventoryBatch
                         {
                             ProductId = product.ProductId,
+                            BranchId = 1,
                             BatchCode = $"LOT-{product.ProductId:D4}-AUDIT",
-                            Quantity = qtyAfter,
+                            Quantity = qtyChange,
                             ManufacturingDate = DateTime.UtcNow.AddMonths(-1),
                             ExpiryDate = DateTime.UtcNow.AddMonths(12),
                             StorageLocation = string.IsNullOrWhiteSpace(audit.Zone) ? "Kệ A1" : audit.Zone,

@@ -1,6 +1,7 @@
 using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
+using System.Linq;
 using System.Windows.Forms;
 using FontAwesome.Sharp;
 using Desktop.Views;
@@ -9,6 +10,7 @@ namespace Desktop;
 
 public class EmployeeMainForm : Form
 {
+    private readonly DesktopNavigation _navigation = new("Nhân viên");
     private Panel pnlHeader = null!;
     private Panel pnlSidebar = null!;
     private Panel pnlContent = null!;
@@ -16,14 +18,32 @@ public class EmployeeMainForm : Form
     private IconButton? _activeNavButton;
 
     // 8 Specialized Staff Modules
-    private readonly PosScanView _posScanView = new();
-    private readonly InventoryView _inventoryView = new();
-    private readonly ImportGoodsView _importGoodsView = new();
-    private readonly StockAuditView _stockAuditView = new();
+    private PosScanView? _posScanViewInstance;
+    private PosScanView _posScanView
+    {
+        get
+        {
+            if (_posScanViewInstance == null)
+            {
+                _posScanViewInstance = new PosScanView();
+                _posScanViewInstance.OrderCompleted += async () => await _notificationsView.LoadNotificationsAsync();
+            }
+            return _posScanViewInstance;
+        }
+    }
+    private InventoryView? _inventoryViewInstance;
+    private InventoryView _inventoryView => _inventoryViewInstance ??= new();
+    private ImportGoodsView? _importGoodsViewInstance;
+    private ImportGoodsView _importGoodsView => _importGoodsViewInstance ??= new();
+    private StockAuditView? _stockAuditViewInstance;
+    private StockAuditView _stockAuditView => _stockAuditViewInstance ??= new();
     private readonly StaffNotificationsView _notificationsView = new();
-    private readonly StaffShiftView _staffShiftView = new();
-    private readonly StaffDashboardView _staffDashboardView = new();
-    private readonly AiCopilotView _aiCopilotView = new();
+    private StaffShiftView? _staffShiftViewInstance;
+    private StaffShiftView _staffShiftView => _staffShiftViewInstance ??= new();
+    private StaffDashboardView? _staffDashboardViewInstance;
+    private StaffDashboardView _staffDashboardView => _staffDashboardViewInstance ??= new();
+    private AiCopilotView? _aiCopilotViewInstance;
+    private AiCopilotView _aiCopilotView => _aiCopilotViewInstance ??= new();
 
     // Top Header Status Badges & Controls
     private Control _badgeNotify = null!;
@@ -45,6 +65,9 @@ public class EmployeeMainForm : Form
     public EmployeeMainForm()
     {
         InitializeComponent();
+        _notificationsView.AlertsChanged += UpdateStockBadges;
+        Shown += async (_, _) => await _notificationsView.LoadNotificationsAsync();
+        UpdateStockBadges();
         var defaultNavBtn = pnlSidebar.Controls["btnNavPos"] as IconButton;
         if (defaultNavBtn != null)
         {
@@ -53,9 +76,17 @@ public class EmployeeMainForm : Form
         StartHeartbeat();
     }
 
+    private void UpdateStockBadges()
+    {
+        if (_badgeNotify?.Controls.Count > 0)
+            _badgeNotify.Controls[0].Text = $"🔔 Thông báo: {_notificationsView.UnreadCount}";
+        if (_badgeStock?.Controls.Count > 0)
+            _badgeStock.Controls[0].Text = $"📊 Tồn thấp: {_notificationsView.Alerts.Count}";
+    }
+
     private void InitializeComponent()
     {
-        this.Text = "Smart SuperMarket  |  STAFF ENTERPRISE POS & WORKSTATION";
+        this.Text = "KATQ Smart  |  STAFF ENTERPRISE POS & WORKSTATION";
         this.Size = new Size(1440, 900);
         this.MinimumSize = new Size(820, 540);
         this.WindowState = FormWindowState.Maximized;
@@ -124,7 +155,7 @@ public class EmployeeMainForm : Form
 
         _lblSystemTitle = new Label
         {
-            Text = "Smart SuperMarket  |  STAFF WORKSTATION",
+            Text = "KATQ Smart  |  STAFF WORKSTATION",
             Font = AppTheme.FontH2,
             ForeColor = AppTheme.TextPrimary,
             AutoSize = true,
@@ -200,7 +231,7 @@ public class EmployeeMainForm : Form
             Cursor = Cursors.Hand
         };
         AppTheme.ApplyDangerButton(btnLogout, radius: 6);
-        btnLogout.Click += (s, e) =>
+        void Logout()
         {
             var res = MessageBox.Show("Bạn có muốn đăng xuất khỏi phiên làm việc thu ngân?", "Xác nhận", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
             if (res == DialogResult.Yes)
@@ -209,7 +240,8 @@ public class EmployeeMainForm : Form
                 var login = new LoginForm();
                 login.Show();
             }
-        };
+        }
+        btnLogout.Click += (_, _) => Logout();
 
         pnlHeaderRight.Controls.Add(_badgeShift);
         pnlHeaderRight.Controls.Add(_badgeImport);
@@ -293,11 +325,20 @@ public class EmployeeMainForm : Form
             BackColor = AppTheme.BackgroundGray
         };
 
-        this.Controls.Add(pnlContent);
-        this.Controls.Add(pnlSidebar);
-        this.Controls.Add(pnlHeader);
-
-        this.Resize += (s, e) => OnEmployeeFormResize();
+        var btnNotifications = CreateNavButton("btnNavNotifications", "Thông báo", IconChar.Bell);
+        _navigation.AddPage("Bán hàng POS", btnPos, () => SelectNavButton(btnPos, _posScanView));
+        _navigation.AddGroup("Kho hàng",
+            ("Tồn kho", btnInventory, () => SelectNavButton(btnInventory, _inventoryView)),
+            ("Nhập hàng", btnImport, () => SelectNavButton(btnImport, _importGoodsView)),
+            ("Kiểm kê", btnAudit, () => SelectNavButton(btnAudit, _stockAuditView)));
+        _navigation.AddPage("Tổng quan", btnDashboard, () => SelectNavButton(btnDashboard, _staffDashboardView));
+        _navigation.AddPage("Ca làm việc", btnShift, () => SelectNavButton(btnShift, _staffShiftView));
+        _navigation.AddPage("Thông báo", btnNotifications, () => SelectNavButton(btnNotifications, _notificationsView));
+        _navigation.AddPage("Trợ lý AI", btnAi, () => SelectNavButton(btnAi, _aiCopilotView));
+        _navigation.AddCommand("Hồ sơ", OpenAccountSettings);
+        _navigation.SetLogoutAction(Logout);
+        _navigation.Attach(this, pnlContent);
+        FormClosed += (_, _) => { _clockTimer.Stop(); _clockTimer.Dispose(); };
     }
 
     private void SetSidebarCollapsed(bool collapsed)
@@ -384,9 +425,9 @@ public class EmployeeMainForm : Form
         if (_lblSystemTitle != null)
         {
             if (w < 780)
-                _lblSystemTitle.Text = "Smart SuperMarket";
+                _lblSystemTitle.Text = "KATQ Smart";
             else
-                _lblSystemTitle.Text = "Smart SuperMarket  |  STAFF WORKSTATION";
+                _lblSystemTitle.Text = "KATQ Smart  |  STAFF WORKSTATION";
         }
     }
 
@@ -490,6 +531,7 @@ public class EmployeeMainForm : Form
 
     private void SelectNavButton(IconButton navBtn, UserControl view)
     {
+        _navigation.SetActive(navBtn);
         if (_activeNavButton != null)
         {
             _activeNavButton.BackColor = AppTheme.SidebarBg;
@@ -619,6 +661,25 @@ public class EmployeeMainForm : Form
         pnlBody.Controls.Add(picEmpty);
         pnlBody.Controls.Add(lblEmpty);
         pnlBody.Controls.Add(lblSub);
+        if (_notificationsView.Alerts.Count > 0)
+        {
+            pnlBody.Controls.Clear();
+            var alertList = new FlowLayoutPanel
+            {
+                Dock = DockStyle.Fill, AutoScroll = true, WrapContents = false,
+                FlowDirection = FlowDirection.TopDown
+            };
+            foreach (var alert in _notificationsView.Alerts.OrderByDescending(a => a.IsOutOfStock).ThenBy(a => a.Name))
+            {
+                alertList.Controls.Add(new Label
+                {
+                    Text = $"{(alert.IsOutOfStock ? "Hết hàng" : "Tồn thấp")} · {alert.Name}\nTồn {alert.Quantity} / tối thiểu {alert.Minimum} · Nhập {alert.SuggestedImport} {alert.Unit}",
+                    ForeColor = alert.IsOutOfStock ? AppTheme.Danger : AppTheme.TextPrimary,
+                    Font = AppTheme.FontBody, Size = new Size(300, 58), Padding = new Padding(4)
+                });
+            }
+            pnlBody.Controls.Add(alertList);
+        }
 
         // Bottom action
         var pnlBottom = new Panel
@@ -640,6 +701,7 @@ public class EmployeeMainForm : Form
         btnClearAll.FlatAppearance.BorderSize = 0;
         btnClearAll.Click += (s, e) =>
         {
+            _notificationsView.MarkAllRead();
             popup.Close();
             AntdUI.Message.success(this, "Đã đọc và xóa toàn bộ thông báo.");
         };

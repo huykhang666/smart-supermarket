@@ -31,6 +31,11 @@ public class ProductSeedItem
 
 public static class DbInitializer
 {
+    // Ngày cố định cho các lô minh họa khi báo cáo đồ án.
+    private static readonly DateTime DemoExpiry28 = new(2026, 12, 28, 0, 0, 0, DateTimeKind.Utc);
+    private static readonly DateTime DemoExpiry30 = new(2026, 12, 30, 0, 0, 0, DateTimeKind.Utc);
+    private static readonly DateTime DemoExpiryJanuary = new(2027, 1, 10, 0, 0, 0, DateTimeKind.Utc);
+
     public static string ResolveSeedFilePath()
     {
         var candidatePaths = new[]
@@ -54,13 +59,14 @@ public static class DbInitializer
     public static async Task SeedDataAsync(AppDbContext dbContext, PasswordHasher passwordHasher)
     {
         // 1. Ensure DDL Tables & EF Migration History sync first
-        await EnsureTablesCreatedAsync(dbContext);
-
-        try
-        {
+        if (dbContext.Database.IsSqlServer())
             await dbContext.Database.MigrateAsync();
+        else
+        {
+            await EnsureTablesCreatedAsync(dbContext);
+            try { await dbContext.Database.MigrateAsync(); }
+            catch { }
         }
-        catch { }
 
         // 2. Keep system default user accounts for login (Admin, Manager, Staff)
         if (!await dbContext.Users.AnyAsync(u => u.Username == "admin"))
@@ -315,77 +321,15 @@ public static class DbInitializer
             }
         }
 
-        // 5b. Seed specific sample Combo & Near-Expiry products for retail scenarios (SCRUM-23)
-        if (!await dbContext.Products.AnyAsync(p => p.Barcode == "8934588012991"))
-        {
-            var pBanChai = new Product
-            {
-                ProductName = "Bàn chải đánh răng Colgate Slim Soft",
-                Barcode = "8934588012991",
-                CategoryId = 8,
-                SupplierId = 6,
-                CostPrice = 15000,
-                Price = 25000,
-                Unit = "Cái",
-                Status = ProductStatus.Active,
-                ImageUrl = "/images/products/colgate-brush.png",
-                CreatedAt = DateTime.UtcNow
-            };
-            var pKemDanhRang = new Product
-            {
-                ProductName = "Kem đánh răng Colgate Total 12 150g",
-                Barcode = "8934588012992",
-                CategoryId = 8,
-                SupplierId = 6,
-                CostPrice = 22000,
-                Price = 38000,
-                Unit = "Tuýp 150g",
-                Status = ProductStatus.Active,
-                ImageUrl = "/images/products/colgate-total.png",
-                CreatedAt = DateTime.UtcNow
-            };
-            var pSuaChua = new Product
-            {
-                ProductName = "Sữa chua Vinamilk có đường 100g",
-                Barcode = "8934588012993",
-                CategoryId = 2,
-                SupplierId = 2,
-                CostPrice = 5000,
-                Price = 7500,
-                Unit = "Hộp 100g",
-                Status = ProductStatus.Active,
-                ImageUrl = "/images/products/vinamilk-yogurt.png",
-                ManufacturingDate = DateTime.UtcNow.AddDays(-23),
-                ExpiryDate = DateTime.UtcNow.AddDays(7), // Còn 7 ngày -> Cận date!
-                CreatedAt = DateTime.UtcNow
-            };
-            var pBanhMi = new Product
-            {
-                ProductName = "Bánh mì sandwich tươi hoa cúc 300g",
-                Barcode = "8934588012994",
-                CategoryId = 3,
-                SupplierId = 3,
-                CostPrice = 28000,
-                Price = 42000,
-                Unit = "Ổ 300g",
-                Status = ProductStatus.Active,
-                ImageUrl = "/images/products/fresh-bread.png",
-                ManufacturingDate = DateTime.UtcNow.AddDays(-7),
-                ExpiryDate = DateTime.UtcNow.AddDays(3), // Còn 3 ngày -> Cận date!
-                CreatedAt = DateTime.UtcNow
-            };
-
-            await dbContext.Products.AddRangeAsync(pBanChai, pKemDanhRang, pSuaChua, pBanhMi);
-            await dbContext.SaveChangesAsync();
-
-            // Add batches for near-expiry products so inventory tracking finds them
-            await dbContext.InventoryBatches.AddRangeAsync(
-                new InventoryBatch { ProductId = pSuaChua.ProductId, BatchCode = "LOT-SUACHUA-01", Quantity = 40, ManufacturingDate = pSuaChua.ManufacturingDate ?? DateTime.UtcNow, ExpiryDate = pSuaChua.ExpiryDate ?? DateTime.UtcNow.AddDays(7), Status = "Good" },
-                new InventoryBatch { ProductId = pBanhMi.ProductId, BatchCode = "LOT-BANHMI-01", Quantity = 25, ManufacturingDate = pBanhMi.ManufacturingDate ?? DateTime.UtcNow, ExpiryDate = pBanhMi.ExpiryDate ?? DateTime.UtcNow.AddDays(3), Status = "Good" }
-            );
-            await dbContext.SaveChangesAsync();
-        }
-
+        // Retire the four demo products whose bundled image files are unavailable.
+        // Keep their records for any existing sales and inventory history.
+        var retiredBarcodes = new[] { "8934588012991", "8934588012992", "8934588012993", "8934588012994" };
+        var placeholderUrls = new[] { "/images/products/colgate-brush.png", "/images/products/colgate-total.png", "/images/products/vinamilk-yogurt.png", "/images/products/fresh-bread.png" };
+        var retiredProducts = await dbContext.Products.Where(p => retiredBarcodes.Contains(p.Barcode) &&
+            p.ImageUrl != null && placeholderUrls.Contains(p.ImageUrl)).ToListAsync();
+        foreach (var product in retiredProducts)
+            product.Status = ProductStatus.Inactive;
+        await dbContext.SaveChangesAsync();
         // 5c. Đảm bảo toàn bộ sản phẩm đều có bản ghi tồn kho Inventories tại chi nhánh 1
         var allProducts = await dbContext.Products.ToListAsync();
         var existingInvProductIds = await dbContext.Inventories.Where(i => i.BranchId == 1).Select(i => i.ProductId).ToListAsync();
@@ -398,7 +342,7 @@ public static class DbInitializer
                 {
                     ProductId = p.ProductId,
                     BranchId = 1,
-                    QuantityOnHand = 100,
+                    QuantityOnHand = 30 + p.ProductId % 6,
                     MinStockLevel = 10,
                     LastUpdated = DateTime.UtcNow
                 });
@@ -544,6 +488,7 @@ public static class DbInitializer
             }
             await dbContext.SaveChangesAsync();
         }
+        await DemoStockAuditSeed.EnsureAsync(dbContext);
     }
 
     private static async Task SeedSampleOrdersAndBatchesAsync(AppDbContext dbContext)
@@ -663,9 +608,9 @@ public static class DbInitializer
                     ProductId = p0.ProductId,
                     BatchCode = "LOT-EXP-01",
                     Quantity = 6,
-                    ManufacturingDate = DateTime.UtcNow.AddMonths(-3),
-                    ExpiryDate = DateTime.UtcNow.AddDays(-2), // Het han 2 ngay truoc
-                    Status = "Expired",
+                    ManufacturingDate = DemoExpiry28.AddMonths(-3),
+                    ExpiryDate = DemoExpiry28,
+                    Status = "Warning",
                     StorageLocation = "Ke Can Date A1"
                 },
                 new InventoryBatch
@@ -673,8 +618,8 @@ public static class DbInitializer
                     ProductId = p1.ProductId,
                     BatchCode = "LOT-EXP-02",
                     Quantity = 14,
-                    ManufacturingDate = DateTime.UtcNow.AddMonths(-2),
-                    ExpiryDate = DateTime.UtcNow.AddDays(3), // Can han 3 ngay
+                    ManufacturingDate = DemoExpiry28.AddMonths(-2),
+                    ExpiryDate = DemoExpiry28,
                     Status = "Warning",
                     StorageLocation = "Ke Khuyen Mai B2"
                 },
@@ -683,8 +628,8 @@ public static class DbInitializer
                     ProductId = p2.ProductId,
                     BatchCode = "LOT-EXP-03",
                     Quantity = 9,
-                    ManufacturingDate = DateTime.UtcNow.AddMonths(-2),
-                    ExpiryDate = DateTime.UtcNow.AddDays(5), // Can han 5 ngay
+                    ManufacturingDate = DemoExpiry30.AddMonths(-2),
+                    ExpiryDate = DemoExpiry30,
                     Status = "Warning",
                     StorageLocation = "Ke Dau Day C1"
                 },
@@ -693,14 +638,29 @@ public static class DbInitializer
                     ProductId = p3.ProductId,
                     BatchCode = "LOT-EXP-04",
                     Quantity = 22,
-                    ManufacturingDate = DateTime.UtcNow.AddMonths(-1),
-                    ExpiryDate = DateTime.UtcNow.AddDays(15), // 15 ngay
+                    ManufacturingDate = DemoExpiryJanuary.AddMonths(-1),
+                    ExpiryDate = DemoExpiryJanuary,
                     Status = "Good",
                     StorageLocation = "Ke Tieu Chuan D3"
                 }
             };
 
-            await dbContext.InventoryBatches.AddRangeAsync(sampleBatches);
+            foreach (var sample in sampleBatches)
+            {
+                var existingLots = await dbContext.InventoryBatches
+                    .Where(b => b.ProductId == sample.ProductId && b.Quantity > 0)
+                    .OrderByDescending(b => b.Quantity).ToListAsync();
+                int remaining = sample.Quantity;
+                foreach (var lot in existingLots)
+                {
+                    int moved = Math.Min(lot.Quantity, remaining);
+                    lot.Quantity -= moved;
+                    remaining -= moved;
+                    if (remaining == 0) break;
+                }
+                sample.Quantity -= remaining;
+                if (sample.Quantity > 0) dbContext.InventoryBatches.Add(sample);
+            }
         }
 
         await dbContext.SaveChangesAsync();

@@ -1,22 +1,29 @@
-# FEW-SHOT EXAMPLES: RECIPE & COOKING TIPS
+# FEW-SHOT EXAMPLES: GROCERY CONSULTANT (MẪU TƯ VẤN THỰC PHẨM & QUẦY TƯƠI SỐNG)
 
 ---
 
-## Example 1: Mẹo luộc rau muống xanh mướt
-**User**: "Làm sao luộc rau muống xanh không bị thâm đen?"  
-**Assistant**:
-Dạ để rau muống luộc xanh mướt giòn ngọt như nhà hàng, bạn làm theo 4 bước chuẩn cẩm nang đầu bếp này nhé:
-1. **Lửa lớn, nước ngập**: Đun nước thật sôi bùng và lượng nước phải đủ ngập rau.
-2. **Muối hạt giữ diệp lục**: Thêm 1/2 thìa cà phê muối hạt vào nồi nước sôi trước khi thả rau.
-3. **Mở nắp vung**: Dìm rau ngập nước, đun lửa lớn 2 - 3 phút và tuyệt đối không đậy nắp nồi.
-4. **Sốc nhiệt nước đá**: Vớt rau thả ngay vào âu nước đá lạnh 2 phút rồi vớt ráo. Rau sẽ xanh bóng và giòn ngọt suốt bữa ăn!
+## Example 1: Tư vấn chọn rau củ tươi sạch tại quầy
+**User**: "Quầy rau hôm nay có rau muống hay cải nào tươi sạch mới về không bạn?"  
+**Assistant**:  
+Dạ chào bạn, quầy rau củ quả hôm nay vừa về lô hàng sáng sớm đạt chuẩn VietGAP:
+
+- **Rau muống nước VietGAP (Bó 500g)**: **12.000đ** *(còn 25 bó tại quầy)*  
+  *Đặc điểm*: Thu hoạch tại vườn Đà Lạt, lá xanh non giòn ngọt, đóng gói màng PE giữ ẩm an toàn.
+- **Cải thìa VietGAP (Khay 400g)**: **14.500đ** *(còn 18 khay)*  
+  *Đặc điểm*: Thân mập trắng giòn, đã cắt tỉa sạch gốc, chuẩn sạch không dư lượng thuốc BVTV.
+
+👉 *Bạn muốn lấy rau muống hay cải thìa để mình thêm vào giỏ hàng giúp bạn nhé?*
 
 ---
 
-## Example 2: Ướp thịt bò xào không bị dai
-**User**: "Xào thịt bò sao cho mềm không bị dai chảy nước?"  
-**Assistant**:
-Dạ bí quyết xào bò mềm mọng nước nằm ở 3 mẹo nhỏ:
-1. **Thái ngang thớ**: Dùng dao sắc thái lát thật mỏng ngang thớ thịt.
-2. **Khóa ẩm bằng dầu & bột bắp**: Ướp thịt với 1 thìa dầu ăn + 1/2 thìa bột bắp + tỏi băm tiêu trong 15 phút. Không nêm nhiều muối sớm vì muối hút ẩm làm thịt bị khô xác.
-3. **Lửa cực lớn, đảo nhanh**: Phi thơm tỏi với chảo thật nóng, trút bò đảo nhanh tay 1 - 2 phút vừa chín tái tắt bếp ngay!
+## Example 2: Tư vấn chọn thịt tươi theo thương hiệu & hạn dùng
+**User**: "Thịt heo hôm nay có nạc dăm hay ba chỉ ngon không, giá bao nhiêu?"  
+**Assistant**:  
+Dạ, quầy thịt tươi sống sáng nay có 2 mã hàng thịt sạch MeatDeli được bảo quản chuỗi lạnh $0^\circ\text{C} - 4^\circ\text{C}$:
+
+1. **Thịt nạc dăm heo MeatDeli (Khay 350g)**: **54.000đ** *(Lô đóng gói sáng nay, HSD đến 02/11/2026)*  
+   *Đặc điểm*: Có vân mỡ hoa sen mềm ngon, không bị khô khi chế biến.
+2. **Thịt ba rọi heo MeatDeli (Khay 500g)**: **94.000đ** *(còn 12 khay tại quầy)*  
+   *Đặc điểm*: Tỷ lệ nạc mỡ đan xen đều đặn, tươi hồng chuẩn sạch châu Âu.
+
+👉 *Bạn muốn lấy loại nào để mình thêm vào giỏ hàng luôn cho bạn nhé!*

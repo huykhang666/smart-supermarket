@@ -1,6 +1,11 @@
 using System;
 using System.Drawing;
+using System.Collections.Generic;
+using System.Linq;
+using System.Net.Http;
+using System.Threading.Tasks;
 using System.Windows.Forms;
+using Desktop.Services;
 using FontAwesome.Sharp;
 
 namespace Desktop.Views;
@@ -8,11 +13,22 @@ namespace Desktop.Views;
 public class StaffNotificationsView : UserControl
 {
     private FlowLayoutPanel pnlNotificationList = null!;
+    private readonly HttpClient _client = new();
+    private readonly System.Windows.Forms.Timer _timer = new() { Interval = 60000 };
+    private readonly HashSet<StockAlert> _read = new();
+    private bool _loading;
+    internal IReadOnlyList<StockAlert> Alerts { get; private set; } = new List<StockAlert>();
+    internal int UnreadCount => Alerts.Count(a => !_read.Contains(a));
+    internal event Action? AlertsChanged;
 
     public StaffNotificationsView()
     {
         InitializeComponent();
-        LoadNotifications();
+        HandleCreated += async (_, _) => await LoadNotificationsAsync();
+        VisibleChanged += async (_, _) => { if (Visible) await LoadNotificationsAsync(); };
+        _timer.Tick += async (_, _) => await LoadNotificationsAsync();
+        _timer.Start();
+        Disposed += (_, _) => { _timer.Dispose(); _client.Dispose(); };
     }
 
     private void InitializeComponent()
@@ -64,16 +80,7 @@ public class StaffNotificationsView : UserControl
         AppTheme.ApplyPrimaryButton(btnClear);
         btnClear.Click += (s, e) =>
         {
-            pnlNotificationList.Controls.Clear();
-            var lblEmpty = new Label
-            {
-                Text = "🎉 Tuyệt vời! Hiện tại bạn đã xem hết toàn bộ thông báo hệ thống.",
-                Font = AppTheme.FontBodyBold,
-                ForeColor = AppTheme.Success,
-                Padding = new Padding(20),
-                AutoSize = true
-            };
-            pnlNotificationList.Controls.Add(lblEmpty);
+            MarkAllRead();
             AntdUI.Message.success(this.FindForm() ?? new Form(), "Đã đánh dấu đã đọc tất cả thông báo.");
         };
         pnlHeaderRight.Controls.Add(btnClear);
@@ -115,12 +122,56 @@ public class StaffNotificationsView : UserControl
         this.Controls.Add(pnlHeader);
     }
 
-    private void LoadNotifications()
+    internal void MarkAllRead()
+    {
+        foreach (var alert in Alerts) _read.Add(alert);
+        RenderNotifications();
+        AlertsChanged?.Invoke();
+    }
+
+    internal async Task LoadNotificationsAsync()
+    {
+        if (_loading || IsDisposed) return;
+        _loading = true;
+        try
+        {
+            var alerts = await StockAlertService.LoadAsync(_client);
+            if (IsDisposed) return;
+            Alerts = alerts;
+            _read.IntersectWith(alerts);
+            RenderNotifications();
+            AlertsChanged?.Invoke();
+        }
+        catch (Exception)
+        {
+            if (!IsDisposed)
+            {
+                pnlNotificationList.Controls.Clear();
+                pnlNotificationList.Controls.Add(new Label
+                {
+                    Text = "Không tải được cảnh báo tồn kho. Sẽ thử lại sau 1 phút.",
+                    ForeColor = AppTheme.Danger, AutoSize = true, Padding = new Padding(12)
+                });
+            }
+        }
+        finally { _loading = false; }
+    }
+
+    private void RenderNotifications()
     {
         pnlNotificationList.Controls.Clear();
+        foreach (var alert in Alerts.OrderByDescending(a => a.IsOutOfStock).ThenBy(a => a.Name))
+        {
+            string title = alert.IsOutOfStock ? "Hết hàng" : "Tồn kho thấp";
+            string content = $"{alert.Name} · Tồn {alert.Quantity} · Tối thiểu {alert.Minimum} · Nên nhập {alert.SuggestedImport} {alert.Unit}";
+            pnlNotificationList.Controls.Add(CreateNotificationItem(title, content,
+                _read.Contains(alert) ? "Đã đọc" : "Mới", alert.IsOutOfStock ? AppTheme.Danger : AppTheme.Warning,
+                alert.IsOutOfStock ? IconChar.ExclamationCircle : IconChar.ExclamationTriangle));
+        }
+        if (Alerts.Count > 0) return;
         var lblEmpty = new Label
         {
-            Text = "🎉 Tuyệt vời! Hiện tại bạn không có thông báo cảnh báo nào chưa đọc.",
+            Text = "Hiện không có sản phẩm hết hàng hoặc tồn kho thấp.",
             Font = AppTheme.FontBodyBold,
             ForeColor = AppTheme.Success,
             Padding = new Padding(20),

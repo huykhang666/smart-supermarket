@@ -283,7 +283,7 @@ public class FormBarcodeLabelPrint : Form
             PackagingDate = DateTime.Now,
             ExpiryDate = DateTime.Now.AddDays(3),
             Origin = "Việt Nam",
-            StoreName = "SMART SUPERMARKET"
+            StoreName = "KATQ Smart"
         };
 
         BarcodeLabelPrinterService.PrintOrPreview(model, copies: (int)numCopies.Value, directPrint: direct);

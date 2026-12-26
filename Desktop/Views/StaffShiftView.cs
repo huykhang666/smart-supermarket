@@ -892,7 +892,7 @@ public class StaffShiftView : UserControl
 
         string report = 
             "=================== BÁO CÁO KẾT CA BÁN HÀNG (Z-REPORT) ===================\n" +
-            "HỆ THỐNG SIÊU THỊ THÔNG MINH SMART SUPERMARKET\n" +
+            "HỆ THỐNG SIÊU THỊ THÔNG MINH KATQ Smart\n" +
             $"Trạm POS: {Environment.MachineName}  |  Mã phiên ca: #{_currentSessionId}\n" +
             $"Thu ngân: {CurrentSession.FullName} (Mã NV: NV-{CurrentSession.UserId:D4})\n" +
             $"Thời gian bắt đầu: {_shiftStartTime:dd/MM/yyyy HH:mm:ss}\n" +
