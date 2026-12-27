@@ -441,7 +441,41 @@ public class PosOrderForm : Form
             if (!res.IsSuccessStatusCode)
             {
                 var body = await res.Content.ReadAsStringAsync();
-                MessageBox.Show($"Không thể tạo đơn hàng.\nChi tiết: {body}", "Lỗi Backend", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                string? apiMessage = TryGetApiErrorMessage(body);
+                string message;
+                string title;
+                if (apiMessage?.Contains("không đủ tồn kho", StringComparison.OrdinalIgnoreCase) == true ||
+                    apiMessage?.Contains("không đủ số lượng", StringComparison.OrdinalIgnoreCase) == true)
+                {
+                    title = "Không đủ số lượng tồn kho";
+                    message = $"{apiMessage}\n\nVui lòng điều chỉnh số lượng trong giỏ hàng.";
+                }
+                else if ((int)res.StatusCode == 401)
+                {
+                    title = "Phiên đăng nhập hết hạn";
+                    message = "Vui lòng đăng nhập lại rồi thử tạo đơn hàng.";
+                }
+                else if ((int)res.StatusCode == 403)
+                {
+                    title = "Không có quyền";
+                    message = "Tài khoản hiện tại không được phép tạo đơn hàng.";
+                }
+                else if ((int)res.StatusCode == 409)
+                {
+                    title = "Dữ liệu đã thay đổi";
+                    message = apiMessage ?? "Thông tin tồn kho hoặc đơn hàng vừa thay đổi. Hãy tải lại giỏ hàng rồi thử lại.";
+                }
+                else if ((int)res.StatusCode is >= 400 and < 500)
+                {
+                    title = "Không thể tạo đơn hàng";
+                    message = apiMessage ?? "Một số thông tin đơn hàng chưa hợp lệ. Vui lòng kiểm tra lại giỏ hàng.";
+                }
+                else
+                {
+                    title = "Lỗi máy chủ";
+                    message = "Máy chủ chưa thể tạo đơn hàng. Vui lòng thử lại sau.";
+                }
+                MessageBox.Show(message, title, MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
@@ -523,6 +557,33 @@ public class PosOrderForm : Form
             btnCheckout.Enabled = true;
             btnCheckout.Text = "HOÀN TẤT THANH TOÁN";
         }
+    }
+
+    private static string? TryGetApiErrorMessage(string body)
+    {
+        if (string.IsNullOrWhiteSpace(body)) return null;
+        try
+        {
+            using var document = JsonDocument.Parse(body);
+            var root = document.RootElement;
+            if (root.ValueKind != JsonValueKind.Object) return null;
+            if (root.TryGetProperty("message", out var message) && message.ValueKind == JsonValueKind.String)
+                return message.GetString();
+            if (root.TryGetProperty("title", out var title) && title.ValueKind == JsonValueKind.String)
+                return title.GetString();
+            if (root.TryGetProperty("detail", out var detail) && detail.ValueKind == JsonValueKind.String)
+                return detail.GetString();
+            if (root.TryGetProperty("errors", out var errors) && errors.ValueKind == JsonValueKind.Array)
+            {
+                var first = errors.EnumerateArray().FirstOrDefault(x => x.ValueKind == JsonValueKind.String);
+                return first.ValueKind == JsonValueKind.String ? first.GetString() : null;
+            }
+        }
+        catch (JsonException)
+        {
+            // Do not show raw HTML, JSON fragments, or server exception details in the POS dialog.
+        }
+        return null;
     }
 
     private void PrintInvoicePdf(int orderId, decimal finalAmount, string paymentMethod)

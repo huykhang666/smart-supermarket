@@ -38,6 +38,7 @@ public class ProductsView : UserControl
 
     private readonly HttpClient _httpClient = new();
     private readonly string _apiBaseUrl = AppTheme.ApiBaseUrl;
+    private int _loadRequestVersion;
 
     public ProductsView()
     {
@@ -54,6 +55,11 @@ public class ProductsView : UserControl
             return;
         }
 
+        // Keep table inserts inside the active filter result.
+        string categoryFilter = cbCategory.SelectedIndex > 0 ? cbCategory.SelectedItem?.ToString() ?? "" : "";
+        bool matchesCurrentFilters = GetFilteredProducts(
+            new[] { p }, txtSearch.Text.Trim(), categoryFilter, cbStatus.SelectedIndex).Any();
+
         // 1. Update Table View
         bool existsInTable = false;
         foreach (DataGridViewRow row in dgvProducts.Rows)
@@ -65,7 +71,7 @@ public class ProductsView : UserControl
             }
         }
 
-        if (!existsInTable)
+        if (matchesCurrentFilters && !existsInTable)
         {
             decimal cost = p.CostPrice ?? 0m;
             decimal marginPercent = p.Price > 0 ? Math.Round(((p.Price - cost) / p.Price) * 100, 1) : 0;
@@ -389,9 +395,15 @@ public class ProductsView : UserControl
 
     private async void LoadDataAsync()
     {
+        int requestVersion = ++_loadRequestVersion;
+        string keyword = txtSearch.Text.Trim();
+        string selectedCategory = cbCategory.SelectedIndex > 0 ? cbCategory.SelectedItem?.ToString() ?? "" : "";
+        int selectedStatus = cbStatus.SelectedIndex;
         try
         {
-            var items = await ProductPageLoader.GetAllAsync(_httpClient, _apiBaseUrl, txtSearch.Text.Trim());
+            var items = await ProductPageLoader.GetAllAsync(_httpClient, _apiBaseUrl, keyword);
+            if (requestVersion != _loadRequestVersion || IsDisposed || dgvProducts.IsDisposed) return;
+
             dgvProducts.Rows.Clear();
             foreach (var item in items)
             {
@@ -413,6 +425,7 @@ public class ProductsView : UserControl
                         statusText = "🔴 Ngừng bán";
                 }
 
+                bool isActive = statusText.StartsWith("🟢", StringComparison.Ordinal);
                 DateTime? mfgDate = null;
                 if (item.TryGetProperty("manufacturingDate", out var pMfg) && pMfg.ValueKind == JsonValueKind.String && DateTime.TryParse(pMfg.GetString(), out var parsedMfg))
                 {
@@ -436,23 +449,37 @@ public class ProductsView : UserControl
                 decimal marginPercent = price > 0 ? Math.Round(((price - cost) / price) * 100, 1) : 0;
                 string marginText = $"{marginPercent}% {(marginPercent < 0 ? "⚠️ Bán Lỗ" : "")}";
 
-                int rowIndex = dgvProducts.Rows.Add(id, barcode, name, category, $"{price:N0} đ", $"{cost:N0} đ", marginText, unit, mfgText, expText, statusText);
-                _ = SetProductThumbnailAsync(dgvProducts.Rows[rowIndex], imageUrl);
-
-                // Save to DataStore
-                DataStore.AddProduct(new ProductDto
+                var product = new ProductDto
                 {
                     ProductId = id,
                     Barcode = barcode,
                     ProductName = name,
                     CategoryName = category,
+                    Status = isActive ? ProductStatus.Active : ProductStatus.Inactive,
                     Price = price,
                     CostPrice = cost,
                     Unit = unit,
                     ImageUrl = imageUrl,
                     ManufacturingDate = mfgDate,
                     ExpiryDate = expDate
-                });
+                };
+                bool matchesFilters =
+                    (string.IsNullOrWhiteSpace(keyword) ||
+                     name.Contains(keyword, StringComparison.OrdinalIgnoreCase) ||
+                     barcode.Contains(keyword, StringComparison.OrdinalIgnoreCase)) &&
+                    (string.IsNullOrWhiteSpace(selectedCategory) ||
+                     category.Equals(selectedCategory, StringComparison.OrdinalIgnoreCase)) &&
+                    (selectedStatus == 0 || (selectedStatus == 1 && isActive) || (selectedStatus == 2 && !isActive));
+
+                if (matchesFilters)
+                {
+                    int rowIndex = dgvProducts.Rows.Add(id, barcode, name, category, $"{price:N0} đ", $"{cost:N0} đ", marginText, unit, mfgText, expText, statusText);
+                    _ = SetProductThumbnailAsync(dgvProducts.Rows[rowIndex], imageUrl);
+                }
+                DataStore.AddProduct(product);
+
+                if (!matchesFilters)
+                    continue;
             }
             if (_currentViewMode == ViewMode.Card) RenderCardView();
             return;
@@ -463,16 +490,19 @@ public class ProductsView : UserControl
         }
 
         // Load stored products from DataStore if grid is empty
-        if (dgvProducts.Rows.Count == 0 && DataStore.Products.Count > 0)
+        if (requestVersion != _loadRequestVersion || IsDisposed || dgvProducts.IsDisposed) return;
+        if (DataStore.Products.Count > 0)
         {
-            foreach (var p in DataStore.Products)
+            dgvProducts.Rows.Clear();
+            foreach (var p in GetFilteredProducts(DataStore.Products, keyword, selectedCategory, selectedStatus))
             {
                 decimal cost = p.CostPrice ?? 0m;
                 decimal marginPercent = p.Price > 0 ? Math.Round(((p.Price - cost) / p.Price) * 100, 1) : 0;
                 string marginText = $"{marginPercent}% {(marginPercent < 0 ? "⚠️ Bán Lỗ" : "")}";
                 string mfg = p.ManufacturingDate.HasValue ? p.ManufacturingDate.Value.ToString("dd/MM/yyyy") : "-";
                 string exp = p.ExpiryDate.HasValue ? p.ExpiryDate.Value.ToString("dd/MM/yyyy") : "-";
-                int rowIndex = dgvProducts.Rows.Add(p.ProductId, p.Barcode, p.ProductName, p.CategoryName ?? "Chưa phân loại", $"{p.Price:N0} đ", $"{cost:N0} đ", marginText, p.Unit, mfg, exp, "🟢 Đang bán");
+                string statusText = p.Status == ProductStatus.Active ? "🟢 Đang bán" : "🔴 Ngừng bán";
+                int rowIndex = dgvProducts.Rows.Add(p.ProductId, p.Barcode, p.ProductName, p.CategoryName ?? "Chưa phân loại", $"{p.Price:N0} đ", $"{cost:N0} đ", marginText, p.Unit, mfg, exp, statusText);
                 _ = SetProductThumbnailAsync(dgvProducts.Rows[rowIndex], p.ImageUrl);
             }
         }
@@ -572,30 +602,8 @@ public class ProductsView : UserControl
         flpCardView.Controls.Clear();
         string kw = txtSearch.Text.Trim();
 
-        var products = DataStore.Products.AsEnumerable();
-        if (!string.IsNullOrEmpty(kw))
-        {
-            products = products.Where(p => p.ProductName.Contains(kw, StringComparison.OrdinalIgnoreCase) || p.Barcode.Contains(kw));
-        }
-
-        if (cbCategory.SelectedIndex > 0)
-        {
-            string selectedCat = cbCategory.SelectedItem?.ToString() ?? "";
-            products = products.Where(p => !string.IsNullOrEmpty(p.CategoryName) && 
-                (p.CategoryName.Contains(selectedCat, StringComparison.OrdinalIgnoreCase) || 
-                 selectedCat.Contains(p.CategoryName, StringComparison.OrdinalIgnoreCase)));
-        }
-
-        if (cbStatus.SelectedIndex == 1)
-        {
-            products = products.Where(p => p.Status == SmartSupermarket.Backend.Domain.Enums.ProductStatus.Active);
-        }
-        else if (cbStatus.SelectedIndex == 2)
-        {
-            products = products.Where(p => p.Status == SmartSupermarket.Backend.Domain.Enums.ProductStatus.Inactive);
-        }
-
-        var list = products.ToList();
+        string selectedCat = cbCategory.SelectedIndex > 0 ? cbCategory.SelectedItem?.ToString() ?? "" : "";
+        var list = GetFilteredProducts(DataStore.Products, kw, selectedCat, cbStatus.SelectedIndex).ToList();
         if (list.Count == 0)
         {
             var pnlEmpty = new Panel
@@ -637,6 +645,22 @@ public class ProductsView : UserControl
         {
             flpCardView.ResumeLayout(true);
         }
+    }
+
+    private static IEnumerable<ProductDto> GetFilteredProducts(
+        IEnumerable<ProductDto> source, string keyword, string category, int status)
+    {
+        var products = source;
+        if (!string.IsNullOrWhiteSpace(keyword))
+            products = products.Where(p => p.ProductName.Contains(keyword, StringComparison.OrdinalIgnoreCase) ||
+                                           p.Barcode.Contains(keyword, StringComparison.OrdinalIgnoreCase));
+        if (!string.IsNullOrWhiteSpace(category))
+            products = products.Where(p => string.Equals(p.CategoryName?.Trim(), category.Trim(), StringComparison.OrdinalIgnoreCase));
+        if (status == 1)
+            products = products.Where(p => p.Status == ProductStatus.Active);
+        else if (status == 2)
+            products = products.Where(p => p.Status == ProductStatus.Inactive);
+        return products;
     }
 
     private static void FitActionButton(Button button)

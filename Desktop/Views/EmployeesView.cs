@@ -21,6 +21,8 @@ public class EmployeesView : UserControl
     private DataGridView dgvShifts = null!;
     private DataGridView dgvAttendance = null!;
     private Button btnRefresh = null!;
+    private Label lblLoadStatus = null!;
+    private readonly System.Collections.Generic.Dictionary<DataGridView, Label> _emptyStates = new();
 
     public EmployeesView()
     {
@@ -37,7 +39,7 @@ public class EmployeesView : UserControl
         var pnlHeader = new Panel
         {
             Dock = DockStyle.Top,
-            Height = 50,
+            Height = 64,
             BackColor = Color.Transparent
         };
 
@@ -56,13 +58,23 @@ public class EmployeesView : UserControl
             AutoSize = true,
             FlowDirection = FlowDirection.RightToLeft,
             BackColor = Color.Transparent,
-            Padding = new Padding(0, 4, 0, 0)
+            Padding = new Padding(0, 8, 0, 0),
+            WrapContents = false
+        };
+
+        lblLoadStatus = new Label
+        {
+            Text = "",
+            AutoSize = true,
+            Font = AppTheme.FontCaption,
+            ForeColor = AppTheme.TextSecondary,
+            Margin = new Padding(0, 8, 12, 0)
         };
 
         var btnAddEmployee = new Button
         {
-            Text = "➕ Cấp Tài Khoản Nhân Viên",
-            Size = new Size(220, 32),
+            Text = "➕ Cấp tài khoản NV",
+            Size = new Size(190, 38),
             Cursor = Cursors.Hand
         };
         AppTheme.ApplyPrimaryButton(btnAddEmployee);
@@ -77,7 +89,7 @@ public class EmployeesView : UserControl
         btnRefresh = new Button
         {
             Text = "🔄 Làm Mới",
-            Size = new Size(110, 32),
+            Size = new Size(110, 38),
             Cursor = Cursors.Hand,
             Margin = new Padding(0, 0, 10, 0)
         };
@@ -86,6 +98,7 @@ public class EmployeesView : UserControl
 
         pnlHeaderRight.Controls.Add(btnAddEmployee);
         pnlHeaderRight.Controls.Add(btnRefresh);
+        pnlHeaderRight.Controls.Add(lblLoadStatus);
 
         pnlHeader.Controls.Add(lblTitle);
         pnlHeader.Controls.Add(pnlHeaderRight);
@@ -113,7 +126,7 @@ public class EmployeesView : UserControl
         dgvLiveWorkstations.Columns.Add("ShiftName", "Ca Đang Trực");
         dgvLiveWorkstations.Columns.Add("OrdersCount", "Số Đơn Đã Bán");
         dgvLiveWorkstations.Columns.Add("Revenue", "Doanh Thu Ca Realtime");
-        tabLiveWorkstations.Controls.Add(dgvLiveWorkstations);
+        AddGridWithEmptyState(tabLiveWorkstations, dgvLiveWorkstations, "Chưa có trạm POS hoặc nhân viên đang trực tuyến.");
 
         // Grid 2: Employees
         dgvEmployees = CreateStyledGrid();
@@ -124,7 +137,7 @@ public class EmployeesView : UserControl
         dgvEmployees.Columns.Add("Shift", "Ca Trực Phân Công");
         dgvEmployees.Columns.Add("Department", "Phòng Ban");
         dgvEmployees.Columns.Add("Status", "Trạng Thái");
-        tabEmployees.Controls.Add(dgvEmployees);
+        AddGridWithEmptyState(tabEmployees, dgvEmployees, "Chưa có nhân viên. Bấm ‘Cấp tài khoản NV’ để thêm.");
 
         // Grid 3: Shifts
         dgvShifts = CreateStyledGrid();
@@ -134,7 +147,7 @@ public class EmployeesView : UserControl
         dgvShifts.Columns.Add("EndTime", "Giờ Kết Thúc");
         dgvShifts.Columns.Add("Break", "Thời Gian Nghỉ");
         dgvShifts.Columns.Add("Status", "Trạng Thái");
-        tabShifts.Controls.Add(dgvShifts);
+        AddGridWithEmptyState(tabShifts, dgvShifts, "Chưa có ca trực trong hệ thống.");
 
         // Grid 4: Attendance
         dgvAttendance = CreateStyledGrid();
@@ -146,7 +159,7 @@ public class EmployeesView : UserControl
         dgvAttendance.Columns.Add("WorkingHours", "Giờ Làm");
         dgvAttendance.Columns.Add("Late", "Đi Trễ (Phút)");
         dgvAttendance.Columns.Add("Status", "Trạng Thái");
-        tabAttendance.Controls.Add(dgvAttendance);
+        AddGridWithEmptyState(tabAttendance, dgvAttendance, "Chưa có bản ghi chấm công. Nhân viên cần check-in để tạo dữ liệu.");
 
         tabControl.TabPages.Add(tabLiveWorkstations);
         tabControl.TabPages.Add(tabEmployees);
@@ -164,15 +177,41 @@ public class EmployeesView : UserControl
         return grid;
     }
 
+    private void AddGridWithEmptyState(TabPage tab, DataGridView grid, string message)
+    {
+        var emptyState = new Label
+        {
+            Dock = DockStyle.Fill,
+            Text = message,
+            TextAlign = ContentAlignment.MiddleCenter,
+            Font = AppTheme.FontBody,
+            ForeColor = AppTheme.TextSecondary,
+            BackColor = Color.White,
+            Visible = true
+        };
+        tab.Controls.Add(grid);
+        tab.Controls.Add(emptyState);
+        emptyState.BringToFront();
+        _emptyStates[grid] = emptyState;
+    }
+
     private async Task LoadSampleData()
     {
-        using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(5) };
+        using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(15) };
+        lblLoadStatus.Text = "Đang tải dữ liệu…";
+        lblLoadStatus.ForeColor = AppTheme.TextSecondary;
         try
         {
             dgvEmployees.Rows.Clear();
             dgvShifts.Rows.Clear();
             dgvAttendance.Rows.Clear();
             dgvLiveWorkstations.Rows.Clear();
+            foreach (var state in _emptyStates.Values)
+            {
+                state.Text = "Đang tải dữ liệu…";
+                state.Visible = true;
+                state.BringToFront();
+            }
 
             // 1. Tải danh sách nhân viên, ca trực và chấm công
             var response = await client.GetAsync($"{AppTheme.ApiBaseUrl}/api/employees");
@@ -232,6 +271,10 @@ public class EmployeesView : UserControl
                     }
                 }
             }
+            else
+            {
+                throw new HttpRequestException($"API nhân viên trả {(int)response.StatusCode} ({response.ReasonPhrase}).");
+            }
 
             // 2. Tải danh sách trạm POS & Nhân viên Online Realtime
             var wsRes = await client.GetAsync($"{AppTheme.ApiBaseUrl}/api/v1/shifts/sessions/online-workstations?branchId={CurrentSession.BranchId}");
@@ -270,10 +313,30 @@ public class EmployeesView : UserControl
                     }
                 }
             }
+
+            SetEmptyState(dgvEmployees, "Chưa có nhân viên. Bấm ‘Cấp tài khoản NV’ để thêm.");
+            SetEmptyState(dgvShifts, "Chưa có ca trực trong hệ thống.");
+            SetEmptyState(dgvAttendance, "Chưa có bản ghi chấm công. Nhân viên cần check-in để tạo dữ liệu.");
+            SetEmptyState(dgvLiveWorkstations, "Chưa có trạm POS hoặc nhân viên đang trực tuyến.");
+            lblLoadStatus.Text = $"Đã tải: {dgvEmployees.Rows.Count} nhân viên · {dgvAttendance.Rows.Count} lượt chấm công";
         }
-        catch
+        catch (Exception ex)
         {
-            // API Offline Fallback
+            foreach (var (grid, state) in _emptyStates)
+            {
+                state.Text = "Không tải được dữ liệu. Kiểm tra Backend rồi bấm Làm Mới.";
+                state.Visible = grid.Rows.Count == 0;
+            }
+            lblLoadStatus.Text = "Lỗi tải dữ liệu";
+            lblLoadStatus.ForeColor = Color.Firebrick;
         }
+    }
+
+    private void SetEmptyState(DataGridView grid, string message)
+    {
+        if (!_emptyStates.TryGetValue(grid, out var state)) return;
+        state.Text = grid.Rows.Count == 0 ? message : string.Empty;
+        state.Visible = grid.Rows.Count == 0;
+        if (state.Visible) state.BringToFront();
     }
 }

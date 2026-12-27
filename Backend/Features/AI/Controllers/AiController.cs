@@ -195,7 +195,7 @@ public class AiController : ControllerBase
     /// Dự báo nhập hàng tự động theo dữ liệu lịch sử xuất bán (yêu cầu quyền Quản lý/Admin).
     /// </summary>
     [HttpPost("import-forecast")]
-    [Authorize(Roles = "Admin,Manager")]
+    [Authorize(Roles = "Admin,Manager,Staff")]
     public async Task<ActionResult<ApiResult<AiResponse>>> ImportForecast(
         [FromBody] AiImportForecastRequest request,
         CancellationToken cancellationToken = default)
@@ -216,7 +216,7 @@ public class AiController : ControllerBase
     /// Tạo báo cáo phân tích doanh thu bán hàng thông minh (yêu cầu quyền Quản lý/Admin).
     /// </summary>
     [HttpPost("revenue-report")]
-    [Authorize(Roles = "Admin,Manager")]
+    [Authorize(Roles = "Admin,Manager,Staff")]
     public async Task<ActionResult<ApiResult<AiResponse>>> RevenueReport(
         [FromBody] AiRevenueReportRequest request,
         CancellationToken cancellationToken = default)
@@ -237,7 +237,7 @@ public class AiController : ControllerBase
     /// Phân tích hiệu suất tiêu thụ và tỷ suất lợi nhuận sản phẩm (yêu cầu quyền Quản lý/Admin).
     /// </summary>
     [HttpPost("product-analysis")]
-    [Authorize(Roles = "Admin,Manager")]
+    [Authorize(Roles = "Admin,Manager,Staff")]
     public async Task<ActionResult<ApiResult<AiResponse>>> ProductAnalysis(
         [FromBody] AiProductAnalysisRequest request,
         CancellationToken cancellationToken = default)

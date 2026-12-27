@@ -35,6 +35,7 @@ public class OrdersView : UserControl
 
     // Store loaded order data for Excel export
     private readonly List<OrderExportRow> _loadedOrders = new();
+    private int _loadRequestVersion;
 
     public async Task RefreshOrdersAsync()
     {
@@ -282,6 +283,8 @@ public class OrdersView : UserControl
 
     private async Task LoadOrdersAsync()
     {
+        int requestVersion = ++_loadRequestVersion;
+        if (IsDisposed || dgvOrders.IsDisposed || lblStatus.IsDisposed) return;
         lblStatus.Text = "Đang tải...";
         dgvOrders.Rows.Clear();
         _loadedOrders.Clear();
@@ -294,9 +297,11 @@ public class OrdersView : UserControl
             var endUtc = toDate.ToUniversalTime();
 
             var response = await _httpClient.GetAsync($"{_apiBaseUrl}/api/v1/orders?page=1&pageSize=500&startDate={startUtc:yyyy-MM-ddTHH:mm:ssZ}&endDate={endUtc:yyyy-MM-ddTHH:mm:ssZ}");
+            if (requestVersion != _loadRequestVersion || IsDisposed || dgvOrders.IsDisposed) return;
             if (response.IsSuccessStatusCode)
             {
                 var content = await response.Content.ReadAsStringAsync();
+                if (requestVersion != _loadRequestVersion || IsDisposed || dgvOrders.IsDisposed) return;
                 using var doc = JsonDocument.Parse(content);
                 var root = doc.RootElement;
 
@@ -403,10 +408,12 @@ public class OrdersView : UserControl
                 }
             }
 
-            lblStatus.Text = $"Đã tải {dgvOrders.Rows.Count} đơn hàng.";
+            if (requestVersion == _loadRequestVersion && !IsDisposed && !lblStatus.IsDisposed)
+                lblStatus.Text = $"Đã tải {dgvOrders.Rows.Count} đơn hàng.";
         }
         catch (Exception ex)
         {
+            if (requestVersion != _loadRequestVersion || IsDisposed || dgvOrders.IsDisposed) return;
             // If API fails, fallback to local DataStore orders
             if (DataStore.Orders.Count > 0)
             {
@@ -442,7 +449,7 @@ public class OrdersView : UserControl
                 return;
             }
 
-            lblStatus.Text = $"Lỗi kết nối: {ex.Message}";
+            lblStatus.Text = "Không tải được danh sách đơn hàng. Vui lòng kiểm tra kết nối và thử lại.";
             Log.Error(ex, "Error loading orders list");
         }
     }

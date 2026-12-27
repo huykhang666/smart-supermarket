@@ -8,6 +8,11 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using FontAwesome.Sharp;
+using QuestPDF.Fluent;
+using QuestPDF.Helpers;
+using QuestPDF.Infrastructure;
+using Color = System.Drawing.Color;
+using Size = System.Drawing.Size;
 
 namespace Desktop.Views;
 
@@ -31,6 +36,9 @@ public class AiCopilotView : UserControl
     private Button btnForecast = null!;
     private Button btnRevenue = null!;
     private Button btnProducts = null!;
+    private Button btnExportForecast = null!;
+    private Button btnExportRevenue = null!;
+    private Button btnExportProducts = null!;
 
     private NumericUpDown numForecastDays = null!;
     private DateTimePicker dtpRevenueStart = null!;
@@ -48,6 +56,7 @@ public class AiCopilotView : UserControl
 
     public AiCopilotView()
     {
+        QuestPDF.Settings.License = LicenseType.Community;
         InitializeComponent();
     }
 
@@ -125,6 +134,7 @@ public class AiCopilotView : UserControl
         btnForecast = new Button { Text = "🤖 Chạy AI Dự Báo Nhập Hàng", Size = new Size(220, 32), Margin = new Padding(0, 0, 12, 4) };
         AppTheme.ApplyPrimaryButton(btnForecast);
         btnForecast.Click += async (s, e) => await RunForecastAsync();
+        btnExportForecast = CreatePdfButton(() => ExportAiPdf("Dự báo nhập hàng", dgvForecast, rtbForecast));
 
         lblStatusForecast = new Label { Text = "", Font = AppTheme.FontCaption, ForeColor = AppTheme.TextSecondary, AutoSize = true, Margin = new Padding(0, 6, 0, 0) };
 
@@ -132,6 +142,7 @@ public class AiCopilotView : UserControl
         pnlOptions.Controls.Add(numForecastDays);
         pnlOptions.Controls.Add(lblDaysUnit);
         pnlOptions.Controls.Add(btnForecast);
+        pnlOptions.Controls.Add(btnExportForecast);
         pnlOptions.Controls.Add(lblStatusForecast);
 
         var forecastResults = CreateResultsLayout(out rtbForecast, out dgvForecast, out forecastResultLayout,
@@ -146,6 +157,98 @@ public class AiCopilotView : UserControl
         BackColor = AppTheme.SurfaceWhite,
         Padding = new Padding(16, 12, 16, 14)
     };
+
+    private static Button CreatePdfButton(Action export)
+    {
+        var button = new Button { Text = "📄 Xuất PDF", Size = new Size(125, 32), Margin = new Padding(0, 0, 10, 4), Enabled = false };
+        AppTheme.ApplySecondaryButton(button);
+        button.Click += (s, e) => export();
+        return button;
+    }
+
+    private static void ExportAiPdf(string reportTitle, DataGridView grid, RichTextBox narrative)
+    {
+        using var dialog = new SaveFileDialog
+        {
+            Title = "Lưu báo cáo AI dạng PDF",
+            Filter = "Tệp PDF (*.pdf)|*.pdf",
+            FileName = $"{MakeSafeFileName(reportTitle)}_{DateTime.Now:yyyyMMdd_HHmm}.pdf",
+            AddExtension = true,
+            DefaultExt = "pdf",
+            OverwritePrompt = true
+        };
+        if (dialog.ShowDialog() != DialogResult.OK) return;
+
+        try
+        {
+            var columns = grid.Columns.Cast<DataGridViewColumn>().ToList();
+            var rows = grid.Rows.Cast<DataGridViewRow>().Where(row => !row.IsNewRow).ToList();
+            string notes = narrative.Text.Trim();
+            Document.Create(document => document.Page(page =>
+            {
+                page.Size(PageSizes.A4);
+                page.Margin(32);
+                page.DefaultTextStyle(style => style.FontFamily("Segoe UI").FontSize(9).FontColor(Colors.Grey.Darken4));
+                page.Header().Column(header =>
+                {
+                    header.Item().Text("KATQ SMART · TRỢ LÝ AI BÁN LẺ").FontSize(9).Bold().FontColor(Colors.Blue.Darken2);
+                    header.Item().PaddingTop(5).Text(reportTitle).FontSize(18).Bold().FontColor(Colors.Blue.Darken4);
+                    header.Item().PaddingBottom(12).Text($"Xuất lúc {DateTime.Now:dd/MM/yyyy HH:mm}").FontSize(8).FontColor(Colors.Grey.Darken1);
+                });
+                page.Content().Column(content =>
+                {
+                    if (columns.Count > 0 && rows.Count > 0)
+                    {
+                        content.Item().PaddingBottom(14).Table(table =>
+                        {
+                            table.ColumnsDefinition(definition =>
+                            {
+                                foreach (var _ in columns) definition.RelativeColumn();
+                            });
+                            table.Header(header =>
+                            {
+                                foreach (var column in columns)
+                                    header.Cell().Background(Colors.Blue.Lighten4).Border(0.5f).BorderColor(Colors.Blue.Lighten2).Padding(5).Text(column.HeaderText).Bold();
+                            });
+                            foreach (var row in rows)
+                            {
+                                foreach (var column in columns)
+                                    table.Cell().BorderBottom(0.5f).BorderColor(Colors.Grey.Lighten2).Padding(5).Text(Convert.ToString(row.Cells[column.Index].Value) ?? string.Empty);
+                            }
+                        });
+                    }
+
+                    if (!string.IsNullOrWhiteSpace(notes))
+                    {
+                        content.Item().Text("NHẬN XÉT & ĐỀ XUẤT").FontSize(11).Bold().FontColor(Colors.Blue.Darken3);
+                        foreach (string line in notes.Split(new[] { "\r\n", "\n" }, StringSplitOptions.None))
+                        {
+                            if (!string.IsNullOrWhiteSpace(line)) content.Item().PaddingBottom(3).Text(line);
+                        }
+                    }
+                });
+                page.Footer().AlignRight().Text(text =>
+                {
+                    text.Span("Trang ");
+                    text.CurrentPageNumber();
+                    text.Span(" / ");
+                    text.TotalPages();
+                });
+            })).GeneratePdf(dialog.FileName);
+
+            MessageBox.Show($"Đã xuất báo cáo PDF:\n{dialog.FileName}", "Xuất PDF thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show($"Không xuất được PDF: {ex.Message}", "Lỗi xuất PDF", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+    }
+
+    private static string MakeSafeFileName(string value)
+    {
+        foreach (char invalid in System.IO.Path.GetInvalidFileNameChars()) value = value.Replace(invalid, '_');
+        return value.Replace(' ', '_');
+    }
 
     private static Panel CreateResultsLayout(
         out RichTextBox narrative,
@@ -269,6 +372,7 @@ public class AiCopilotView : UserControl
         btnRevenue = new Button { Text = "🤖 Tạo Báo Cáo AI", Size = new Size(180, 32), Margin = new Padding(0, 0, 12, 4) };
         AppTheme.ApplyPrimaryButton(btnRevenue);
         btnRevenue.Click += async (s, e) => await RunRevenueReportAsync();
+        btnExportRevenue = CreatePdfButton(() => ExportAiPdf("Báo cáo doanh thu", dgvRevenue, rtbRevenue));
 
         lblStatusRevenue = new Label { Text = "", Font = AppTheme.FontCaption, ForeColor = AppTheme.TextSecondary, AutoSize = true, Margin = new Padding(0, 6, 0, 0) };
 
@@ -277,6 +381,7 @@ public class AiCopilotView : UserControl
         pnlOptions.Controls.Add(lblTo);
         pnlOptions.Controls.Add(dtpRevenueEnd);
         pnlOptions.Controls.Add(btnRevenue);
+        pnlOptions.Controls.Add(btnExportRevenue);
         pnlOptions.Controls.Add(lblStatusRevenue);
 
         tabRevenue.Controls.Add(CreateResultsLayout(out rtbRevenue, out dgvRevenue, out revenueResultLayout,
@@ -310,6 +415,7 @@ public class AiCopilotView : UserControl
         btnProducts = new Button { Text = "🤖 Phân Tích AI", Size = new Size(165, 32), Margin = new Padding(0, 0, 12, 4) };
         AppTheme.ApplyPrimaryButton(btnProducts);
         btnProducts.Click += async (s, e) => await RunProductAnalysisAsync();
+        btnExportProducts = CreatePdfButton(() => ExportAiPdf("Phân tích sản phẩm", dgvProducts, rtbProducts));
 
         lblStatusProducts = new Label { Text = "", Font = AppTheme.FontCaption, ForeColor = AppTheme.TextSecondary, AutoSize = true, Margin = new Padding(0, 6, 0, 0) };
 
@@ -319,6 +425,7 @@ public class AiCopilotView : UserControl
         pnlOptions.Controls.Add(numProductDays);
         pnlOptions.Controls.Add(lblDU);
         pnlOptions.Controls.Add(btnProducts);
+        pnlOptions.Controls.Add(btnExportProducts);
         pnlOptions.Controls.Add(lblStatusProducts);
 
         tabProducts.Controls.Add(CreateResultsLayout(out rtbProducts, out dgvProducts, out productsResultLayout,
@@ -330,6 +437,7 @@ public class AiCopilotView : UserControl
     private async Task RunForecastAsync()
     {
         btnForecast.Enabled = false;
+        btnExportForecast.Enabled = false;
         lblStatusForecast.Text = "⏳ AI đang phân tích...";
         RenderForecastContent("🤖 Đang phân tích dữ liệu tồn kho...");
 
@@ -350,6 +458,7 @@ public class AiCopilotView : UserControl
                 throw new HttpRequestException(ExtractApiError(json, response.StatusCode));
             var content = ExtractAiContent(json);
             RenderForecastContent(content);
+            btnExportForecast.Enabled = true;
             lblStatusForecast.Text = $"✅ Hoàn tất lúc {DateTime.Now:HH:mm:ss}";
         }
         catch (TaskCanceledException)
@@ -465,6 +574,7 @@ public class AiCopilotView : UserControl
     private async Task RunRevenueReportAsync()
     {
         btnRevenue.Enabled = false;
+        btnExportRevenue.Enabled = false;
         lblStatusRevenue.Text = "⏳ AI đang tạo báo cáo...";
             RenderNarrative(rtbRevenue, new[] { "🤖 Đang phân tích dữ liệu doanh thu và tạo báo cáo..." });
 
@@ -490,6 +600,7 @@ public class AiCopilotView : UserControl
                 throw new HttpRequestException(ExtractApiError(json, response.StatusCode));
             var content = ExtractAiContent(json);
             RenderReport(content, rtbRevenue, dgvRevenue, revenueResultLayout);
+            btnExportRevenue.Enabled = true;
             lblStatusRevenue.Text = $"✅ Hoàn tất lúc {DateTime.Now:HH:mm:ss}";
         }
         catch (Exception ex)
@@ -506,6 +617,7 @@ public class AiCopilotView : UserControl
     private async Task RunProductAnalysisAsync()
     {
         btnProducts.Enabled = false;
+        btnExportProducts.Enabled = false;
         lblStatusProducts.Text = "⏳ AI đang phân tích...";
             RenderNarrative(rtbProducts, new[] { "🤖 Đang phân tích danh mục sản phẩm bán chạy..." });
 
@@ -531,6 +643,7 @@ public class AiCopilotView : UserControl
                 throw new HttpRequestException(ExtractApiError(json, response.StatusCode));
             var content = ExtractAiContent(json);
             RenderReport(content, rtbProducts, dgvProducts, productsResultLayout);
+            btnExportProducts.Enabled = true;
             lblStatusProducts.Text = $"✅ Hoàn tất lúc {DateTime.Now:HH:mm:ss}";
         }
         catch (Exception ex)

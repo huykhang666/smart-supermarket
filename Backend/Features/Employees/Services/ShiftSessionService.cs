@@ -26,6 +26,8 @@ public class ShiftSessionService : IShiftSessionService
         if (existingSession != null)
         {
             // Trả về phiên làm việc đang mở
+            await EnsureAttendanceCheckInAsync(existingSession.EmployeeId, existingSession.ShiftId, existingSession.StartTime, cancellationToken);
+            await _context.SaveChangesAsync(cancellationToken);
             return await BuildSessionResponseAsync(existingSession, cancellationToken);
         }
 
@@ -47,6 +49,7 @@ public class ShiftSessionService : IShiftSessionService
         };
 
         _context.ShiftSessions.Add(session);
+        await EnsureAttendanceCheckInAsync(session.EmployeeId, session.ShiftId, session.StartTime, cancellationToken);
 
         // 3. Cập nhật trạng thái trực tuyến của nhân viên
         var user = await _context.Users.FindAsync(new object[] { request.EmployeeId }, cancellationToken);
@@ -89,7 +92,22 @@ public class ShiftSessionService : IShiftSessionService
 
         if (session == null) return null;
 
+        // Backfill attendance for sessions opened before attendance tracking was wired in.
+        await EnsureAttendanceCheckInAsync(session.EmployeeId, session.ShiftId, session.StartTime, cancellationToken);
+        await _context.SaveChangesAsync(cancellationToken);
         return await BuildSessionResponseAsync(session, cancellationToken);
+    }
+
+    public async Task SyncOpenSessionAttendanceAsync(CancellationToken cancellationToken = default)
+    {
+        var sessions = await _context.ShiftSessions
+            .Where(session => session.Status == "Open")
+            .ToListAsync(cancellationToken);
+
+        foreach (var session in sessions)
+            await EnsureAttendanceCheckInAsync(session.EmployeeId, session.ShiftId, session.StartTime, cancellationToken);
+
+        await _context.SaveChangesAsync(cancellationToken);
     }
 
     public async Task<ShiftSessionResponse> CloseSessionAsync(CloseShiftSessionRequest request, CancellationToken cancellationToken = default)
@@ -144,6 +162,7 @@ public class ShiftSessionService : IShiftSessionService
         session.Status = "Closed";
         session.ManagerNote = request.ManagerNote;
         session.UpdatedAt = DateTime.UtcNow;
+        await EnsureAttendanceCheckOutAsync(session.EmployeeId, session.EndTime.Value, cancellationToken);
 
         if (managerUser != null)
         {
@@ -171,6 +190,61 @@ public class ShiftSessionService : IShiftSessionService
         await _context.SaveChangesAsync(cancellationToken);
 
         return await BuildSessionResponseAsync(session, cancellationToken);
+    }
+
+    private async Task EnsureAttendanceCheckInAsync(int userId, int? shiftId, DateTime checkIn, CancellationToken cancellationToken)
+    {
+        var employee = await _context.Employees.FirstOrDefaultAsync(e => e.UserId == userId, cancellationToken);
+        if (employee == null)
+        {
+            var userExists = await _context.Users.AnyAsync(user => user.UserId == userId, cancellationToken);
+            if (!userExists) return;
+
+            string employeeCode = $"NV-{userId:D4}";
+            if (await _context.Employees.AnyAsync(e => e.EmployeeCode == employeeCode, cancellationToken))
+                employeeCode = $"{employeeCode}-{userId}";
+
+            employee = new Employee
+            {
+                UserId = userId,
+                EmployeeCode = employeeCode,
+                Department = "Bán Hàng",
+                ShiftId = shiftId,
+                Salary = 0,
+                HireDate = checkIn,
+                Status = "Active"
+            };
+            _context.Employees.Add(employee);
+            await _context.SaveChangesAsync(cancellationToken);
+        }
+
+        bool hasOpenAttendance = await _context.Attendances.AnyAsync(
+            a => a.EmployeeId == employee.EmployeeId && a.CheckOut == null,
+            cancellationToken);
+        if (hasOpenAttendance) return;
+
+        _context.Attendances.Add(new Attendance
+        {
+            EmployeeId = employee.EmployeeId,
+            ShiftId = shiftId ?? employee.ShiftId,
+            CheckIn = checkIn,
+            Status = "OnTime"
+        });
+    }
+
+    private async Task EnsureAttendanceCheckOutAsync(int userId, DateTime checkOut, CancellationToken cancellationToken)
+    {
+        var employee = await _context.Employees.FirstOrDefaultAsync(e => e.UserId == userId, cancellationToken);
+        if (employee == null) return;
+
+        var attendance = await _context.Attendances
+            .Where(a => a.EmployeeId == employee.EmployeeId && a.CheckOut == null)
+            .OrderByDescending(a => a.CheckIn)
+            .FirstOrDefaultAsync(cancellationToken);
+        if (attendance == null) return;
+
+        attendance.CheckOut = checkOut;
+        attendance.WorkingMinute = Math.Max(0, (int)(checkOut - attendance.CheckIn).TotalMinutes);
     }
 
     public async Task<List<ShiftSessionResponse>> GetSessionHistoryAsync(int branchId, DateTime? fromDate = null, DateTime? toDate = null, CancellationToken cancellationToken = default, int? employeeId = null)

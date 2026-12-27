@@ -6,6 +6,7 @@ using SmartSupermarket.Backend.Domain.Enums;
 using SmartSupermarket.Backend.Features.Employees.DTOs;
 using SmartSupermarket.Backend.Infrastructure.Persistence;
 using SmartSupermarket.Backend.Infrastructure.Security;
+using SmartSupermarket.Backend.Features.Employees.Services;
 
 namespace SmartSupermarket.Backend.Features.Employees.Controllers;
 
@@ -15,16 +16,21 @@ public class EmployeesController : ControllerBase
 {
     private readonly AppDbContext _context;
     private readonly PasswordHasher _passwordHasher;
+    private readonly IShiftSessionService _shiftSessionService;
 
-    public EmployeesController(AppDbContext context, PasswordHasher passwordHasher)
+    public EmployeesController(AppDbContext context, PasswordHasher passwordHasher, IShiftSessionService shiftSessionService)
     {
         _context = context;
         _passwordHasher = passwordHasher;
+        _shiftSessionService = shiftSessionService;
     }
 
     [HttpGet]
-    public async Task<IActionResult> GetEmployees()
+    public async Task<IActionResult> GetEmployees(CancellationToken cancellationToken = default)
     {
+        // Backfill check-ins from open POS shifts before returning the attendance list.
+        await _shiftSessionService.SyncOpenSessionAttendanceAsync(cancellationToken);
+
         // 1. Nạp danh sách nhân viên từ bảng Employees
         var employees = await _context.Employees
             .Include(e => e.User)
@@ -42,7 +48,7 @@ public class EmployeesController : ControllerBase
                 IsOnline = e.User.IsOnline,
                 CurrentMachine = e.User.CurrentMachineName ?? "N/A"
             })
-            .ToListAsync();
+            .ToListAsync(cancellationToken);
 
         // Nạp thêm các tài khoản User (Staff/Manager/Admin) chưa có bản ghi Employee để hiển thị đủ
         var existingUserIds = await _context.Employees.Select(e => e.UserId).ToListAsync();
@@ -61,12 +67,12 @@ public class EmployeesController : ControllerBase
                 IsOnline = u.IsOnline,
                 CurrentMachine = u.CurrentMachineName ?? "N/A"
             })
-            .ToListAsync();
+            .ToListAsync(cancellationToken);
 
         var allEmployees = employees.Concat(additionalUsers).ToList();
 
         var shifts = await _context.Shifts.ToListAsync();
-        var attendances = await _context.Attendances
+        var attendanceRows = await _context.Attendances
             .Include(a => a.Employee)
                 .ThenInclude(emp => emp.User)
             .Include(a => a.Shift)
@@ -75,13 +81,26 @@ public class EmployeesController : ControllerBase
                 a.Employee.EmployeeCode,
                 FullName = a.Employee.User.FullName,
                 ShiftName = a.Shift != null ? a.Shift.Name : "Ca Sáng",
-                CheckIn = a.CheckIn.ToString("HH:mm:ss"),
-                CheckOut = a.CheckOut.HasValue ? a.CheckOut.Value.ToString("HH:mm:ss") : "--:--:--",
-                WorkingHours = a.WorkingMinute > 0 ? (a.WorkingMinute / 60.0).ToString("F1") + " giờ" : "Đang làm",
+                a.CheckIn,
+                a.CheckOut,
+                a.WorkingMinute,
                 LateMinute = a.LateMinute,
                 a.Status
             })
-            .ToListAsync();
+            .ToListAsync(cancellationToken);
+
+        // Format dates and numeric values after materializing so this works with SQL Server.
+        var attendances = attendanceRows.Select(a => new
+        {
+            a.EmployeeCode,
+            a.FullName,
+            a.ShiftName,
+            CheckIn = a.CheckIn.ToString("HH:mm:ss"),
+            CheckOut = a.CheckOut.HasValue ? a.CheckOut.Value.ToString("HH:mm:ss") : "--:--:--",
+            WorkingHours = a.WorkingMinute > 0 ? (a.WorkingMinute / 60.0).ToString("F1") + " giờ" : "Đang làm",
+            a.LateMinute,
+            a.Status
+        }).ToList();
 
         return Ok(new { status = 200, data = new { employees = allEmployees, shifts, attendances } });
     }

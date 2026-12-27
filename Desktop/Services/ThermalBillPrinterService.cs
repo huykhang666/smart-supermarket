@@ -22,10 +22,11 @@ public class ThermalBillPrinterService
 
         // Khổ K80: Rộng ~80mm (tương đương 315/100 inch hay ~80mm), chiều dài tự co giãn theo nội dung
         int paperWidth = 314; // ~80mm
-        // Size the roll preview to the receipt instead of a fixed 20-inch page.
-        int receiptHeight = 410 + model.Items.Sum(item => 24 + 15 * Math.Max(1, (item.ProductName.Length + 34) / 35));
-        pd.DefaultPageSettings.PaperSize = new PaperSize("K80_80mm", paperWidth, receiptHeight);
         pd.DefaultPageSettings.Margins = new Margins(10, 10, 15, 20);
+        int printableWidth = paperWidth - pd.DefaultPageSettings.Margins.Left - pd.DefaultPageSettings.Margins.Right;
+        int contentHeight = MeasureReceiptContentHeight(model, printableWidth);
+        int receiptHeight = pd.DefaultPageSettings.Margins.Top + contentHeight + pd.DefaultPageSettings.Margins.Bottom;
+        pd.DefaultPageSettings.PaperSize = new PaperSize("K80_80mm", paperWidth, receiptHeight);
 
         pd.PrintPage += (sender, e) =>
         {
@@ -51,6 +52,28 @@ public class ThermalBillPrinterService
             previewDlg.PrintPreviewControl.Zoom = 2.0;
             previewDlg.ShowDialog();
         }
+    }
+
+    private static int MeasureReceiptContentHeight(InvoicePrintModel model, int width)
+    {
+        // Graphics uses 1/100-inch units to match the K80 PaperSize and PrintPage bounds.
+        using var bitmap = new Bitmap(1, 1);
+        bitmap.SetResolution(100, 100);
+        using var g = Graphics.FromImage(bitmap);
+        using var fontRegular = new Font("Segoe UI", 8.5f, FontStyle.Regular);
+
+        int height = 24 + 18 + 16 + 20 + 6 + 24 + 18 + 17 + 17;
+        if (!string.IsNullOrEmpty(model.CustomerName) && model.CustomerName != "Khách lẻ") height += 18;
+        height += 6 + 18 + 6;
+        foreach (var item in model.Items)
+            height += (int)Math.Ceiling(g.MeasureString(item.ProductName, fontRegular, width).Height) + 4 + 20;
+
+        height += 6; // divider after product rows
+        height += 18; // subtotal
+        if (model.DiscountTotal > 0) height += 18;
+        if (model.VatTotal > 0) height += 18;
+        height += 2 + 6 + 24 + 6 + 18 * 3 + 8 + 10 + 45 + 22 + 18 + 34 + 16;
+        return height;
     }
 
     private static void RenderThermalReceipt(Graphics g, InvoicePrintModel model, int left, int top, int width)
