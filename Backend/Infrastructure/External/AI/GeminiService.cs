@@ -22,8 +22,10 @@ public class GeminiService : ILlmClient
         _httpClient = httpClient;
         _httpClient.Timeout = TimeSpan.FromSeconds(60);
         _configuration = configuration;
-        _apiKey = Environment.GetEnvironmentVariable("GEMINI_API_KEY") ?? configuration["Gemini:ApiKey"] ?? string.Empty;
-        var modelConfig = Environment.GetEnvironmentVariable("GEMINI_MODEL") ?? configuration["Gemini:Model"];
+        var environmentApiKey = Environment.GetEnvironmentVariable("GEMINI_API_KEY");
+        _apiKey = string.IsNullOrWhiteSpace(environmentApiKey) ? configuration["Gemini:ApiKey"] ?? string.Empty : environmentApiKey;
+        var environmentModel = Environment.GetEnvironmentVariable("GEMINI_MODEL");
+        var modelConfig = string.IsNullOrWhiteSpace(environmentModel) ? configuration["Gemini:Model"] : environmentModel;
         _model = string.IsNullOrWhiteSpace(modelConfig) ? "gemini-2.5-flash" : modelConfig;
     }
 
@@ -60,7 +62,8 @@ public class GeminiService : ILlmClient
             }
         }
 
-        var groqKey = Environment.GetEnvironmentVariable("GROQ_API_KEY") ?? _configuration["Groq:ApiKey"];
+        var environmentGroqKey = Environment.GetEnvironmentVariable("GROQ_API_KEY");
+        var groqKey = string.IsNullOrWhiteSpace(environmentGroqKey) ? _configuration["Groq:ApiKey"] : environmentGroqKey;
         string? groqError = null;
         if (!string.IsNullOrWhiteSpace(groqKey))
         {
@@ -71,7 +74,7 @@ public class GeminiService : ILlmClient
                 {
                     return groqResult;
                 }
-                groqError = groqResult;
+                groqError = string.IsNullOrWhiteSpace(groqResult) ? "Groq trả về nội dung rỗng." : groqResult;
             }
             catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
             {
