@@ -19,8 +19,14 @@ public class AiCopilotView : UserControl
     private TabPage tabProducts = null!;
 
     private RichTextBox rtbForecast = null!;
+    private DataGridView dgvForecast = null!;
+    private TableLayoutPanel forecastResultLayout = null!;
     private RichTextBox rtbRevenue = null!;
     private RichTextBox rtbProducts = null!;
+    private DataGridView dgvRevenue = null!;
+    private DataGridView dgvProducts = null!;
+    private TableLayoutPanel revenueResultLayout = null!;
+    private TableLayoutPanel productsResultLayout = null!;
 
     private Button btnForecast = null!;
     private Button btnRevenue = null!;
@@ -75,12 +81,14 @@ public class AiCopilotView : UserControl
         tabControl = new TabControl
         {
             Dock = DockStyle.Fill,
-            Font = AppTheme.FontBody
+            Font = AppTheme.FontBodyBold,
+            Padding = new Point(14, 7),
+            SizeMode = TabSizeMode.Normal
         };
 
-        tabForecast = new TabPage("📦  Dự Báo Nhập Hàng");
-        tabRevenue  = new TabPage("📊  Báo Cáo Doanh Thu");
-        tabProducts = new TabPage("🏆  Phân Tích Sản Phẩm");
+        tabForecast = CreateAiTab("📦  Dự Báo Nhập Hàng");
+        tabRevenue  = CreateAiTab("📊  Báo Cáo Doanh Thu");
+        tabProducts = CreateAiTab("🏆  Phân Tích Sản Phẩm");
 
         BuildForecastTab();
         BuildRevenueTab();
@@ -126,7 +134,28 @@ public class AiCopilotView : UserControl
         pnlOptions.Controls.Add(btnForecast);
         pnlOptions.Controls.Add(lblStatusForecast);
 
-        rtbForecast = new RichTextBox
+        var forecastResults = CreateResultsLayout(out rtbForecast, out dgvForecast, out forecastResultLayout,
+            "DỰ BÁO NHẬP HÀNG", "Bảng đề xuất nhập hàng, xu hướng bán và nhận xét rủi ro tồn kho",
+            "Chọn số ngày phân tích, sau đó chạy AI để xem bảng dự báo và nhận xét.");
+        tabForecast.Controls.Add(forecastResults);
+        tabForecast.Controls.Add(pnlOptions);
+    }
+
+    private static TabPage CreateAiTab(string title) => new(title)
+    {
+        BackColor = AppTheme.SurfaceWhite,
+        Padding = new Padding(16, 12, 16, 14)
+    };
+
+    private static Panel CreateResultsLayout(
+        out RichTextBox narrative,
+        out DataGridView grid,
+        out TableLayoutPanel layout,
+        string title,
+        string subtitle,
+        string placeholder)
+    {
+        narrative = new RichTextBox
         {
             Dock = DockStyle.Fill,
             Font = new Font("Segoe UI", 10.5f),
@@ -135,11 +164,84 @@ public class AiCopilotView : UserControl
             BorderStyle = BorderStyle.None,
             ReadOnly = true,
             ScrollBars = RichTextBoxScrollBars.Vertical,
-            Text = "Nhấn nút \"Chạy AI\" để bắt đầu phân tích và nhận dự báo nhập hàng từ Gemini AI..."
+            DetectUrls = true,
+            Text = placeholder,
+            Padding = new Padding(4)
         };
 
-        tabForecast.Controls.Add(rtbForecast);
-        tabForecast.Controls.Add(pnlOptions);
+        grid = new DataGridView
+        {
+            Dock = DockStyle.Fill,
+            AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
+            AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells,
+            ScrollBars = ScrollBars.Vertical,
+            SelectionMode = DataGridViewSelectionMode.FullRowSelect,
+            MultiSelect = false,
+            DefaultCellStyle = { WrapMode = DataGridViewTriState.True },
+            Visible = false
+        };
+        AppTheme.ApplyGridStyle(grid);
+        grid.DefaultCellStyle.WrapMode = DataGridViewTriState.True;
+        grid.RowTemplate.Height = 42;
+
+        layout = new TableLayoutPanel
+        {
+            Dock = DockStyle.Fill,
+            BackColor = AppTheme.SurfaceWhite,
+            ColumnCount = 1,
+            RowCount = 3,
+            Padding = new Padding(18, 14, 18, 14),
+            Margin = new Padding(0)
+        };
+        layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 66));
+        layout.RowStyles.Add(new RowStyle(SizeType.Percent, 60));
+        layout.RowStyles.Add(new RowStyle(SizeType.Percent, 40));
+
+        var heading = new TableLayoutPanel
+        {
+            Dock = DockStyle.Fill,
+            BackColor = Color.FromArgb(245, 249, 253),
+            Padding = new Padding(12, 7, 12, 6),
+            Margin = new Padding(0, 0, 0, 8),
+            ColumnCount = 1,
+            RowCount = 2
+        };
+        heading.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        heading.RowStyles.Add(new RowStyle(SizeType.Absolute, 24));
+        heading.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        var titleLabel = new Label { Text = title, Dock = DockStyle.Fill, Font = new Font("Segoe UI", 10.5f, FontStyle.Bold), ForeColor = AppTheme.TextPrimary, TextAlign = ContentAlignment.MiddleLeft };
+        var subtitleLabel = new Label { Text = subtitle, Dock = DockStyle.Fill, Font = AppTheme.FontCaption, ForeColor = AppTheme.TextSecondary, AutoEllipsis = true, TextAlign = ContentAlignment.MiddleLeft };
+        heading.Controls.Add(titleLabel, 0, 0);
+        heading.Controls.Add(subtitleLabel, 0, 1);
+
+        var narrativeCard = new Panel
+        {
+            Dock = DockStyle.Fill,
+            BackColor = Color.White,
+            BorderStyle = BorderStyle.FixedSingle,
+            Padding = new Padding(10, 6, 10, 6),
+            Margin = new Padding(0, 6, 0, 0)
+        };
+        var narrativeTitle = new Label
+        {
+            Text = "NHẬN XÉT & ĐỀ XUẤT",
+            Dock = DockStyle.Top,
+            Height = 26,
+            Font = new Font("Segoe UI", 9.5f, FontStyle.Bold),
+            ForeColor = Color.FromArgb(22, 91, 145),
+            TextAlign = ContentAlignment.MiddleLeft
+        };
+        narrativeCard.Controls.Add(narrative);
+        narrativeCard.Controls.Add(narrativeTitle);
+        layout.Controls.Add(heading, 0, 0);
+        layout.Controls.Add(grid, 0, 1);
+        layout.Controls.Add(narrativeCard, 0, 2);
+
+        var card = new Panel { Dock = DockStyle.Fill, BackColor = AppTheme.SurfaceWhite, Margin = new Padding(0, 8, 0, 0) };
+        AppTheme.ApplyCardPanel(card, 10);
+        card.Controls.Add(layout);
+        return card;
     }
 
     private void BuildRevenueTab()
@@ -177,19 +279,9 @@ public class AiCopilotView : UserControl
         pnlOptions.Controls.Add(btnRevenue);
         pnlOptions.Controls.Add(lblStatusRevenue);
 
-        rtbRevenue = new RichTextBox
-        {
-            Dock = DockStyle.Fill,
-            Font = new Font("Segoe UI", 10.5f),
-            BackColor = AppTheme.SurfaceWhite,
-            ForeColor = AppTheme.TextPrimary,
-            BorderStyle = BorderStyle.None,
-            ReadOnly = true,
-            ScrollBars = RichTextBoxScrollBars.Vertical,
-            Text = "Chọn khoảng thời gian và nhấn \"Tạo Báo Cáo AI\" để nhận báo cáo doanh thu tự động..."
-        };
-
-        tabRevenue.Controls.Add(rtbRevenue);
+        tabRevenue.Controls.Add(CreateResultsLayout(out rtbRevenue, out dgvRevenue, out revenueResultLayout,
+            "BÁO CÁO DOANH THU", "Số liệu theo khoảng thời gian đã chọn, kèm diễn giải và điểm cần chú ý",
+            "Chọn khoảng thời gian rồi bấm Tạo Báo Cáo AI để xem kết quả."));
         tabRevenue.Controls.Add(pnlOptions);
     }
 
@@ -229,19 +321,9 @@ public class AiCopilotView : UserControl
         pnlOptions.Controls.Add(btnProducts);
         pnlOptions.Controls.Add(lblStatusProducts);
 
-        rtbProducts = new RichTextBox
-        {
-            Dock = DockStyle.Fill,
-            Font = new Font("Segoe UI", 10.5f),
-            BackColor = AppTheme.SurfaceWhite,
-            ForeColor = AppTheme.TextPrimary,
-            BorderStyle = BorderStyle.None,
-            ReadOnly = true,
-            ScrollBars = RichTextBoxScrollBars.Vertical,
-            Text = "Nhấn \"Phân Tích AI\" để nhận báo cáo phân tích sản phẩm bán chạy từ Gemini AI..."
-        };
-
-        tabProducts.Controls.Add(rtbProducts);
+        tabProducts.Controls.Add(CreateResultsLayout(out rtbProducts, out dgvProducts, out productsResultLayout,
+            "PHÂN TÍCH SẢN PHẨM", "Xếp hạng sản phẩm, nhận xét sức bán và gợi ý hành động",
+            "Chọn số lượng sản phẩm và khoảng ngày rồi bấm Phân Tích AI."));
         tabProducts.Controls.Add(pnlOptions);
     }
 
@@ -249,7 +331,7 @@ public class AiCopilotView : UserControl
     {
         btnForecast.Enabled = false;
         lblStatusForecast.Text = "⏳ AI đang phân tích...";
-        rtbForecast.Text = "🤖 Đang kết nối Gemini AI và phân tích dữ liệu tồn kho...";
+        RenderForecastContent("🤖 Đang phân tích dữ liệu tồn kho...");
 
         try
         {
@@ -267,7 +349,7 @@ public class AiCopilotView : UserControl
             if (!response.IsSuccessStatusCode)
                 throw new HttpRequestException(ExtractApiError(json, response.StatusCode));
             var content = ExtractAiContent(json);
-            rtbForecast.Text = content;
+            RenderForecastContent(content);
             lblStatusForecast.Text = $"✅ Hoàn tất lúc {DateTime.Now:HH:mm:ss}";
         }
         catch (TaskCanceledException)
@@ -277,7 +359,7 @@ public class AiCopilotView : UserControl
         }
         catch (Exception ex)
         {
-            rtbForecast.Text = $"[Lỗi kết nối API]\n{ex.Message}\n\nHãy đảm bảo Backend đang chạy tại {_apiBaseUrl}";
+            RenderForecastContent($"[Lỗi kết nối API]\n{ex.Message}\n\nHãy đảm bảo Backend đang chạy tại {_apiBaseUrl}");
             lblStatusForecast.Text = "❌ Lỗi";
         }
         finally
@@ -286,11 +368,105 @@ public class AiCopilotView : UserControl
         }
     }
 
+    private void RenderForecastContent(string content)
+    {
+        var lines = content.Replace("\r\n", "\n").Split('\n');
+        var narrative = new System.Collections.Generic.List<string>();
+        var rows = new System.Collections.Generic.List<string[]>();
+        string[]? headers = null;
+        bool readingTable = false;
+
+        for (int i = 0; i < lines.Length; i++)
+        {
+            string line = lines[i].Trim();
+            if (!readingTable && i + 1 < lines.Length && IsMarkdownTableRow(line) && IsMarkdownSeparator(lines[i + 1]))
+            {
+                headers = SplitMarkdownRow(line);
+                readingTable = true;
+                i++;
+                continue;
+            }
+
+            if (readingTable && IsMarkdownTableRow(line))
+            {
+                rows.Add(SplitMarkdownRow(line));
+                continue;
+            }
+
+            if (readingTable) readingTable = false;
+            if (line.Length > 0) narrative.Add(FormatMarkdownLine(line));
+        }
+
+        dgvForecast.Columns.Clear();
+        dgvForecast.Rows.Clear();
+        bool hasTable = headers is { Length: > 0 } && rows.Count > 0;
+        if (hasTable)
+        {
+            foreach (string header in headers!)
+            {
+                var column = new DataGridViewTextBoxColumn
+                {
+                    HeaderText = header,
+                    SortMode = DataGridViewColumnSortMode.NotSortable,
+                    MinimumWidth = 80
+                };
+                string h = header.ToLowerInvariant();
+                column.FillWeight = h.Contains("sản phẩm") ? 170 : h.Contains("xu hướng") || h.Contains("đánh giá") ? 190 : 85;
+                dgvForecast.Columns.Add(column);
+            }
+
+            foreach (string[] row in rows)
+            {
+                var values = new object[headers!.Length];
+                for (int i = 0; i < values.Length; i++)
+                    values[i] = i < row.Length ? row[i] : string.Empty;
+                dgvForecast.Rows.Add(values);
+            }
+            dgvForecast.ClearSelection();
+            if (dgvForecast.Rows.Count > 0) dgvForecast.FirstDisplayedScrollingRowIndex = 0;
+            forecastResultLayout.RowStyles[1].Height = 60;
+            forecastResultLayout.RowStyles[1].SizeType = SizeType.Percent;
+            forecastResultLayout.RowStyles[2].Height = 40;
+            forecastResultLayout.RowStyles[2].SizeType = SizeType.Percent;
+            dgvForecast.Visible = true;
+        }
+        else
+        {
+            forecastResultLayout.RowStyles[1].Height = 0;
+            forecastResultLayout.RowStyles[1].SizeType = SizeType.Percent;
+            forecastResultLayout.RowStyles[2].Height = 100;
+            forecastResultLayout.RowStyles[2].SizeType = SizeType.Percent;
+            dgvForecast.Visible = false;
+        }
+
+        RenderNarrative(rtbForecast, narrative);
+    }
+
+    private static bool IsMarkdownTableRow(string line) =>
+        line.Length >= 3 && line.Contains('|') && line.Count(c => c == '|') >= 2;
+
+    private static bool IsMarkdownSeparator(string line)
+    {
+        string value = line.Trim().Trim('|').Replace(" ", string.Empty);
+        return value.Length > 0 && value.Contains('-') && value.All(c => c is '-' or ':' or '|');
+    }
+
+    private static string[] SplitMarkdownRow(string line) =>
+        line.Trim().Trim('|').Split('|').Select(cell => FormatMarkdownLine(cell.Trim())).ToArray();
+
+    private static string FormatMarkdownLine(string line)
+    {
+        string value = line.Trim();
+        while (value.StartsWith('#')) value = value[1..].TrimStart();
+        if (value.StartsWith("- ") || value.StartsWith("* ")) value = "• " + value[2..];
+        return value.Replace("**", string.Empty).Replace("__", string.Empty).Replace("`", string.Empty);
+    }
+
     private async Task RunRevenueReportAsync()
     {
         btnRevenue.Enabled = false;
         lblStatusRevenue.Text = "⏳ AI đang tạo báo cáo...";
-        rtbRevenue.Text = "🤖 Đang phân tích dữ liệu doanh thu và tạo báo cáo...";
+            RenderNarrative(rtbRevenue, new[] { "🤖 Đang phân tích dữ liệu doanh thu và tạo báo cáo..." });
 
         try
         {
@@ -313,12 +489,12 @@ public class AiCopilotView : UserControl
             if (!response.IsSuccessStatusCode)
                 throw new HttpRequestException(ExtractApiError(json, response.StatusCode));
             var content = ExtractAiContent(json);
-            rtbRevenue.Text = content;
+            RenderReport(content, rtbRevenue, dgvRevenue, revenueResultLayout);
             lblStatusRevenue.Text = $"✅ Hoàn tất lúc {DateTime.Now:HH:mm:ss}";
         }
         catch (Exception ex)
         {
-            rtbRevenue.Text = $"[Lỗi]\n{ex.Message}";
+            RenderNarrative(rtbRevenue, new[] { "⚠️ Không thể tạo báo cáo", ex.Message });
             lblStatusRevenue.Text = "❌ Lỗi";
         }
         finally
@@ -331,7 +507,7 @@ public class AiCopilotView : UserControl
     {
         btnProducts.Enabled = false;
         lblStatusProducts.Text = "⏳ AI đang phân tích...";
-        rtbProducts.Text = "🤖 Đang phân tích danh mục sản phẩm bán chạy...";
+            RenderNarrative(rtbProducts, new[] { "🤖 Đang phân tích danh mục sản phẩm bán chạy..." });
 
         try
         {
@@ -354,12 +530,12 @@ public class AiCopilotView : UserControl
             if (!response.IsSuccessStatusCode)
                 throw new HttpRequestException(ExtractApiError(json, response.StatusCode));
             var content = ExtractAiContent(json);
-            rtbProducts.Text = content;
+            RenderReport(content, rtbProducts, dgvProducts, productsResultLayout);
             lblStatusProducts.Text = $"✅ Hoàn tất lúc {DateTime.Now:HH:mm:ss}";
         }
         catch (Exception ex)
         {
-            rtbProducts.Text = $"[Lỗi]\n{ex.Message}";
+            RenderNarrative(rtbProducts, new[] { "⚠️ Không thể phân tích sản phẩm", ex.Message });
             lblStatusProducts.Text = "❌ Lỗi";
         }
         finally
@@ -410,5 +586,123 @@ public class AiCopilotView : UserControl
         {
             return json;
         }
+    }
+
+    private static void RenderReport(string content, RichTextBox narrative, DataGridView grid, TableLayoutPanel layout)
+    {
+        var lines = content.Replace("\r\n", "\n").Split('\n');
+        var narrativeLines = new System.Collections.Generic.List<string>();
+        var tables = new System.Collections.Generic.List<(string[] Headers, System.Collections.Generic.List<string[]> Rows)>();
+
+        for (int i = 0; i < lines.Length; i++)
+        {
+            string line = lines[i].Trim();
+            if (!IsMarkdownTableRow(line) || i + 1 >= lines.Length || !IsMarkdownSeparator(lines[i + 1]))
+            {
+                if (line.Length > 0) narrativeLines.Add(FormatMarkdownLine(line));
+                continue;
+            }
+
+            string[] headers = SplitMarkdownRow(line);
+            var rows = new System.Collections.Generic.List<string[]>();
+            i++;
+            while (i + 1 < lines.Length && IsMarkdownTableRow(lines[i + 1].Trim()))
+                rows.Add(SplitMarkdownRow(lines[++i].Trim()));
+            if (rows.Count > 0) tables.Add((headers, rows));
+        }
+
+        grid.Columns.Clear();
+        grid.Rows.Clear();
+        if (tables.Count > 0)
+        {
+            var table = tables[0];
+            foreach (string header in table.Headers)
+            {
+                grid.Columns.Add(new DataGridViewTextBoxColumn
+                {
+                    HeaderText = header,
+                    SortMode = DataGridViewColumnSortMode.NotSortable,
+                    MinimumWidth = 85,
+                    FillWeight = GetColumnWeight(header)
+                });
+            }
+
+            foreach (string[] row in table.Rows)
+            {
+                var values = new object[table.Headers.Length];
+                for (int i = 0; i < values.Length; i++) values[i] = i < row.Length ? row[i] : string.Empty;
+                grid.Rows.Add(values);
+            }
+            grid.ClearSelection();
+            if (grid.Rows.Count > 0) grid.FirstDisplayedScrollingRowIndex = 0;
+            grid.Visible = true;
+            layout.RowStyles[1].Height = 60;
+            layout.RowStyles[2].Height = 40;
+        }
+        else
+        {
+            grid.Visible = false;
+            layout.RowStyles[1].Height = 0;
+            layout.RowStyles[2].Height = 100;
+        }
+
+        var remaining = new System.Collections.Generic.List<string>(narrativeLines);
+        foreach (var table in tables.Skip(1))
+        {
+            remaining.Add($"Bảng bổ sung: {string.Join(" • ", table.Headers)}");
+            foreach (string[] row in table.Rows)
+                remaining.Add("• " + string.Join("  |  ", row));
+        }
+        RenderNarrative(narrative, remaining);
+    }
+
+    private static void RenderNarrative(RichTextBox box, System.Collections.Generic.IEnumerable<string> lines)
+    {
+        box.Clear();
+        foreach (string rawLine in lines)
+        {
+            if (string.IsNullOrWhiteSpace(rawLine))
+            {
+                box.AppendText(Environment.NewLine);
+                continue;
+            }
+
+            bool heading = IsNarrativeHeading(rawLine);
+            string line = FormatMarkdownLine(rawLine);
+            int start = box.TextLength;
+            box.AppendText(line + Environment.NewLine);
+            box.Select(start, line.Length);
+            box.SelectionFont = new Font(box.Font, heading ? FontStyle.Bold : FontStyle.Regular);
+            box.SelectionColor = heading ? Color.FromArgb(22, 91, 145) : AppTheme.TextPrimary;
+            box.SelectionIndent = line.StartsWith("•", StringComparison.Ordinal) ? 12 : 0;
+        }
+        box.Select(0, 0);
+        box.ScrollToCaret();
+    }
+
+    private static bool IsNarrativeHeading(string line)
+    {
+        string value = line.Trim();
+        if (value.StartsWith("#", StringComparison.Ordinal) ||
+            (value.StartsWith("**", StringComparison.Ordinal) && value.EndsWith("**", StringComparison.Ordinal)))
+            return true;
+
+        string plain = FormatMarkdownLine(value).Trim().TrimEnd(':').ToLowerInvariant();
+        return plain.StartsWith("nhận xét", StringComparison.Ordinal) ||
+               plain.StartsWith("đề xuất", StringComparison.Ordinal) ||
+               plain.StartsWith("khuyến nghị", StringComparison.Ordinal) ||
+               plain.StartsWith("cảnh báo", StringComparison.Ordinal) ||
+               plain.StartsWith("kết luận", StringComparison.Ordinal) ||
+               plain.StartsWith("tổng quan", StringComparison.Ordinal) ||
+               plain.StartsWith("bảng bổ sung", StringComparison.Ordinal);
+    }
+
+    private static int GetColumnWeight(string header)
+    {
+        string value = header.ToLowerInvariant();
+        if (value.Contains("sản phẩm") || value.Contains("mặt hàng")) return 180;
+        if (value.Contains("nhận xét") || value.Contains("xu hướng") || value.Contains("đề xuất") || value.Contains("hành động")) return 190;
+        if (value.Contains("doanh thu") || value.Contains("số lượng") || value.Contains("giá")) return 100;
+        return 85;
     }
 }

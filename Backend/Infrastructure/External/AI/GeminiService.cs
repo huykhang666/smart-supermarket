@@ -70,7 +70,7 @@ public class GeminiService : ILlmClient
             try
             {
                 var groqResult = await CallGroqAsync(prompt, systemInstruction, requireJson, groqKey, cancellationToken);
-                if (!string.IsNullOrWhiteSpace(groqResult) && !groqResult.StartsWith("{\"error\":"))
+                if (!string.IsNullOrWhiteSpace(groqResult) && !groqResult.StartsWith("[Lỗi Groq API:", StringComparison.Ordinal))
                 {
                     return groqResult;
                 }
@@ -103,14 +103,16 @@ public class GeminiService : ILlmClient
     {
         if (provider == "Gemini" && rawError.Contains("free tier is not available for this project", StringComparison.OrdinalIgnoreCase))
             return "Gemini từ chối yêu cầu (403): project của API key chưa được cấp Gemini API free tier. Bật billing hoặc chọn/tạo project được Gemini API hỗ trợ trong Google AI Studio, rồi tạo key mới."
-                + (string.IsNullOrWhiteSpace(fallbackError) ? string.Empty : " Groq fallback cũng lỗi.");
+                + (string.IsNullOrWhiteSpace(fallbackError) ? string.Empty : $"\nLỗi Groq fallback: {LimitError(fallbackError)}");
 
         if (provider == "Gemini" && rawError.Contains("API key not valid", StringComparison.OrdinalIgnoreCase))
             return "Gemini từ chối API key. Kiểm tra key trong Google AI Studio và cập nhật GEMINI_API_KEY hoặc Gemini:ApiKey.";
 
-        string message = rawError.Length > 1200 ? rawError[..1200] : rawError;
+        string message = LimitError(rawError);
         return $"{provider} không xử lý được yêu cầu: {message}";
     }
+
+    private static string LimitError(string error) => error.Length > 1200 ? error[..1200] + "…" : error;
 
     private async Task<string> CallGeminiAsync(
         string prompt,
@@ -193,12 +195,18 @@ public class GeminiService : ILlmClient
         }
         messages.Add(new { role = "user", content = prompt });
 
+        var environmentModel = Environment.GetEnvironmentVariable("GROQ_MODEL");
+        var configuredModel = string.IsNullOrWhiteSpace(environmentModel) ? _configuration["Groq:Model"] : environmentModel;
         var requestPayload = new System.Collections.Generic.Dictionary<string, object>
         {
-            ["model"] = _configuration["Groq:Model"] ?? "llama-3.3-70b-versatile",
+            ["model"] = string.IsNullOrWhiteSpace(configuredModel) ? "openai/gpt-oss-20b" : configuredModel,
             ["messages"] = messages,
-            ["temperature"] = 0.5
+            ["temperature"] = 0.5,
+            ["max_completion_tokens"] = 4096
         };
+
+        if (((string)requestPayload["model"]).StartsWith("openai/gpt-oss-", StringComparison.OrdinalIgnoreCase))
+            requestPayload["reasoning_effort"] = "low";
 
         if (requireJson)
         {
@@ -217,16 +225,22 @@ public class GeminiService : ILlmClient
 
         if (!response.IsSuccessStatusCode)
         {
-            return $"{{\"error\": \"Lỗi Groq API [{response.StatusCode}]: {responseBody}\"}}";
+            return $"[Lỗi Groq API: {response.StatusCode}] {responseBody}";
         }
 
         using var doc = JsonDocument.Parse(responseBody);
-        var content = doc.RootElement
-            .GetProperty("choices")[0]
-            .GetProperty("message")
-            .GetProperty("content")
-            .GetString();
+        var choice = doc.RootElement.GetProperty("choices")[0];
+        var content = choice.GetProperty("message").GetProperty("content").GetString();
+        if (!string.IsNullOrWhiteSpace(content))
+            return content;
 
-        return content ?? string.Empty;
+        string finishReason = choice.TryGetProperty("finish_reason", out var finish)
+            ? finish.GetString() ?? "unknown"
+            : "unknown";
+        int completionTokens = doc.RootElement.TryGetProperty("usage", out var usage) &&
+                               usage.TryGetProperty("completion_tokens", out var tokens) && tokens.TryGetInt32(out int count)
+            ? count
+            : 0;
+        return $"[Lỗi Groq API: phản hồi không có nội dung; finish_reason={finishReason}; completion_tokens={completionTokens}]";
     }
 }
