@@ -2237,7 +2237,24 @@ public class PosScanView : UserControl
             else
             {
                 var errBody = await res.Content.ReadAsStringAsync();
-                MessageBox.Show($"Cảnh báo: Không thể đồng bộ hóa đơn lên máy chủ Backend.\nChi tiết: {errBody}", "Cảnh báo lưu đơn Backend", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                string friendlyMsg = errBody;
+                try
+                {
+                    using var errDoc = JsonDocument.Parse(errBody);
+                    if (errDoc.RootElement.TryGetProperty("message", out var msgEl) && msgEl.ValueKind == JsonValueKind.String)
+                    {
+                        var parsed = msgEl.GetString();
+                        if (!string.IsNullOrWhiteSpace(parsed))
+                            friendlyMsg = parsed;
+                    }
+                }
+                catch { }
+
+                MessageBox.Show(
+                    $"Không thể hoàn tất đơn hàng.\n\nLý do: {friendlyMsg}\n\nVui lòng kiểm tra lại số lượng trong giỏ hàng hoặc liên hệ quản lý để được hỗ trợ.",
+                    "Thông báo thanh toán",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
                 return;
             }
         }
