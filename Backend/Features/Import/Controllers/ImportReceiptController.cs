@@ -55,7 +55,10 @@ public class ImportReceiptController : ControllerBase
         try
         {
             var detail = await _receiptService.AddImportDetailAsync(id, request.ProductId, request.Quantity, request.CostPrice, request.ExpiryDate, GetCurrentUserId());
-            return Ok(ApiResult<ImportDetail>.Success(detail, "Thêm sản phẩm thành công."));
+            // Return only the saved row, without EF's back-reference to the receipt.
+            var result = new ImportDetailResponse(detail.ImportDetailId, detail.ImportReceiptId,
+                detail.ProductId, detail.Quantity, detail.CostPrice, detail.ExpiryDate, detail.SubTotal);
+            return Ok(ApiResult<ImportDetailResponse>.Success(result, "Thêm sản phẩm thành công."));
         }
         catch (Exception ex)
         {

@@ -215,7 +215,12 @@ public class CreateImportReceiptForm : Form
                     expiryDate = item.ExpiryDate 
                 };
                 var detContent = new StringContent(JsonSerializer.Serialize(detPayload), Encoding.UTF8, "application/json");
-                await _httpClient.PostAsync($"{_apiBaseUrl}/api/import-receipts/{receiptId}/details", detContent);
+                using var response = await _httpClient.PostAsync($"{_apiBaseUrl}/api/import-receipts/{receiptId}/details", detContent);
+                if (!response.IsSuccessStatusCode)
+                {
+                    MessageBox.Show($"Phiếu nháp #{receiptId}: không xác nhận được dòng sản phẩm #{item.ProductId} (HTTP {(int)response.StatusCode}). Kiểm tra phiếu trước khi nhập lại.", "Lỗi thêm chi tiết");
+                    return;
+                }
             }
 
             MessageBox.Show($"Đã tạo Phiếu Nhập kho thành công (ID: {receiptId}) với {_items.Count} mặt hàng!", "Hoàn tất", MessageBoxButtons.OK, MessageBoxIcon.Information);
