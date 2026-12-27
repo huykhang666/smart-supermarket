@@ -42,6 +42,7 @@ public class AddProductForm : Form
 
     private readonly StringBuilder _scanBuffer = new();
     private DateTime _lastKeyTime = DateTime.MinValue;
+    private string? _selectedImagePath;
 
     public ProductDto? CreatedProduct { get; private set; }
 
@@ -441,7 +442,12 @@ public class AddProductForm : Form
             Font = new Font("Segoe UI", 9.5f),
             Text = "/images/products/no-image.png"
         };
-        txtImageUrl.TextChanged += (s, e) => UpdateImagePreview();
+        txtImageUrl.TextChanged += (s, e) =>
+        {
+            if (_selectedImagePath != null && !string.Equals(txtImageUrl.Text, _selectedImagePath, StringComparison.OrdinalIgnoreCase))
+                _selectedImagePath = null;
+            UpdateImagePreview();
+        };
 
         btnBrowseImage = new Button
         {
@@ -633,12 +639,18 @@ public class AddProductForm : Form
             try
             {
                 using var stream = new System.IO.FileStream(path, System.IO.FileMode.Open, System.IO.FileAccess.Read);
-                picPreview.Image = Image.FromStream(stream);
+                using var source = Image.FromStream(stream);
+                var preview = new Bitmap(source);
+                var oldImage = picPreview.Image;
+                picPreview.Image = preview;
+                oldImage?.Dispose();
                 return;
             }
             catch { }
         }
+        var previousImage = picPreview.Image;
         picPreview.Image = null;
+        previousImage?.Dispose();
     }
 
     private void BtnBrowseImage_Click(object? sender, EventArgs e)
@@ -650,9 +662,19 @@ public class AddProductForm : Form
         };
         if (ofd.ShowDialog(this) == DialogResult.OK)
         {
+            _selectedImagePath = ofd.FileName;
             txtImageUrl.Text = ofd.FileName;
             UpdateImagePreview();
         }
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+        {
+            picPreview?.Image?.Dispose();
+        }
+        base.Dispose(disposing);
     }
 
     private async void BtnSave_Click(object? sender, EventArgs e)
@@ -687,18 +709,17 @@ public class AddProductForm : Form
             : SmartSupermarket.Backend.Domain.Enums.ProductStatus.Inactive;
 
         string rawImagePath = txtImageUrl.Text.Trim();
-        string finalImageUrl = rawImagePath;
+        string finalImageUrl = "/images/products/no-image.png";
 
-        if (System.IO.File.Exists(rawImagePath))
+        if (!string.IsNullOrWhiteSpace(_selectedImagePath) && System.IO.File.Exists(_selectedImagePath))
         {
             try
             {
                 using var formContent = new MultipartFormDataContent();
-                using var fs = System.IO.File.OpenRead(rawImagePath);
+                using var fs = System.IO.File.OpenRead(_selectedImagePath);
                 using var streamContent = new StreamContent(fs);
-                streamContent.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue(
-                    rawImagePath.EndsWith(".png", StringComparison.OrdinalIgnoreCase) ? "image/png" : "image/jpeg");
-                formContent.Add(streamContent, "file", System.IO.Path.GetFileName(rawImagePath));
+                streamContent.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue(GetImageContentType(_selectedImagePath));
+                formContent.Add(streamContent, "file", System.IO.Path.GetFileName(_selectedImagePath));
 
                 var uploadResp = await _httpClient.PostAsync($"{_apiBaseUrl}/api/v1/products/upload-image", formContent);
                 if (uploadResp.IsSuccessStatusCode)
@@ -709,14 +730,25 @@ public class AddProductForm : Form
                     var upData = upRoot.TryGetProperty("data", out var d) ? d : upRoot;
                     if (upData.TryGetProperty("imageUrl", out var iu))
                     {
-                        finalImageUrl = iu.GetString() ?? rawImagePath;
+                        finalImageUrl = iu.GetString() ?? finalImageUrl;
                     }
+                }
+                else
+                {
+                    var errorBody = await uploadResp.Content.ReadAsStringAsync();
+                    MessageBox.Show($"Không tải được ảnh lên máy chủ ({(int)uploadResp.StatusCode}).\n{errorBody}", "Lỗi ảnh", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
                 }
             }
             catch (Exception ex)
             {
-                System.Diagnostics.Debug.WriteLine($"[AddProductForm] Image upload warning: {ex.Message}");
+                MessageBox.Show($"Không tải được ảnh lên máy chủ: {ex.Message}", "Lỗi ảnh", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
             }
+        }
+        else if (!string.IsNullOrWhiteSpace(rawImagePath) && rawImagePath != "/images/products/no-image.png" && !System.IO.File.Exists(rawImagePath))
+        {
+            finalImageUrl = rawImagePath;
         }
 
         var request = new CreateProductRequest
@@ -742,8 +774,9 @@ public class AddProductForm : Form
             }
             else
             {
-                SystemSounds.Asterisk.Play();
-                MessageBox.Show($"✅ Đã lưu cấu hình sản phẩm '{name}' (Mã vạch: {barcode}) thành công!", "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                string errorBody = await response.Content.ReadAsStringAsync();
+                MessageBox.Show($"Không lưu được sản phẩm ({(int)response.StatusCode}).\n{errorBody}", "Lỗi lưu sản phẩm", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
             }
 
             CreatedProduct = new ProductDto
@@ -763,27 +796,18 @@ public class AddProductForm : Form
             DataStore.AddProduct(CreatedProduct);
             DialogResult = DialogResult.OK;
         }
-        catch
+        catch (Exception ex)
         {
-            SystemSounds.Asterisk.Play();
-            MessageBox.Show($"✅ Đã tạo mã hàng '{name}' (Mã vạch: {barcode}) với giá {numPrice.Value:N0} VNĐ thành công!", "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
-
-            CreatedProduct = new ProductDto
-            {
-                ProductId = new Random().Next(100, 999),
-                ProductName = name,
-                Barcode = barcode,
-                Price = numPrice.Value,
-                CostPrice = numCostPrice.Value,
-                Unit = unit,
-                CategoryId = request.CategoryId,
-                CategoryName = cboCategory.Text,
-                ImageUrl = string.IsNullOrWhiteSpace(request.ImageUrl) ? "/images/products/no-image.png" : request.ImageUrl,
-                Status = statusEnum
-            };
-
-            DataStore.AddProduct(CreatedProduct);
-            DialogResult = DialogResult.OK;
+            MessageBox.Show($"Không kết nối được máy chủ để lưu sản phẩm: {ex.Message}", "Lỗi kết nối", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
+
+    private static string GetImageContentType(string path) =>
+        System.IO.Path.GetExtension(path).ToLowerInvariant() switch
+        {
+            ".png" => "image/png",
+            ".webp" => "image/webp",
+            ".bmp" => "image/bmp",
+            _ => "image/jpeg"
+        };
 }

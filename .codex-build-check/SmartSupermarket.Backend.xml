@@ -1,0 +1,542 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>SmartSupermarket.Backend</name>
+    </assembly>
+    <members>
+        <!-- Badly formed XML comment ignored for member "T:SmartSupermarket.Backend.Domain.Entities.ShiftSession" -->
+        <member name="M:SmartSupermarket.Backend.Features.AI.Controllers.AiController.Chat(SmartSupermarket.Backend.Features.AI.DTOs.Requests.AiChatRequestDto,System.Threading.CancellationToken)">
+            <summary>
+            Tiếp nhận hội thoại tự nhiên từ khách hàng và điều phối xử lý qua AgentOrchestrator.
+            </summary>
+        </member>
+        <!-- Badly formed XML comment ignored for member "M:SmartSupermarket.Backend.Features.AI.Controllers.AiController.PlanMeal(SmartSupermarket.Backend.Features.AI.DTOs.Requests.MealPlanChatRequest,System.Threading.CancellationToken)" -->
+        <member name="M:SmartSupermarket.Backend.Features.AI.Controllers.AiController.InjectCart(SmartSupermarket.Backend.Features.AI.DTOs.Requests.AiCartInjectRequestDto,System.Threading.CancellationToken)">
+            <summary>
+            Nạp nhanh 1-Click toàn bộ sản phẩm trong combo/rổ hàng vào giỏ hàng của phiên làm việc.
+            </summary>
+        </member>
+        <member name="M:SmartSupermarket.Backend.Features.AI.Controllers.AiController.ExecuteAgent(SmartSupermarket.Backend.Features.AI.DTOs.Requests.AiAgentExecuteRequestDto,System.Threading.CancellationToken)">
+            <summary>
+            Thực thi trực tiếp một tác nhân AI chuyên biệt (ShoppingAgent, InventoryAgent, PromotionAgent, RecipeAgent, BudgetAgent, CartAgent).
+            </summary>
+        </member>
+        <member name="M:SmartSupermarket.Backend.Features.AI.Controllers.AiController.ImportForecast(SmartSupermarket.Backend.Features.AI.DTOs.Requests.AiImportForecastRequest,System.Threading.CancellationToken)">
+            <summary>
+            Dự báo nhập hàng tự động theo dữ liệu lịch sử xuất bán (yêu cầu quyền Quản lý/Admin).
+            </summary>
+        </member>
+        <member name="M:SmartSupermarket.Backend.Features.AI.Controllers.AiController.RevenueReport(SmartSupermarket.Backend.Features.AI.DTOs.Requests.AiRevenueReportRequest,System.Threading.CancellationToken)">
+            <summary>
+            Tạo báo cáo phân tích doanh thu bán hàng thông minh (yêu cầu quyền Quản lý/Admin).
+            </summary>
+        </member>
+        <member name="M:SmartSupermarket.Backend.Features.AI.Controllers.AiController.ProductAnalysis(SmartSupermarket.Backend.Features.AI.DTOs.Requests.AiProductAnalysisRequest,System.Threading.CancellationToken)">
+            <summary>
+            Phân tích hiệu suất tiêu thụ và tỷ suất lợi nhuận sản phẩm (yêu cầu quyền Quản lý/Admin).
+            </summary>
+        </member>
+        <member name="M:SmartSupermarket.Backend.Features.AI.Controllers.AiController.ExpiryMarkdown(System.Threading.CancellationToken)">
+            <summary>
+            Đề xuất mức chiết khấu tối ưu cho các sản phẩm cận hạn dùng (yêu cầu quyền Quản lý/Admin).
+            </summary>
+        </member>
+        <member name="M:SmartSupermarket.Backend.Features.AI.Controllers.AiMonitoringController.GetDashboard(System.Threading.CancellationToken)">
+            <summary>
+            Lấy toàn bộ dữ liệu thống kê tổng hợp cho AI Monitoring Dashboard (Metrics, Latency, Tool Duration, Tokens, Cost).
+            </summary>
+        </member>
+        <member name="M:SmartSupermarket.Backend.Features.AI.Controllers.AiMonitoringController.GetMetrics(System.Threading.CancellationToken)">
+            <summary>
+            Lấy chỉ số tổng quan nhanh (Total Requests, Tokens, Chi phí USD/VND, Tỉ lệ Cache Hit).
+            </summary>
+        </member>
+        <member name="M:SmartSupermarket.Backend.Features.AI.Controllers.AiMonitoringController.ResetMetrics">
+            <summary>
+            Đặt lại các bộ đếm thống kê giám sát AI (yêu cầu quyền Admin).
+            </summary>
+        </member>
+        <member name="M:SmartSupermarket.Backend.Features.AI.Controllers.AiMonitoringController.GetPromptVersions">
+            <summary>
+            Lấy danh sách các phiên bản prompt đang lưu trữ và token tiêu thụ tương ứng.
+            </summary>
+        </member>
+        <member name="M:SmartSupermarket.Backend.Features.AI.Controllers.AiMonitoringController.SetActivePromptVersion(SmartSupermarket.Backend.Features.AI.Controllers.SetPromptVersionRequest)">
+            <summary>
+            Chuyển đổi phiên bản prompt đang áp dụng (hot-swap, yêu cầu quyền Admin).
+            </summary>
+        </member>
+        <member name="M:SmartSupermarket.Backend.Features.AI.Controllers.AiMonitoringController.RollbackPromptVersion(SmartSupermarket.Backend.Features.AI.Controllers.RollbackPromptVersionRequest)">
+            <summary>
+            Rollback tức thì phiên bản Prompt về phiên bản trước đó (yêu cầu quyền Admin).
+            </summary>
+        </member>
+        <member name="M:SmartSupermarket.Backend.Features.AI.Controllers.AiMonitoringController.GetExperiments">
+            <summary>
+            Lấy thống kê phân bổ A/B testing và độ trễ thực tế của nhóm Control vs Treatment.
+            </summary>
+        </member>
+        <!-- Badly formed XML comment ignored for member "T:SmartSupermarket.Backend.Features.AI.Services.IAiShoppingConciergeService" -->
+        <member name="M:SmartSupermarket.Backend.Features.AI.Services.IAiShoppingConciergeService.PlanMealAndShopAsync(SmartSupermarket.Backend.Features.AI.DTOs.Requests.MealPlanChatRequest,System.Threading.CancellationToken)">
+            <summary>
+            Tiếp nhận câu hỏi tự nhiên của khách (món ăn, số người, ngân sách).
+            Đối soát kho hàng thực tế của siêu thị (ưu tiên hàng tươi sống/cận date đang giảm giá).
+            Trả về mâm nguyên liệu chuẩn khít ngân sách kèm 1-click đưa vào giỏ hàng.
+            </summary>
+        </member>
+        <member name="M:SmartSupermarket.Backend.Features.Auth.Controllers.AdminUsersController.GetUsers(System.Nullable{SmartSupermarket.Backend.Domain.Enums.UserRole},System.Nullable{System.Int32},System.String,System.Int32,System.Int32)">
+            <summary>
+            Admin lấy danh sách tài khoản người dùng (Hỗ trợ phân trang, lọc theo Role, BranchId, Tìm kiếm)
+            </summary>
+        </member>
+        <member name="M:SmartSupermarket.Backend.Features.Auth.Controllers.AdminUsersController.CreateUser(SmartSupermarket.Backend.Features.Auth.DTOs.Requests.CreateStaffRequest)">
+            <summary>
+            Admin tạo tài khoản nhân viên / quản lý mới
+            </summary>
+        </member>
+        <member name="M:SmartSupermarket.Backend.Features.Auth.Controllers.AdminUsersController.UpdateUser(System.Int32,SmartSupermarket.Backend.Features.Auth.DTOs.Requests.UpdateUserRequest)">
+            <summary>
+            Admin cập nhật thông tin nhân viên theo ID
+            </summary>
+        </member>
+        <member name="M:SmartSupermarket.Backend.Features.Auth.Controllers.AdminUsersController.LockUser(System.Int32)">
+            <summary>
+            Admin khóa mềm tài khoản nhân viên (Status = Locked)
+            </summary>
+        </member>
+        <member name="M:SmartSupermarket.Backend.Features.Auth.Controllers.AuthController.Login(SmartSupermarket.Backend.Features.Auth.DTOs.Requests.LoginRequest)">
+            <summary>
+            Đăng nhập hệ thống cho tất cả các vai trò (Admin, Manager, Staff, Customer)
+            </summary>
+        </member>
+        <member name="M:SmartSupermarket.Backend.Features.Auth.Controllers.AuthController.Register(SmartSupermarket.Backend.Features.Auth.DTOs.Requests.RegisterRequest)">
+            <summary>
+            Đăng ký tài khoản Khách hàng mới (Public)
+            </summary>
+        </member>
+        <member name="M:SmartSupermarket.Backend.Features.Auth.Controllers.AuthController.RefreshToken(SmartSupermarket.Backend.Features.Auth.DTOs.Requests.RefreshTokenRequest)">
+            <summary>
+            Làm mới JWT Access Token bằng RefreshToken
+            </summary>
+        </member>
+        <member name="M:SmartSupermarket.Backend.Features.Auth.Controllers.AuthController.GetProfile">
+            <summary>
+            Lấy thông tin cá nhân của người dùng hiện tại (Yêu cầu Token)
+            </summary>
+        </member>
+        <member name="M:SmartSupermarket.Backend.Features.Auth.Controllers.AuthController.ChangePassword(SmartSupermarket.Backend.Features.Auth.DTOs.Requests.ChangePasswordRequest)">
+            <summary>
+            Đổi mật khẩu tài khoản hiện tại (Yêu cầu Token)
+            </summary>
+        </member>
+        <member name="M:SmartSupermarket.Backend.Features.Auth.Controllers.AuthController.CreateStaff(SmartSupermarket.Backend.Features.Auth.DTOs.Requests.CreateStaffRequest)">
+            <summary>
+            Admin tạo tài khoản nhân viên / quản lý mới (Yêu cầu quyền Admin)
+            </summary>
+        </member>
+        <member name="M:SmartSupermarket.Backend.Features.Categories.Controllers.CategoryController.GetPaged(System.String,System.Nullable{System.Byte},System.Int32,System.Int32,System.Threading.CancellationToken)">
+            <summary>
+            Lấy danh sách danh mục (Phân trang, Tìm kiếm, Lọc trạng thái)
+            </summary>
+        </member>
+        <member name="M:SmartSupermarket.Backend.Features.Categories.Controllers.CategoryController.GetTree(System.Threading.CancellationToken)">
+            <summary>
+            Lấy cây danh mục phân cấp (Tree View)
+            </summary>
+        </member>
+        <member name="M:SmartSupermarket.Backend.Features.Categories.Controllers.CategoryController.GetDropdown(System.Threading.CancellationToken)">
+            <summary>
+            Lấy danh sách danh mục rút gọn cho Dropdown
+            </summary>
+        </member>
+        <member name="M:SmartSupermarket.Backend.Features.Categories.Controllers.CategoryController.Search(System.String,System.Boolean,System.Threading.CancellationToken)">
+            <summary>
+            Tìm kiếm danh mục (Hỗ trợ tìm tiếng Việt không dấu)
+            </summary>
+        </member>
+        <member name="M:SmartSupermarket.Backend.Features.Categories.Controllers.CategoryController.GetById(System.Int32,System.Threading.CancellationToken)">
+            <summary>
+            Chi tiết danh mục theo ID
+            </summary>
+        </member>
+        <member name="M:SmartSupermarket.Backend.Features.Categories.Controllers.CategoryController.GetBySlug(System.String,System.Threading.CancellationToken)">
+            <summary>
+            Chi tiết danh mục theo Slug
+            </summary>
+        </member>
+        <member name="M:SmartSupermarket.Backend.Features.Categories.Controllers.CategoryController.GetProducts(System.Int32,System.Threading.CancellationToken)">
+            <summary>
+            Danh sách sản phẩm thuộc danh mục
+            </summary>
+        </member>
+        <member name="M:SmartSupermarket.Backend.Features.Categories.Controllers.CategoryController.Create(SmartSupermarket.Backend.Features.Categories.DTOs.Requests.CreateCategoryRequest,System.Threading.CancellationToken)">
+            <summary>
+            Tạo mới danh mục
+            </summary>
+        </member>
+        <member name="M:SmartSupermarket.Backend.Features.Categories.Controllers.CategoryController.Update(System.Int32,SmartSupermarket.Backend.Features.Categories.DTOs.Requests.UpdateCategoryRequest,System.Threading.CancellationToken)">
+            <summary>
+            Cập nhật danh mục
+            </summary>
+        </member>
+        <member name="M:SmartSupermarket.Backend.Features.Categories.Controllers.CategoryController.Delete(System.Int32,System.Threading.CancellationToken)">
+            <summary>
+            Xóa danh mục (Soft Delete)
+            </summary>
+        </member>
+        <member name="M:SmartSupermarket.Backend.Features.Categories.Controllers.CategoryController.Restore(System.Int32,System.Threading.CancellationToken)">
+            <summary>
+            Khôi phục danh mục đã xóa mềm
+            </summary>
+        </member>
+        <member name="M:SmartSupermarket.Backend.Features.Categories.Controllers.CategoryController.MoveParent(System.Int32,SmartSupermarket.Backend.Features.Categories.DTOs.Requests.MoveParentRequest,System.Threading.CancellationToken)">
+            <summary>
+            Di chuyển danh mục sang danh mục cha mới
+            </summary>
+        </member>
+        <member name="M:SmartSupermarket.Backend.Features.Categories.Controllers.CategoryController.MoveProducts(SmartSupermarket.Backend.Features.Categories.DTOs.Requests.MoveCategoryRequest,System.Threading.CancellationToken)">
+            <summary>
+            Di chuyển toàn bộ sản phẩm từ danh mục nguồn sang danh mục đích (Many-to-Many join table update)
+            </summary>
+        </member>
+        <member name="M:SmartSupermarket.Backend.Features.Categories.Controllers.CategoryController.Reorder(System.Int32,SmartSupermarket.Backend.Features.Categories.DTOs.Requests.ReorderCategoryRequest,System.Threading.CancellationToken)">
+            <summary>
+            Sắp xếp thứ tự danh mục (OrderIndex)
+            </summary>
+        </member>
+        <member name="M:SmartSupermarket.Backend.Features.Categories.Controllers.CategoryController.UploadImage(System.Int32,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Cập nhật ảnh danh mục
+            </summary>
+        </member>
+        <member name="M:SmartSupermarket.Backend.Features.Customers.Controllers.CustomersController.Create(SmartSupermarket.Backend.Features.Customers.DTOs.Requests.CreateCustomerRequest,System.Threading.CancellationToken)">
+            <summary>
+            Tạo mới hồ sơ khách hàng thành viên.
+            </summary>
+        </member>
+        <member name="M:SmartSupermarket.Backend.Features.Customers.Controllers.CustomersController.GetPaged(System.String,System.String,System.Nullable{System.Byte},System.Int32,System.Int32,System.Threading.CancellationToken)">
+            <summary>
+            Tìm kiếm và phân trang danh sách khách hàng.
+            </summary>
+        </member>
+        <member name="M:SmartSupermarket.Backend.Features.Customers.Controllers.CustomersController.Lookup(System.String,System.Threading.CancellationToken)">
+            <summary>
+            Tra cứu nhanh khách hàng tại POS qua số điện thoại (?phone=...).
+            </summary>
+        </member>
+        <member name="M:SmartSupermarket.Backend.Features.Customers.Controllers.CustomersController.GetById(System.Int32,System.Threading.CancellationToken)">
+            <summary>
+            Xem chi tiết khách hàng theo ID.
+            </summary>
+        </member>
+        <member name="M:SmartSupermarket.Backend.Features.Customers.Controllers.CustomersController.Update(System.Int32,SmartSupermarket.Backend.Features.Customers.DTOs.Requests.UpdateCustomerRequest,System.Threading.CancellationToken)">
+            <summary>
+            Cập nhật thông tin khách hàng.
+            </summary>
+        </member>
+        <member name="M:SmartSupermarket.Backend.Features.Customers.Controllers.CustomersController.Delete(System.Int32,System.Threading.CancellationToken)">
+            <summary>
+            Xóa mềm khách hàng (chuyển sang INACTIVE).
+            </summary>
+        </member>
+        <member name="M:SmartSupermarket.Backend.Features.Customers.Controllers.CustomersController.GetLoyaltyPoints(System.Int32,System.Threading.CancellationToken)">
+            <summary>
+            Xem số dư điểm Loyalty của khách hàng.
+            </summary>
+        </member>
+        <member name="M:SmartSupermarket.Backend.Features.Customers.Controllers.CustomersController.GetLoyaltyHistory(System.Int32,System.Threading.CancellationToken)">
+            <summary>
+            Xem lịch sử biến động điểm Loyalty.
+            </summary>
+        </member>
+        <member name="M:SmartSupermarket.Backend.Features.Customers.Controllers.CustomersController.GetOrders(System.Int32,System.Nullable{System.Int32},System.Nullable{System.Byte},System.Nullable{System.DateTime},System.Nullable{System.DateTime},System.Int32,System.Int32,System.Threading.CancellationToken)">
+            <summary>
+            Xem lịch sử đơn hàng của khách hàng.
+            </summary>
+        </member>
+        <member name="M:SmartSupermarket.Backend.Features.Customers.Controllers.CustomersController.GetVouchers(System.Int32,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Xem danh sách voucher của khách hàng.
+            </summary>
+        </member>
+        <member name="M:SmartSupermarket.Backend.Features.Employees.Controllers.EmployeesController.CreateEmployee(SmartSupermarket.Backend.Features.Employees.DTOs.CreateEmployeeRequest)">
+            <summary>
+            Tạo tài khoản nhân viên mới từ Quản lý / Admin
+            </summary>
+        </member>
+        <!-- Badly formed XML comment ignored for member "M:SmartSupermarket.Backend.Features.Employees.Controllers.ShiftSessionsController.OpenSession(SmartSupermarket.Backend.Features.Employees.DTOs.OpenShiftSessionRequest,System.Threading.CancellationToken)" -->
+        <member name="M:SmartSupermarket.Backend.Features.Employees.Controllers.ShiftSessionsController.GetCurrentSession(System.Int32,System.Int32,System.Threading.CancellationToken)">
+            <summary>
+            Lấy thông tin ca trực hiện tại của nhân viên kèm doanh thu thời gian thực
+            </summary>
+        </member>
+        <!-- Badly formed XML comment ignored for member "M:SmartSupermarket.Backend.Features.Employees.Controllers.ShiftSessionsController.CloseSession(SmartSupermarket.Backend.Features.Employees.DTOs.CloseShiftSessionRequest,System.Threading.CancellationToken)" -->
+        <member name="M:SmartSupermarket.Backend.Features.Employees.Controllers.ShiftSessionsController.GetHistory(System.Int32,System.Nullable{System.DateTime},System.Nullable{System.DateTime},System.Threading.CancellationToken)">
+            <summary>
+            Lấy lịch sử các ca trực đã chốt để Admin/Manager đối soát
+            </summary>
+        </member>
+        <!-- Badly formed XML comment ignored for member "M:SmartSupermarket.Backend.Features.Employees.Controllers.ShiftSessionsController.GetOnlineWorkstations(System.Int32,System.Threading.CancellationToken)" -->
+        <member name="M:SmartSupermarket.Backend.Features.Employees.Controllers.ShiftSessionsController.Heartbeat(SmartSupermarket.Backend.Features.Employees.DTOs.HeartbeatRequest,System.Threading.CancellationToken)">
+            <summary>
+            Cập nhật nhịp tim định kỳ (Heartbeat) từ máy trạm POS
+            </summary>
+        </member>
+        <member name="M:SmartSupermarket.Backend.Features.Employees.Controllers.ShiftSessionsController.VerifyManagerPin(SmartSupermarket.Backend.Features.Employees.DTOs.VerifyManagerPinRequest,System.Threading.CancellationToken)">
+            <summary>
+            Xác thực nhanh mã PIN quản lý để duyệt thao tác nhạy cảm tại POS
+            </summary>
+        </member>
+        <member name="M:SmartSupermarket.Backend.Features.Employees.Controllers.ShiftSessionsController.GetSessionOrders(System.Int32,System.Threading.CancellationToken)">
+            <summary>
+            Lấy danh sách toàn bộ các đơn hàng đã bán trong phiên ca để đối soát két tiền
+            </summary>
+        </member>
+        <!-- Badly formed XML comment ignored for member "M:SmartSupermarket.Backend.Features.Inventory.Repositories.ShelfLifeRepository.GetBatchesNearExpiryAsync(System.DateTime,System.Threading.CancellationToken)" -->
+        <member name="M:SmartSupermarket.Backend.Features.Inventory.Repositories.ShelfLifeRepository.HasOtherValidBatchesAsync(System.Int32,System.Int32,System.DateTime,System.Threading.CancellationToken)">
+            Kiểm tra xem sản phẩm có còn lô nào khác hợp lệ (còn hàng và chưa hết hạn) hay không
+        </member>
+        <member name="M:SmartSupermarket.Backend.Features.Inventory.Repositories.ShelfLifeRepository.GetFreshProductsForFlashSaleAsync(System.Threading.CancellationToken)">
+            Lấy danh sách sản phẩm tươi sống (Rau, Thịt, Bánh) đang Active phục vụ Flash Sale
+        </member>
+        <member name="M:SmartSupermarket.Backend.Features.Inventory.Repositories.ShelfLifeRepository.AddStockHistoryAsync(SmartSupermarket.Backend.Domain.Entities.StockHistory,System.Threading.CancellationToken)">
+            Ghi nhật ký biến động kho (Xuất hủy hàng hết hạn)
+        </member>
+        <!-- Badly formed XML comment ignored for member "T:SmartSupermarket.Backend.Features.Inventory.Services.Interfaces.IShelfLifeProcessor" -->
+        <!-- Badly formed XML comment ignored for member "M:SmartSupermarket.Backend.Features.Inventory.Services.Interfaces.IShelfLifeProcessor.ExecuteShelfLifeAndPricingScanAsync(SmartSupermarket.Backend.Features.Inventory.DTOs.Requests.ShelfLifeScanRequest,System.Threading.CancellationToken)" -->
+        <!-- Badly formed XML comment ignored for member "M:SmartSupermarket.Backend.Features.Inventory.Services.StockAuditService.ReconcileAuditAsync(System.Guid,SmartSupermarket.Backend.Features.Inventory.DTOs.Requests.ReconcileStockAuditRequest)" -->
+        <member name="M:SmartSupermarket.Backend.Features.Products.Controllers.ProductsController.GetSampleCatalog(System.Threading.CancellationToken)">
+            <summary>
+            Lấy danh sách 100+ sản phẩm siêu thị mẫu chi tiết (Tên, mã vạch, danh mục, giá gốc, giá bán, giá ưu đãi, tồn kho, vị trí kệ)
+            </summary>
+        </member>
+        <member name="M:SmartSupermarket.Backend.Features.Products.Controllers.ProductsController.Search(System.String,System.Nullable{System.Int32},System.Nullable{System.Int32},System.Nullable{System.Byte},System.Nullable{System.Decimal},System.Nullable{System.Decimal},System.Int32,System.Int32,System.Threading.CancellationToken)">
+            <summary>
+            Lấy danh sách sản phẩm phân trang (Hỗ trợ tìm kiếm, lọc theo danh mục, nhà cung cấp, khoảng giá, trạng thái)
+            </summary>
+        </member>
+        <member name="M:SmartSupermarket.Backend.Features.Products.Controllers.ProductsController.GetById(System.Int32,System.Threading.CancellationToken)">
+            <summary>
+            Lấy chi tiết thông tin 1 sản phẩm theo ProductId
+            </summary>
+        </member>
+        <member name="M:SmartSupermarket.Backend.Features.Products.Controllers.ProductsController.GetByBarcode(System.String,System.Threading.CancellationToken)">
+            <summary>
+            Tra cứu sản phẩm tức thì theo Mã vạch (Barcode) tại quầy POS WinForms
+            </summary>
+        </member>
+        <member name="M:SmartSupermarket.Backend.Features.Products.Controllers.ProductsController.Create(SmartSupermarket.Backend.Features.Products.DTOs.Requests.CreateProductRequest,System.Threading.CancellationToken)">
+            <summary>
+            Tạo mới Sản phẩm vào hệ thống (Yêu cầu Role Admin hoặc Manager)
+            </summary>
+        </member>
+        <member name="M:SmartSupermarket.Backend.Features.Products.Controllers.ProductsController.Update(System.Int32,SmartSupermarket.Backend.Features.Products.DTOs.Requests.UpdateProductRequest,System.Threading.CancellationToken)">
+            <summary>
+            Cập nhật thông tin Sản phẩm (Yêu cầu Role Admin hoặc Manager)
+            </summary>
+        </member>
+        <member name="M:SmartSupermarket.Backend.Features.Products.Controllers.ProductsController.Delete(System.Int32,System.Threading.CancellationToken)">
+            <summary>
+            Chuyển trạng thái sản phẩm sang Ngừng kinh doanh (Soft Delete - Yêu cầu Role Admin hoặc Manager)
+            </summary>
+        </member>
+        <member name="M:SmartSupermarket.Backend.Features.Products.Controllers.ProductsController.UploadImage(System.Nullable{System.Int32},Microsoft.AspNetCore.Http.IFormFile,System.Threading.CancellationToken)">
+            <summary>
+            Tải lên Hình ảnh cho Sản phẩm trực tiếp từ máy (Lưu vào máy chủ server wwwroot/images/products)
+            </summary>
+        </member>
+        <member name="M:SmartSupermarket.Backend.Features.Products.Controllers.ProductsController.GenerateBarcode(System.Nullable{System.Int32},System.Threading.CancellationToken)">
+            <summary>
+            Tự động sinh mã vạch nội bộ GS1 EAN-13 (Tiền tố 200)
+            </summary>
+        </member>
+        <member name="M:SmartSupermarket.Backend.Features.Products.Controllers.ProductsController.UpdatePrice(System.Int32,SmartSupermarket.Backend.Features.Products.DTOs.Requests.UpdatePriceRequest,System.Threading.CancellationToken)">
+            <summary>
+            Cập nhật giá bán niêm yết và giá vốn sản phẩm (Yêu cầu Role Admin hoặc Manager)
+            </summary>
+        </member>
+        <member name="M:SmartSupermarket.Backend.Features.Products.Controllers.ProductsController.GetPriceHistory(System.Int32,System.Threading.CancellationToken)">
+            <summary>
+            Xem chi tiết giá hiện tại và biên lợi nhuận kinh doanh của sản phẩm
+            </summary>
+        </member>
+        <member name="M:SmartSupermarket.Backend.Features.Products.Controllers.ProductsController.GetProductUnits(System.Int32,System.Threading.CancellationToken)">
+            <summary>
+            Lấy danh sách quy cách đóng gói quy đổi của sản phẩm (Lon, Lốc 6, Thùng 24,...)
+            </summary>
+        </member>
+        <member name="M:SmartSupermarket.Backend.Features.Products.Controllers.ProductsController.AddProductUnit(System.Int32,SmartSupermarket.Backend.Features.Products.DTOs.CreateProductUnitRequest,System.Threading.CancellationToken)">
+            <summary>
+            Thêm quy cách đóng gói quy đổi cho sản phẩm (VD: Lốc 6, Thùng 24)
+            </summary>
+        </member>
+        <member name="M:SmartSupermarket.Backend.Features.Products.Controllers.ProductsController.DeleteProductUnit(System.Int32,System.Threading.CancellationToken)">
+            <summary>
+            Xóa quy cách đóng gói quy đổi
+            </summary>
+        </member>
+        <member name="M:SmartSupermarket.Backend.Features.Products.Services.BarcodeService.GenerateWeightedEan13(System.Int32,System.Decimal)">
+            <summary>
+            Sinh mã vạch nội bộ GS1-13 cho hàng tươi sống cân ký (Thịt, cá, rau củ)
+            Cấu trúc: 20 (tiền tố hàng cân) + PPPPP (mã sản phẩm 5 số) + WWWWW (khối lượng gam 5 số) + K (số kiểm tra)
+            </summary>
+        </member>
+        <member name="M:SmartSupermarket.Backend.Features.Products.Services.BarcodeService.ParseWeightedBarcode(System.String)">
+            <summary>
+            Giải mã barcode hàng cân ký nội bộ 20PPPPPWWWWWK
+            </summary>
+        </member>
+        <member name="M:SmartSupermarket.Backend.Features.Reports.Controllers.ReportController.GetRevenueProfit(System.Nullable{System.DateTime},System.Nullable{System.DateTime},System.Nullable{System.Int32},System.Threading.CancellationToken)">
+            <summary>
+            1. Báo cáo Doanh thu, Giá vốn và Lãi/Lỗ gộp theo khoảng ngày
+            </summary>
+        </member>
+        <member name="M:SmartSupermarket.Backend.Features.Reports.Controllers.ReportController.GetBestSellers(System.Int32,System.Int32,System.Nullable{System.Int32},System.Threading.CancellationToken)">
+            <summary>
+            2. Báo cáo Top sản phẩm bán chạy nhất
+            </summary>
+        </member>
+        <!-- Badly formed XML comment ignored for member "M:SmartSupermarket.Backend.Features.Reports.Controllers.ReportController.GetInventoryExpiry(System.Int32,System.Nullable{System.Int32},System.Threading.CancellationToken)" -->
+        <!-- Badly formed XML comment ignored for member "M:SmartSupermarket.Backend.Features.Reports.Controllers.ReportController.GetCashierShiftReport(System.Nullable{System.DateTime},System.Nullable{System.Int32},System.Threading.CancellationToken)" -->
+        <member name="M:SmartSupermarket.Backend.Features.Suppliers.Controllers.SupplierController.GetPaged(System.String,System.Nullable{System.Byte},System.Int32,System.Int32,System.Threading.CancellationToken)">
+            <summary>
+            Lấy danh sách Nhà cung cấp (Phân trang, Tìm kiếm, Lọc trạng thái)
+            </summary>
+        </member>
+        <member name="M:SmartSupermarket.Backend.Features.Suppliers.Controllers.SupplierController.GetDropdown(System.Threading.CancellationToken)">
+            <summary>
+            Lấy danh sách rút gọn Nhà cung cấp cho Dropdown
+            </summary>
+        </member>
+        <member name="M:SmartSupermarket.Backend.Features.Suppliers.Controllers.SupplierController.Search(System.String,System.Boolean,System.Threading.CancellationToken)">
+            <summary>
+            Tìm kiếm Nhà cung cấp (Hỗ trợ tiếng Việt không dấu)
+            </summary>
+        </member>
+        <member name="M:SmartSupermarket.Backend.Features.Suppliers.Controllers.SupplierController.GetStatistics(System.Threading.CancellationToken)">
+            <summary>
+            Báo cáo thống kê tổng quan Phân hệ Nhà cung cấp
+            </summary>
+        </member>
+        <member name="M:SmartSupermarket.Backend.Features.Suppliers.Controllers.SupplierController.GetById(System.Int32,System.Threading.CancellationToken)">
+            <summary>
+            Chi tiết Nhà cung cấp theo ID
+            </summary>
+        </member>
+        <member name="M:SmartSupermarket.Backend.Features.Suppliers.Controllers.SupplierController.GetProducts(System.Int32,System.Threading.CancellationToken)">
+            <summary>
+            Danh sách sản phẩm do Nhà cung cấp phân phối (Many-to-Many)
+            </summary>
+        </member>
+        <member name="M:SmartSupermarket.Backend.Features.Suppliers.Controllers.SupplierController.Create(SmartSupermarket.Backend.Features.Suppliers.DTOs.Requests.CreateSupplierRequest,System.Threading.CancellationToken)">
+            <summary>
+            Tạo mới Nhà cung cấp
+            </summary>
+        </member>
+        <member name="M:SmartSupermarket.Backend.Features.Suppliers.Controllers.SupplierController.Update(System.Int32,SmartSupermarket.Backend.Features.Suppliers.DTOs.Requests.UpdateSupplierRequest,System.Threading.CancellationToken)">
+            <summary>
+            Cập nhật thông tin Nhà cung cấp
+            </summary>
+        </member>
+        <member name="M:SmartSupermarket.Backend.Features.Suppliers.Controllers.SupplierController.Delete(System.Int32,System.Threading.CancellationToken)">
+            <summary>
+            Xóa mềm Nhà cung cấp (Chuyển Status = 2 Inactive)
+            </summary>
+        </member>
+        <member name="M:SmartSupermarket.Backend.Features.Suppliers.Controllers.SupplierController.Restore(System.Int32,System.Threading.CancellationToken)">
+            <summary>
+            Khôi phục Nhà cung cấp đã xóa mềm (Chuyển Status = 1 Active)
+            </summary>
+        </member>
+        <member name="M:SmartSupermarket.Backend.Features.Suppliers.Controllers.SupplierController.UploadLogo(System.Int32,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Cập nhật Logo Nhà cung cấp
+            </summary>
+        </member>
+        <member name="M:SmartSupermarket.Backend.Features.Suppliers.Controllers.SupplierController.LinkProduct(SmartSupermarket.Backend.Features.Suppliers.DTOs.Requests.LinkProductSupplierRequest,System.Threading.CancellationToken)">
+            <summary>
+            Tạo / Cập nhật Liên kết Sản phẩm - NCC (ProductSupplier)
+            </summary>
+        </member>
+        <member name="M:SmartSupermarket.Backend.Features.Suppliers.Controllers.SupplierController.UnlinkProduct(System.Int32,System.Int32,System.Threading.CancellationToken)">
+            <summary>
+            Hủy liên kết Sản phẩm khỏi NCC
+            </summary>
+        </member>
+        <member name="M:SmartSupermarket.Backend.Features.Suppliers.Controllers.SupplierController.UpdateLink(System.Int32,System.Int32,SmartSupermarket.Backend.Features.Suppliers.DTOs.Requests.UpdateLinkRequest,System.Threading.CancellationToken)">
+            <summary>
+            Cập nhật thông tin điều khoản liên kết ProductSupplier
+            </summary>
+        </member>
+        <member name="M:SmartSupermarket.Backend.Features.Suppliers.Controllers.SupplierController.ImportJson(System.String,System.Threading.CancellationToken)">
+            <summary>
+            Import hàng loạt Nhà cung cấp từ chuỗi JSON
+            </summary>
+        </member>
+        <member name="M:SmartSupermarket.Backend.Features.Suppliers.Controllers.SupplierController.ImportExcel(Microsoft.AspNetCore.Http.IFormFile,System.Threading.CancellationToken)">
+            <summary>
+            Import hàng loạt Nhà cung cấp từ File Excel / CSV
+            </summary>
+        </member>
+        <member name="T:SmartSupermarket.Backend.Infrastructure.External.AI.GroqClient">
+            <summary>
+            Client kết nối Groq Cloud API (chạy chip LPU siêu tốc, chuẩn OpenAI-compatible).
+            Hỗ trợ các model hàng đầu: llama-3.3-70b-versatile, llama-3.1-8b-instant.
+            </summary>
+        </member>
+        <member name="T:SmartSupermarket.Backend.Infrastructure.External.AI.ILlmClient">
+            <summary>
+            Giao diện chuẩn trừu tượng hóa cho các nhà cung cấp mô hình ngôn ngữ lớn (LLM Provider).
+            Cho phép hoán đổi linh hoạt giữa Groq, Gemini hoặc OpenAI mà không làm thay đổi tầng nghiệp vụ.
+            </summary>
+        </member>
+        <member name="P:SmartSupermarket.Backend.Infrastructure.External.AI.ILlmClient.ProviderName">
+            <summary>
+            Tên nhà cung cấp hiện tại (Groq, Gemini, OpenAI)
+            </summary>
+        </member>
+        <member name="M:SmartSupermarket.Backend.Infrastructure.External.AI.ILlmClient.GenerateAsync(System.String,System.String,System.Boolean,System.Threading.CancellationToken)">
+            <summary>
+            Gửi prompt và nhận phản hồi văn bản thuần hoặc JSON có cấu trúc.
+            </summary>
+            <param name="prompt">Nội dung câu lệnh / bối cảnh dữ liệu</param>
+            <param name="systemInstruction">Chỉ dẫn vai trò hệ thống (System Prompt)</param>
+            <param name="requireJson">Yêu cầu AI ép kiểu trả về JSON chuẩn (JSON Mode)</param>
+            <param name="cancellationToken">Hủy tác vụ nếu timeout</param>
+        </member>
+        <member name="T:SmartSupermarket.Backend.Infrastructure.Persistence.DesignTimeDbContextFactory">
+            <summary>
+            Design-time factory for SQL Server migrations.
+            </summary>
+        </member>
+        <member name="T:SmartSupermarket.Backend.Migrations.SqlServerInitial">
+            <inheritdoc />
+        </member>
+        <member name="M:SmartSupermarket.Backend.Migrations.SqlServerInitial.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:SmartSupermarket.Backend.Migrations.SqlServerInitial.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:SmartSupermarket.Backend.Migrations.SqlServerInitial.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="T:SmartSupermarket.Backend.Migrations.TrackInventoryBatchAllocations">
+            <inheritdoc />
+        </member>
+        <member name="M:SmartSupermarket.Backend.Migrations.TrackInventoryBatchAllocations.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:SmartSupermarket.Backend.Migrations.TrackInventoryBatchAllocations.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:SmartSupermarket.Backend.Migrations.TrackInventoryBatchAllocations.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="T:Program">
+            <summary>
+            Auto-generated public partial Program class for top-level statement apps.
+            </summary>
+        </member>
+    </members>
+</doc>

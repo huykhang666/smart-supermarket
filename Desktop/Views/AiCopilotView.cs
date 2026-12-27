@@ -1,6 +1,7 @@
 using System;
 using System.Drawing;
 using System.Net.Http;
+using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
 using System.Threading;
@@ -254,6 +255,7 @@ public class AiCopilotView : UserControl
         {
             _cts?.Cancel();
             _cts = new CancellationTokenSource();
+            await EnsureAuthHeaderAsync();
 
             var body = JsonSerializer.Serialize(new { daysBack = (int)numForecastDays.Value });
             var response = await _httpClient.PostAsync(
@@ -262,6 +264,8 @@ public class AiCopilotView : UserControl
                 _cts.Token);
 
             var json = await response.Content.ReadAsStringAsync(_cts.Token);
+            if (!response.IsSuccessStatusCode)
+                throw new HttpRequestException(ExtractApiError(json, response.StatusCode));
             var content = ExtractAiContent(json);
             rtbForecast.Text = content;
             lblStatusForecast.Text = $"✅ Hoàn tất lúc {DateTime.Now:HH:mm:ss}";
@@ -292,6 +296,7 @@ public class AiCopilotView : UserControl
         {
             _cts?.Cancel();
             _cts = new CancellationTokenSource();
+            await EnsureAuthHeaderAsync();
 
             var body = JsonSerializer.Serialize(new
             {
@@ -305,6 +310,8 @@ public class AiCopilotView : UserControl
                 _cts.Token);
 
             var json = await response.Content.ReadAsStringAsync(_cts.Token);
+            if (!response.IsSuccessStatusCode)
+                throw new HttpRequestException(ExtractApiError(json, response.StatusCode));
             var content = ExtractAiContent(json);
             rtbRevenue.Text = content;
             lblStatusRevenue.Text = $"✅ Hoàn tất lúc {DateTime.Now:HH:mm:ss}";
@@ -330,6 +337,7 @@ public class AiCopilotView : UserControl
         {
             _cts?.Cancel();
             _cts = new CancellationTokenSource();
+            await EnsureAuthHeaderAsync();
 
             var body = JsonSerializer.Serialize(new
             {
@@ -343,6 +351,8 @@ public class AiCopilotView : UserControl
                 _cts.Token);
 
             var json = await response.Content.ReadAsStringAsync(_cts.Token);
+            if (!response.IsSuccessStatusCode)
+                throw new HttpRequestException(ExtractApiError(json, response.StatusCode));
             var content = ExtractAiContent(json);
             rtbProducts.Text = content;
             lblStatusProducts.Text = $"✅ Hoàn tất lúc {DateTime.Now:HH:mm:ss}";
@@ -358,6 +368,30 @@ public class AiCopilotView : UserControl
         }
     }
 
+    private Task EnsureAuthHeaderAsync()
+    {
+        if (string.IsNullOrWhiteSpace(CurrentSession.Token))
+            throw new InvalidOperationException("Phiên đăng nhập chưa có token. Hãy đăng xuất rồi đăng nhập lại bằng tài khoản Admin hoặc Manager.");
+
+        _httpClient.DefaultRequestHeaders.Authorization =
+            new AuthenticationHeaderValue("Bearer", CurrentSession.Token);
+        return Task.CompletedTask;
+    }
+
+    private static string ExtractApiError(string json, System.Net.HttpStatusCode statusCode)
+    {
+        try
+        {
+            using var doc = JsonDocument.Parse(json);
+            if (doc.RootElement.TryGetProperty("message", out var message) && message.ValueKind == JsonValueKind.String)
+                return $"API trả {(int)statusCode}: {message.GetString()}";
+            if (doc.RootElement.TryGetProperty("title", out var title) && title.ValueKind == JsonValueKind.String)
+                return $"API trả {(int)statusCode}: {title.GetString()}";
+        }
+        catch { }
+        return $"API trả {(int)statusCode}: {json}";
+    }
+
     private static string ExtractAiContent(string json)
     {
         try
@@ -368,6 +402,8 @@ public class AiCopilotView : UserControl
                 if (data.TryGetProperty("content", out var content))
                     return content.GetString() ?? json;
             }
+            if (doc.RootElement.TryGetProperty("message", out var message) && message.ValueKind == JsonValueKind.String)
+                return message.GetString() ?? json;
             return json;
         }
         catch

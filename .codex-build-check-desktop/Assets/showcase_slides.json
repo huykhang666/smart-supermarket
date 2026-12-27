@@ -1,0 +1,90 @@
+[
+  {
+    "subtitle": "Theo dõi hàng hóa và tồn kho từng mặt hàng.",
+    "title": "Đồ uống đa dạng",
+    "items": [
+      {
+        "label": "Coca-Cola",
+        "file": "ProductImages/580c524e06d4ec21d091affe76bd384b.dat"
+      },
+      {
+        "label": "Trà xanh",
+        "file": "ProductImages/ddbbfe919e28cf447d17d5f89f9ba3eb.dat"
+      },
+      {
+        "label": "Nước khoáng",
+        "file": "ProductImages/db4cf79fef99f513fc30f7e46d8b95e3.dat"
+      },
+      {
+        "label": "Nước cam",
+        "file": "ProductImages/6289e20ec8a536a9fc0dffae1204dcb0.dat"
+      }
+    ]
+  },
+  {
+    "subtitle": "Quản lý danh mục, giá bán và hạn sử dụng.",
+    "title": "Sữa và chế phẩm",
+    "items": [
+      {
+        "label": "Sữa Vinamilk",
+        "file": "ProductImages/d52cef07b1d2cb187d223194d73fc4fb.dat"
+      },
+      {
+        "label": "TH True Milk",
+        "file": "ProductImages/3478a4429575e7c541f26da3f656e917.dat"
+      },
+      {
+        "label": "Sữa chua",
+        "file": "ProductImages/b488ff3588b4b6de20b36556c3ba38bb.dat"
+      },
+      {
+        "label": "Phô mai",
+        "file": "ProductImages/b274c1160bc3136c2c906184d3116455.dat"
+      }
+    ]
+  },
+  {
+    "subtitle": "Tra cứu nhanh sản phẩm tại quầy bán hàng.",
+    "title": "Bánh kẹo & ăn vặt",
+    "items": [
+      {
+        "label": "Bánh Cosy",
+        "file": "ProductImages/e623d4bdba173d5d41b37a040afb62c6.dat"
+      },
+      {
+        "label": "Chocopie",
+        "file": "ProductImages/3d4828ede75a9ea867507c3e96730df0.dat"
+      },
+      {
+        "label": "Bánh Danisa",
+        "file": "ProductImages/27226e21816c9e5572cf8fcebd5a1bf8.dat"
+      },
+      {
+        "label": "Snack khoai tây",
+        "file": "ProductImages/70602831e6889f0fe128a4d8c828fe82.dat"
+      }
+    ]
+  },
+  {
+    "subtitle": "Kiểm kê và theo dõi hàng hóa theo lô.",
+    "title": "Rau củ quả tươi",
+    "items": [
+      {
+        "label": "Cà chua",
+        "file": "ProductImages/f9705b78c2adbdc9487fa36e4de28c8e.dat"
+      },
+      {
+        "label": "Xà lách",
+        "file": "ProductImages/a91e8a0766fca93999213af0c948a56b.dat"
+      },
+      {
+        "label": "Cà rốt",
+        "file": "ProductImages/a0ea89ad07173ed5cc1977570b23a905.dat"
+      },
+      {
+        "label": "Khoai tây",
+        "file": "ProductImages/e38cec10ef7854a3f3d01ce859c06bfb.dat"
+      }
+    ]
+  }
+]

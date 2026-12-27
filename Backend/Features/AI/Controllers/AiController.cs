@@ -49,7 +49,7 @@ public class AiController : ControllerBase
     /// <summary>
     /// Tiếp nhận hội thoại tự nhiên từ khách hàng và điều phối xử lý qua AgentOrchestrator.
     /// </summary>
-    [NonAction]
+    [HttpPost("chat")]
     [AllowAnonymous]
     [ProducesResponseType(typeof(ApiResult<AiChatResponseDto>), 200)]
     [ProducesResponseType(typeof(ApiResult), 400)]
@@ -77,7 +77,7 @@ public class AiController : ControllerBase
     /// <summary>
     /// Lập rổ hàng thực phẩm & bách hóa siêu thị theo ngân sách và số người dùng.
     /// </summary>
-    [NonAction]
+    [HttpPost("meal-plan")]
     [AllowAnonymous]
     [ProducesResponseType(typeof(ApiResult<MealPlanChatResponse>), 200)]
     [ProducesResponseType(typeof(ApiResult), 400)]
@@ -112,7 +112,7 @@ public class AiController : ControllerBase
     /// <summary>
     /// Nạp nhanh 1-Click toàn bộ sản phẩm trong combo/rổ hàng vào giỏ hàng của phiên làm việc.
     /// </summary>
-    [NonAction]
+    [HttpPost("cart/inject")]
     [AllowAnonymous]
     [ProducesResponseType(typeof(ApiResult<object>), 200)]
     [ProducesResponseType(typeof(ApiResult), 400)]
@@ -153,7 +153,7 @@ public class AiController : ControllerBase
     /// <summary>
     /// Thực thi trực tiếp một tác nhân AI chuyên biệt (ShoppingAgent, InventoryAgent, PromotionAgent, RecipeAgent, BudgetAgent, CartAgent).
     /// </summary>
-    [NonAction]
+    [HttpPost("agents/execute")]
     [AllowAnonymous]
     [ProducesResponseType(typeof(ApiResult<AgentResultDto>), 200)]
     [ProducesResponseType(typeof(ApiResult), 400)]
@@ -200,8 +200,16 @@ public class AiController : ControllerBase
         [FromBody] AiImportForecastRequest request,
         CancellationToken cancellationToken = default)
     {
-        var result = await _legacyAiService.GenerateImportForecastAsync(request, cancellationToken);
-        return Ok(ApiResult<AiResponse>.Success(result, "AI dự báo nhập hàng thành công"));
+        try
+        {
+            var result = await _legacyAiService.GenerateImportForecastAsync(request, cancellationToken);
+            return Ok(ApiResult<AiResponse>.Success(result, "AI dự báo nhập hàng thành công"));
+        }
+        catch (InvalidOperationException ex)
+        {
+            _logger.LogWarning(ex, "AI import forecast provider failed");
+            return StatusCode(503, ApiResult<AiResponse>.Failure(ex.Message));
+        }
     }
 
     /// <summary>
@@ -213,8 +221,16 @@ public class AiController : ControllerBase
         [FromBody] AiRevenueReportRequest request,
         CancellationToken cancellationToken = default)
     {
-        var result = await _legacyAiService.GenerateRevenueReportAsync(request, cancellationToken);
-        return Ok(ApiResult<AiResponse>.Success(result, "AI tạo báo cáo doanh thu thành công"));
+        try
+        {
+            var result = await _legacyAiService.GenerateRevenueReportAsync(request, cancellationToken);
+            return Ok(ApiResult<AiResponse>.Success(result, "AI tạo báo cáo doanh thu thành công"));
+        }
+        catch (InvalidOperationException ex)
+        {
+            _logger.LogWarning(ex, "AI revenue report provider failed");
+            return StatusCode(503, ApiResult<AiResponse>.Failure(ex.Message));
+        }
     }
 
     /// <summary>
@@ -226,8 +242,16 @@ public class AiController : ControllerBase
         [FromBody] AiProductAnalysisRequest request,
         CancellationToken cancellationToken = default)
     {
-        var result = await _legacyAiService.GenerateProductAnalysisAsync(request, cancellationToken);
-        return Ok(ApiResult<AiResponse>.Success(result, "AI phân tích sản phẩm thành công"));
+        try
+        {
+            var result = await _legacyAiService.GenerateProductAnalysisAsync(request, cancellationToken);
+            return Ok(ApiResult<AiResponse>.Success(result, "AI phân tích sản phẩm thành công"));
+        }
+        catch (InvalidOperationException ex)
+        {
+            _logger.LogWarning(ex, "AI product analysis provider failed");
+            return StatusCode(503, ApiResult<AiResponse>.Failure(ex.Message));
+        }
     }
 
     /// <summary>
@@ -237,8 +261,16 @@ public class AiController : ControllerBase
     [Authorize(Roles = "Admin,Manager")]
     public async Task<ActionResult<ApiResult<AiResponse>>> ExpiryMarkdown(CancellationToken cancellationToken = default)
     {
-        var result = await _legacyAiService.GenerateExpiryMarkdownAsync(cancellationToken);
-        return Ok(ApiResult<AiResponse>.Success(result, "AI đề xuất giảm giá hàng cận date thành công"));
+        try
+        {
+            var result = await _legacyAiService.GenerateExpiryMarkdownAsync(cancellationToken);
+            return Ok(ApiResult<AiResponse>.Success(result, "AI đề xuất giảm giá hàng cận date thành công"));
+        }
+        catch (InvalidOperationException ex)
+        {
+            _logger.LogWarning(ex, "AI expiry markdown provider failed");
+            return StatusCode(503, ApiResult<AiResponse>.Failure(ex.Message));
+        }
     }
 
     private static string GetSafeErrorMessage(Exception ex, string fallbackMessage)

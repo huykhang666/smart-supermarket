@@ -37,6 +37,9 @@ public class ImportReceiptService : IImportReceiptService
 
     public async Task<ImportReceipt> CreateImportReceiptAsync(int supplierId, int branchId, string? note, int userId)
     {
+        if (supplierId <= 0) throw new InvalidOperationException("Nhà cung cấp không hợp lệ.");
+        if (branchId <= 0) throw new InvalidOperationException("Chi nhánh không hợp lệ.");
+
         int todayCount = await _receiptRepository.CountTodayAsync();
         string receiptCode = $"IMP-{DateTime.UtcNow:yyyyMMdd}-{(todayCount + 1):D4}";
 
@@ -60,6 +63,10 @@ public class ImportReceiptService : IImportReceiptService
 
     public async Task<ImportDetail> AddImportDetailAsync(int importReceiptId, int productId, int quantity, decimal costPrice, DateOnly? expiryDate, int userId)
     {
+        if (productId <= 0) throw new InvalidOperationException("Sản phẩm không hợp lệ.");
+        if (quantity <= 0) throw new InvalidOperationException("Số lượng nhập phải lớn hơn 0.");
+        if (costPrice < 0) throw new InvalidOperationException("Giá nhập không được âm.");
+
         var receipt = await _receiptRepository.GetByIdWithDetailsAsync(importReceiptId) 
             ?? throw new KeyNotFoundException("Không tìm thấy phiếu nhập.");
 

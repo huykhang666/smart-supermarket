@@ -36,6 +36,13 @@ public class PaymentService : IPaymentService
         if (paidTotal >= order.FinalAmount)
             throw new InvalidOperationException("Đơn hàng này đã được thanh toán đầy đủ");
 
+        decimal remainingAmount = order.FinalAmount - paidTotal;
+        if (request.Amount > remainingAmount)
+            throw new InvalidOperationException($"Số tiền thanh toán vượt số tiền còn nợ ({remainingAmount:N0}đ).");
+
+        if (request.PaymentMethod == PaymentMethod.QRCode && request.Amount != remainingAmount)
+            throw new InvalidOperationException("Thanh toán QR phải bằng đúng số tiền còn nợ của đơn hàng.");
+
         string appTransId = $"{DateTime.UtcNow:yyMMdd}_{order.OrderId}_{Random.Shared.Next(1000, 9999)}";
 
         var transaction = new PaymentTransaction

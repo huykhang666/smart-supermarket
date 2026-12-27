@@ -38,7 +38,8 @@ public class GeminiService : ILlmClient
         bool requireJson = false,
         CancellationToken cancellationToken = default)
     {
-        if (!string.IsNullOrWhiteSpace(_apiKey) && _apiKey.StartsWith("AIzaSy"))
+        string? geminiError = null;
+        if (!string.IsNullOrWhiteSpace(_apiKey))
         {
             try
             {
@@ -47,13 +48,20 @@ public class GeminiService : ILlmClient
                 {
                     return geminiResult;
                 }
+                geminiError = geminiResult;
             }
-            catch
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
             {
+                throw;
+            }
+            catch (Exception ex)
+            {
+                geminiError = ex.Message;
             }
         }
 
-        var groqKey = _configuration["Groq:ApiKey"];
+        var groqKey = Environment.GetEnvironmentVariable("GROQ_API_KEY") ?? _configuration["Groq:ApiKey"];
+        string? groqError = null;
         if (!string.IsNullOrWhiteSpace(groqKey))
         {
             try
@@ -63,18 +71,42 @@ public class GeminiService : ILlmClient
                 {
                     return groqResult;
                 }
+                groqError = groqResult;
             }
-            catch
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
             {
+                throw;
+            }
+            catch (Exception ex)
+            {
+                groqError = ex.Message;
             }
         }
 
-        if (string.IsNullOrWhiteSpace(_apiKey))
+        if (string.IsNullOrWhiteSpace(_apiKey) && string.IsNullOrWhiteSpace(groqKey))
         {
-            return "[Gemini API chưa được cấu hình. Vui lòng thêm Gemini:ApiKey vào appsettings.json]";
+            throw new InvalidOperationException("Chưa cấu hình nhà cung cấp AI. Hãy đặt Gemini:ApiKey hoặc Groq:ApiKey trong Backend/appsettings.json.");
         }
 
-        return await CallGeminiAsync(prompt, systemInstruction, requireJson, cancellationToken);
+        if (!string.IsNullOrWhiteSpace(geminiError))
+            throw new InvalidOperationException(ExplainProviderError("Gemini", geminiError, groqError));
+        if (!string.IsNullOrWhiteSpace(groqError))
+            throw new InvalidOperationException(ExplainProviderError("Groq", groqError, null));
+
+        throw new InvalidOperationException("Nhà cung cấp AI đã cấu hình nhưng không trả nội dung. Kiểm tra API key và model trong log backend.");
+    }
+
+    private static string ExplainProviderError(string provider, string rawError, string? fallbackError)
+    {
+        if (provider == "Gemini" && rawError.Contains("free tier is not available for this project", StringComparison.OrdinalIgnoreCase))
+            return "Gemini từ chối yêu cầu (403): project của API key chưa được cấp Gemini API free tier. Bật billing hoặc chọn/tạo project được Gemini API hỗ trợ trong Google AI Studio, rồi tạo key mới."
+                + (string.IsNullOrWhiteSpace(fallbackError) ? string.Empty : " Groq fallback cũng lỗi.");
+
+        if (provider == "Gemini" && rawError.Contains("API key not valid", StringComparison.OrdinalIgnoreCase))
+            return "Gemini từ chối API key. Kiểm tra key trong Google AI Studio và cập nhật GEMINI_API_KEY hoặc Gemini:ApiKey.";
+
+        string message = rawError.Length > 1200 ? rawError[..1200] : rawError;
+        return $"{provider} không xử lý được yêu cầu: {message}";
     }
 
     private async Task<string> CallGeminiAsync(
