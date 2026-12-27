@@ -35,6 +35,7 @@ public class AddProductForm : Form
     private TextBox txtImageUrl = null!;
     private Button btnBrowseImage = null!;
     private PictureBox picPreview = null!;
+    private Label lblImageStatus = null!;
     private ComboBox cboStatus = null!;
 
     private Button btnSave = null!;
@@ -469,8 +470,17 @@ public class AddProductForm : Form
             BorderStyle = BorderStyle.FixedSingle,
             BackColor = Color.White
         };
+        lblImageStatus = new Label
+        {
+            Location = new Point(550, curY + 65),
+            Size = new Size(150, 20),
+            Font = AppTheme.FontCaption,
+            ForeColor = AppTheme.TextSecondary,
+            AutoEllipsis = true,
+            Text = "Chưa chọn ảnh"
+        };
 
-        pnlContent.Controls.AddRange(new Control[] { lblImage, txtImageUrl, btnBrowseImage, picPreview });
+        pnlContent.Controls.AddRange(new Control[] { lblImage, txtImageUrl, btnBrowseImage, picPreview, lblImageStatus });
         curY += 45;
 
         // Status row
@@ -634,30 +644,73 @@ public class AddProductForm : Form
     private void UpdateImagePreview()
     {
         string path = txtImageUrl.Text.Trim();
-        if (System.IO.File.Exists(path))
+        if (string.IsNullOrWhiteSpace(path) || path == "/images/products/no-image.png")
         {
-            try
-            {
-                using var stream = new System.IO.FileStream(path, System.IO.FileMode.Open, System.IO.FileAccess.Read);
-                using var source = Image.FromStream(stream);
-                var preview = new Bitmap(source);
-                var oldImage = picPreview.Image;
-                picPreview.Image = preview;
-                oldImage?.Dispose();
-                return;
-            }
-            catch { }
+            ClearImagePreview();
+            lblImageStatus.Text = "Chưa chọn ảnh";
+            lblImageStatus.ForeColor = AppTheme.TextSecondary;
+            return;
         }
+
+        if (!System.IO.File.Exists(path))
+        {
+            ClearImagePreview();
+            lblImageStatus.Text = "Không tìm thấy tệp ảnh trên máy";
+            lblImageStatus.ForeColor = Color.Firebrick;
+            return;
+        }
+
+        try
+        {
+            var preview = LoadImagePreview(path);
+            var oldImage = picPreview.Image;
+            picPreview.Image = preview;
+            oldImage?.Dispose();
+            lblImageStatus.Text = "Ảnh đã sẵn sàng";
+            lblImageStatus.ForeColor = Color.DarkGreen;
+        }
+        catch (Exception ex) when (ex is System.IO.IOException || ex is UnauthorizedAccessException || ex is ArgumentException || ex is OutOfMemoryException)
+        {
+            ClearImagePreview();
+            lblImageStatus.Text = "Không đọc được ảnh. Dùng JPG, PNG, BMP hoặc WebP.";
+            lblImageStatus.ForeColor = Color.Firebrick;
+        }
+    }
+
+    private void ClearImagePreview()
+    {
         var previousImage = picPreview.Image;
         picPreview.Image = null;
         previousImage?.Dispose();
+    }
+
+    private static Bitmap LoadImagePreview(string path)
+    {
+        using var stream = new System.IO.FileStream(path, System.IO.FileMode.Open, System.IO.FileAccess.Read, System.IO.FileShare.ReadWrite | System.IO.FileShare.Delete);
+        if (!string.Equals(System.IO.Path.GetExtension(path), ".webp", StringComparison.OrdinalIgnoreCase))
+        {
+            using var source = Image.FromStream(stream, useEmbeddedColorManagement: false, validateImageData: true);
+            return new Bitmap(source);
+        }
+
+        var decoder = System.Windows.Media.Imaging.BitmapDecoder.Create(
+            stream,
+            System.Windows.Media.Imaging.BitmapCreateOptions.PreservePixelFormat,
+            System.Windows.Media.Imaging.BitmapCacheOption.OnLoad);
+        var encoder = new System.Windows.Media.Imaging.PngBitmapEncoder();
+        encoder.Frames.Add(decoder.Frames[0]);
+        using var pngStream = new System.IO.MemoryStream();
+        encoder.Save(pngStream);
+        pngStream.Position = 0;
+        using var webpPreview = Image.FromStream(pngStream, useEmbeddedColorManagement: false, validateImageData: true);
+        return new Bitmap(webpPreview);
     }
 
     private void BtnBrowseImage_Click(object? sender, EventArgs e)
     {
         using var ofd = new OpenFileDialog
         {
-            Filter = "Hình ảnh sản phẩm (*.jpg;*.jpeg;*.png;*.webp;*.bmp)|*.jpg;*.jpeg;*.png;*.webp;*.bmp|Tất cả tệp (*.*)|*.*",
+            Filter = "Hình ảnh hỗ trợ (*.jpg;*.jpeg;*.png;*.bmp;*.webp)|*.jpg;*.jpeg;*.png;*.bmp;*.webp|Tất cả tệp (*.*)|*.*",
             Title = "Chọn tệp hình ảnh sản phẩm từ máy tính"
         };
         if (ofd.ShowDialog(this) == DialogResult.OK)
@@ -717,27 +770,43 @@ public class AddProductForm : Form
             {
                 using var formContent = new MultipartFormDataContent();
                 using var fs = System.IO.File.OpenRead(_selectedImagePath);
-                using var streamContent = new StreamContent(fs);
-                streamContent.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue(GetImageContentType(_selectedImagePath));
-                formContent.Add(streamContent, "file", System.IO.Path.GetFileName(_selectedImagePath));
-
-                var uploadResp = await _httpClient.PostAsync($"{_apiBaseUrl}/api/v1/products/upload-image", formContent);
-                if (uploadResp.IsSuccessStatusCode)
+                Stream uploadStream = fs;
+                string uploadFileName = System.IO.Path.GetFileName(_selectedImagePath);
+                MemoryStream? convertedWebp = null;
+                if (string.Equals(System.IO.Path.GetExtension(_selectedImagePath), ".webp", StringComparison.OrdinalIgnoreCase))
                 {
-                    var upJson = await uploadResp.Content.ReadAsStringAsync();
-                    using var upDoc = JsonDocument.Parse(upJson);
-                    var upRoot = upDoc.RootElement;
-                    var upData = upRoot.TryGetProperty("data", out var d) ? d : upRoot;
-                    if (upData.TryGetProperty("imageUrl", out var iu))
-                    {
-                        finalImageUrl = iu.GetString() ?? finalImageUrl;
-                    }
+                    using var preview = LoadImagePreview(_selectedImagePath);
+                    convertedWebp = new MemoryStream();
+                    preview.Save(convertedWebp, System.Drawing.Imaging.ImageFormat.Png);
+                    convertedWebp.Position = 0;
+                    uploadStream = convertedWebp;
+                    uploadFileName = System.IO.Path.ChangeExtension(uploadFileName, ".png");
                 }
-                else
+
+                using (convertedWebp)
+                using (var streamContent = new StreamContent(uploadStream))
                 {
-                    var errorBody = await uploadResp.Content.ReadAsStringAsync();
-                    MessageBox.Show($"Không tải được ảnh lên máy chủ ({(int)uploadResp.StatusCode}).\n{errorBody}", "Lỗi ảnh", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                    return;
+                    streamContent.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue(GetImageContentType(uploadFileName));
+                    formContent.Add(streamContent, "file", uploadFileName);
+
+                    var uploadResp = await _httpClient.PostAsync($"{_apiBaseUrl}/api/v1/products/upload-image", formContent);
+                    if (uploadResp.IsSuccessStatusCode)
+                    {
+                        var upJson = await uploadResp.Content.ReadAsStringAsync();
+                        using var upDoc = JsonDocument.Parse(upJson);
+                        var upRoot = upDoc.RootElement;
+                        var upData = upRoot.TryGetProperty("data", out var d) ? d : upRoot;
+                        if (upData.TryGetProperty("imageUrl", out var iu))
+                        {
+                            finalImageUrl = iu.GetString() ?? finalImageUrl;
+                        }
+                    }
+                    else
+                    {
+                        var errorBody = await uploadResp.Content.ReadAsStringAsync();
+                        MessageBox.Show($"Không tải được ảnh lên máy chủ ({(int)uploadResp.StatusCode}).\n{errorBody}", "Lỗi ảnh", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        return;
+                    }
                 }
             }
             catch (Exception ex)
