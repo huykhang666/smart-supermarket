@@ -507,7 +507,7 @@ public class AddProductForm : Form
         // Action Buttons: Save & Cancel
         btnSave = new Button
         {
-            Text = "💾 Lưu Sản Phẩm & Cấu Hình Giá",
+            Text = "Lưu sản phẩm và giá",
             Location = new Point(180, curY),
             Size = new Size(280, 36)
         };
@@ -517,7 +517,7 @@ public class AddProductForm : Form
 
         btnCancel = new Button
         {
-            Text = "❌ Hủy Bỏ",
+            Text = "Hủy bỏ",
             Location = new Point(475, curY),
             Size = new Size(168, 36)
         };
@@ -834,10 +834,20 @@ public class AddProductForm : Form
 
         try
         {
-            var response = await _httpClient.PostAsJsonAsync($"{_apiBaseUrl}/api/products", request);
+            using var response = await _httpClient.PostAsJsonAsync($"{_apiBaseUrl}/api/products", request);
+            int productId;
 
             if (response.IsSuccessStatusCode)
             {
+                using var result = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+                if (!result.RootElement.TryGetProperty("data", out var data) ||
+                    data.ValueKind != JsonValueKind.Object ||
+                    !data.TryGetProperty("productId", out var id) || id.ValueKind != JsonValueKind.Number ||
+                    !id.TryGetInt32(out productId) || productId <= 0)
+                {
+                    MessageBox.Show("Máy chủ đã nhận sản phẩm nhưng chưa trả về ID hợp lệ. Hãy đóng cửa sổ và quét lại mã vạch.", "Kiểm tra sản phẩm");
+                    return;
+                }
                 SystemSounds.Asterisk.Play();
                 MessageBox.Show($"✅ Đã tạo mới sản phẩm '{name}' (Mã vạch: {barcode}) thành công trên CSDL hệ thống!", "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
@@ -850,7 +860,7 @@ public class AddProductForm : Form
 
             CreatedProduct = new ProductDto
             {
-                ProductId = new Random().Next(100, 999),
+                ProductId = productId,
                 ProductName = name,
                 Barcode = barcode,
                 Price = numPrice.Value,

@@ -169,7 +169,7 @@ public class AddSupplierForm : Form
         // Buttons
         btnSave = new Button
         {
-            Text = "💾 Lưu Nhà Cung Cấp",
+            Text = "Lưu nhà cung cấp",
             Location = new Point(160, curY),
             Size = new Size(185, 36)
         };

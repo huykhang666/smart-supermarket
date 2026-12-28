@@ -131,9 +131,18 @@ public static class AppTheme
         };
     }
 
+    // Use only in containers that can reflow when the caption changes.
+    public static void FitToolbarButton(Button button)
+    {
+        button.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+        button.MinimumSize = new Size(0, Math.Max(40, button.Font.Height + 14));
+        button.Padding = new Padding(12, 0, 12, 0);
+        button.AutoSize = true;
+    }
+
     public static void ApplyPrimaryButton(Button btn, int radius = 6)
     {
-        btn.Font = FontBodyBold;
+        btn.Font = FontCaptionBold;
         btn.ForeColor = Color.White;
         btn.BackColor = Primary;
         btn.FlatStyle = FlatStyle.Flat;
@@ -141,8 +150,10 @@ public static class AppTheme
         btn.FlatAppearance.MouseDownBackColor = PrimaryPressed;
         btn.FlatAppearance.MouseOverBackColor = PrimaryHover;
         btn.Cursor = Cursors.Hand;
-        btn.Padding = new Padding(12, 4, 12, 4);
         btn.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+        btn.Padding = new Padding(6, 0, 6, 0);
+        btn.TextAlign = ContentAlignment.MiddleCenter;
+        btn.UseMnemonic = false;
         if (btn.Height < 34) btn.Height = 34;
 
         btn.MouseEnter += (s, e) =>
@@ -161,7 +172,7 @@ public static class AppTheme
 
     public static void ApplySuccessButton(Button btn, int radius = 6)
     {
-        btn.Font = FontBodyBold;
+        btn.Font = FontCaptionBold;
         btn.ForeColor = Color.White;
         btn.BackColor = Success;
         btn.FlatStyle = FlatStyle.Flat;
@@ -169,6 +180,9 @@ public static class AppTheme
         btn.FlatAppearance.MouseDownBackColor = Color.FromArgb(0x0E, 0x68, 0x0E);
         btn.FlatAppearance.MouseOverBackColor = Color.FromArgb(0x13, 0x8C, 0x13);
         btn.Cursor = Cursors.Hand;
+        btn.Padding = new Padding(6, 0, 6, 0);
+        btn.TextAlign = ContentAlignment.MiddleCenter;
+        btn.UseMnemonic = false;
         if (btn.Height < 34) btn.Height = 34;
 
         btn.MouseEnter += (s, e) =>
@@ -199,7 +213,7 @@ public static class AppTheme
 
     public static void ApplyOutlineButton(Button btn, int radius = 6)
     {
-        btn.Font = FontBodyBold;
+        btn.Font = FontCaptionBold;
         btn.ForeColor = TextPrimary;
         btn.BackColor = SurfaceWhite;
         btn.FlatStyle = FlatStyle.Flat;
@@ -208,8 +222,10 @@ public static class AppTheme
         btn.FlatAppearance.MouseDownBackColor = Color.FromArgb(0xD4, 0xEB, 0xFA);
         btn.FlatAppearance.MouseOverBackColor = PrimarySubtle;
         btn.Cursor = Cursors.Hand;
-        btn.Padding = new Padding(12, 4, 12, 4);
         btn.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+        btn.Padding = new Padding(6, 0, 6, 0);
+        btn.TextAlign = ContentAlignment.MiddleCenter;
+        btn.UseMnemonic = false;
         if (btn.Height < 34) btn.Height = 34;
 
         btn.MouseEnter += (s, e) =>
@@ -251,7 +267,7 @@ public static class AppTheme
 
     public static void ApplyDangerButton(Button btn, int radius = 6)
     {
-        btn.Font = FontBodyBold;
+        btn.Font = FontCaptionBold;
         btn.ForeColor = Color.White;
         btn.BackColor = Danger;
         btn.FlatStyle = FlatStyle.Flat;
@@ -259,8 +275,10 @@ public static class AppTheme
         btn.FlatAppearance.MouseDownBackColor = Color.FromArgb(0x8B, 0x1F, 0x14);
         btn.FlatAppearance.MouseOverBackColor = Color.FromArgb(0xA4, 0x26, 0x1C);
         btn.Cursor = Cursors.Hand;
-        btn.Padding = new Padding(12, 4, 12, 4);
         btn.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+        btn.Padding = new Padding(6, 0, 6, 0);
+        btn.TextAlign = ContentAlignment.MiddleCenter;
+        btn.UseMnemonic = false;
         if (btn.Height < 34) btn.Height = 34;
 
         btn.MouseEnter += (s, e) =>
@@ -301,7 +319,7 @@ public static class AppTheme
         {
             btn.Tag = "loading";
             btn.Text = $"⏳ {loadingText}";
-            btn.Font = FontBodyBold;
+            btn.Font = FontCaptionBold;
             btn.BackColor = Color.White;
             btn.ForeColor = TextPrimary; // Chữ đen đậm nét #242424
             btn.FlatAppearance.BorderSize = 1;
@@ -352,7 +370,7 @@ public static class AppTheme
         {
             btn.Tag = "loading";
             btn.Text = $"⏳ {loadingText}";
-            btn.Font = FontBodyBold;
+            btn.Font = FontCaptionBold;
             btn.BackColor = Color.White;
             btn.ForeColor = TextPrimary; // Chữ đen đậm nét #242424
             btn.FlatAppearance.BorderSize = 1;
@@ -382,7 +400,7 @@ public static class AppTheme
 
     public static void ApplyGhostButton(Button btn)
     {
-        btn.Font = FontBodyBold;
+        btn.Font = FontCaptionBold;
         btn.ForeColor = Primary;
         btn.BackColor = Color.Transparent;
         btn.FlatStyle = FlatStyle.Flat;

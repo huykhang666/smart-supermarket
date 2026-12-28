@@ -101,7 +101,7 @@ public class StaffShiftView : UserControl
 
         btnRefreshData = new Button
         {
-            Text = "🔄 Làm Mới Số Liệu",
+            Text = "Làm mới",
             Size = new Size(160, 34),
             Location = new Point(this.Width - 190, 10),
             Anchor = AnchorStyles.Top | AnchorStyles.Right,
@@ -112,7 +112,7 @@ public class StaffShiftView : UserControl
 
         btnMyHistory = new Button
         {
-            Text = "Lịch sử ca của tôi",
+            Text = "Lịch sử ca",
             Size = new Size(160, 34),
             Location = new Point(this.Width - 360, 10),
             Anchor = AnchorStyles.Top | AnchorStyles.Right,
@@ -346,14 +346,14 @@ public class StaffShiftView : UserControl
         var pnlButtons = new FlowLayoutPanel
         {
             Location = new Point(16, 310),
-            Size = new Size(pnlLeftCard.Width - 32, 90),
+            Size = new Size(pnlLeftCard.Width - 32, 140),
             Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right,
             BackColor = Color.Transparent
         };
 
         btnOpenShift = new Button
         {
-            Text = "🔓 Mở Ca Trực Mới",
+            Text = "Mở ca trực",
             Size = new Size(180, 38),
             Margin = new Padding(0, 0, 10, 8),
             Cursor = Cursors.Hand
@@ -363,7 +363,7 @@ public class StaffShiftView : UserControl
 
         btnCloseShift = new Button
         {
-            Text = "🔒 Chốt & Đóng Ca",
+            Text = "Chốt ca",
             Size = new Size(180, 38),
             Margin = new Padding(0, 0, 10, 8),
             Cursor = Cursors.Hand
@@ -373,7 +373,7 @@ public class StaffShiftView : UserControl
 
         btnPrintReport = new Button
         {
-            Text = "🖨️ In Báo Cáo Bàn Giao Ca (Z-Report)",
+            Text = "In báo cáo bàn giao ca",
             Size = new Size(370, 38),
             Margin = new Padding(0),
             Cursor = Cursors.Hand

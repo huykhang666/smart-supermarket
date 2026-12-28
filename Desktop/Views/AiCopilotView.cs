@@ -131,8 +131,9 @@ public class AiCopilotView : UserControl
         numForecastDays = new NumericUpDown { Size = new Size(70, 28), Minimum = 7, Maximum = 90, Value = 30, Font = AppTheme.FontBody, Margin = new Padding(0, 2, 6, 4) };
         var lblDaysUnit = new Label { Text = "ngày gần nhất", Font = AppTheme.FontBody, ForeColor = AppTheme.TextSecondary, AutoSize = true, Margin = new Padding(0, 6, 12, 0) };
 
-        btnForecast = new Button { Text = "🤖 Chạy AI Dự Báo Nhập Hàng", Size = new Size(220, 32), Margin = new Padding(0, 0, 12, 4) };
+        btnForecast = new Button { Text = "🤖 Dự báo nhập hàng", Size = new Size(220, 32), Margin = new Padding(0, 0, 12, 4) };
         AppTheme.ApplyPrimaryButton(btnForecast);
+        AppTheme.FitToolbarButton(btnForecast);
         btnForecast.Click += async (s, e) => await RunForecastAsync();
         btnExportForecast = CreatePdfButton(() => ExportAiPdf("Dự báo nhập hàng", dgvForecast, rtbForecast));
 
@@ -162,6 +163,7 @@ public class AiCopilotView : UserControl
     {
         var button = new Button { Text = "📄 Xuất PDF", Size = new Size(125, 32), Margin = new Padding(0, 0, 10, 4), Enabled = false };
         AppTheme.ApplySecondaryButton(button);
+        AppTheme.FitToolbarButton(button);
         button.Click += (s, e) => export();
         return button;
     }
@@ -371,6 +373,7 @@ public class AiCopilotView : UserControl
 
         btnRevenue = new Button { Text = "🤖 Tạo Báo Cáo AI", Size = new Size(180, 32), Margin = new Padding(0, 0, 12, 4) };
         AppTheme.ApplyPrimaryButton(btnRevenue);
+        AppTheme.FitToolbarButton(btnRevenue);
         btnRevenue.Click += async (s, e) => await RunRevenueReportAsync();
         btnExportRevenue = CreatePdfButton(() => ExportAiPdf("Báo cáo doanh thu", dgvRevenue, rtbRevenue));
 
@@ -414,6 +417,7 @@ public class AiCopilotView : UserControl
 
         btnProducts = new Button { Text = "🤖 Phân Tích AI", Size = new Size(165, 32), Margin = new Padding(0, 0, 12, 4) };
         AppTheme.ApplyPrimaryButton(btnProducts);
+        AppTheme.FitToolbarButton(btnProducts);
         btnProducts.Click += async (s, e) => await RunProductAnalysisAsync();
         btnExportProducts = CreatePdfButton(() => ExportAiPdf("Phân tích sản phẩm", dgvProducts, rtbProducts));
 

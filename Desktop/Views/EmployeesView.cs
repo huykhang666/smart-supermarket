@@ -45,11 +45,12 @@ public class EmployeesView : UserControl
 
         var lblTitle = new Label
         {
-            Text = "Nhân Viên, Ca Trực & Giám Sát Trạm POS Realtime",
+            Text = "Nhân viên và ca trực",
             Font = AppTheme.FontH1,
             ForeColor = AppTheme.TextPrimary,
-            Location = new Point(0, 6),
-            AutoSize = true
+            Dock = DockStyle.Fill,
+            AutoEllipsis = true,
+            TextAlign = ContentAlignment.MiddleLeft
         };
 
         var pnlHeaderRight = new FlowLayoutPanel
@@ -73,7 +74,8 @@ public class EmployeesView : UserControl
 
         var btnAddEmployee = new Button
         {
-            Text = "➕ Cấp tài khoản NV",
+            Text = "＋ Cấp tài khoản",
+            Margin = Padding.Empty,
             Size = new Size(190, 38),
             Cursor = Cursors.Hand
         };
@@ -88,7 +90,7 @@ public class EmployeesView : UserControl
 
         btnRefresh = new Button
         {
-            Text = "🔄 Làm Mới",
+            Text = "Làm mới",
             Size = new Size(110, 38),
             Cursor = Cursors.Hand,
             Margin = new Padding(0, 0, 10, 0)
@@ -96,11 +98,28 @@ public class EmployeesView : UserControl
         AppTheme.ApplySecondaryButton(btnRefresh);
         btnRefresh.Click += async (s, e) => await LoadSampleData();
 
+        AppTheme.FitToolbarButton(btnAddEmployee);
+        AppTheme.FitToolbarButton(btnRefresh);
         pnlHeaderRight.Controls.Add(btnAddEmployee);
         pnlHeaderRight.Controls.Add(btnRefresh);
         pnlHeaderRight.Controls.Add(lblLoadStatus);
 
         pnlHeader.Controls.Add(lblTitle);
+        void ArrangeHeader()
+        {
+            int actionWidth = btnAddEmployee.PreferredSize.Width + btnRefresh.PreferredSize.Width
+                + lblLoadStatus.PreferredSize.Width + btnRefresh.Margin.Horizontal + lblLoadStatus.Margin.Horizontal;
+            bool stacked = pnlHeader.Width < lblTitle.PreferredSize.Width + actionWidth + 24;
+            pnlHeaderRight.Dock = stacked ? DockStyle.Bottom : DockStyle.Right;
+            pnlHeaderRight.WrapContents = stacked;
+            int barHeight = pnlHeaderRight.GetPreferredSize(new Size(pnlHeader.Width, 0)).Height;
+            pnlHeader.Height = stacked ? barHeight + lblTitle.Font.Height + 12 : Math.Max(64, barHeight);
+        }
+        pnlHeader.ClientSizeChanged += (_, _) =>
+        {
+            if (pnlHeader.Width > 0) ArrangeHeader();
+        };
+        lblLoadStatus.TextChanged += (_, _) => ArrangeHeader();
         pnlHeader.Controls.Add(pnlHeaderRight);
 
         // TabControl
@@ -110,10 +129,10 @@ public class EmployeesView : UserControl
             Font = AppTheme.FontBodyBold
         };
 
-        tabLiveWorkstations = new TabPage("🖥️ Giám Sát Trạm POS & Nhân Viên Trực Tuyến");
-        tabEmployees = new TabPage("📋 Danh Sách Nhân Viên");
-        tabShifts = new TabPage("⏰ Quản Lý Ca Trực (Shift)");
-        tabAttendance = new TabPage("⏱️ Bảng Chấm Công (Attendance)");
+        tabLiveWorkstations = new TabPage("🖥️ Giám sát POS");
+        tabEmployees = new TabPage("📋 Danh sách nhân viên");
+        tabShifts = new TabPage("⏰ Quản lý ca trực");
+        tabAttendance = new TabPage("⏱️ Bảng chấm công");
 
         // Grid 1: Live Workstations
         dgvLiveWorkstations = CreateStyledGrid();
@@ -137,7 +156,7 @@ public class EmployeesView : UserControl
         dgvEmployees.Columns.Add("Shift", "Ca Trực Phân Công");
         dgvEmployees.Columns.Add("Department", "Phòng Ban");
         dgvEmployees.Columns.Add("Status", "Trạng Thái");
-        AddGridWithEmptyState(tabEmployees, dgvEmployees, "Chưa có nhân viên. Bấm ‘Cấp tài khoản NV’ để thêm.");
+        AddGridWithEmptyState(tabEmployees, dgvEmployees, "Chưa có nhân viên. Bấm ‘Cấp tài khoản’ để thêm.");
 
         // Grid 3: Shifts
         dgvShifts = CreateStyledGrid();
@@ -174,6 +193,10 @@ public class EmployeesView : UserControl
     {
         var grid = new DataGridView();
         AppTheme.ApplyGridStyle(grid);
+        grid.ColumnHeadersDefaultCellStyle.WrapMode = DataGridViewTriState.True;
+        grid.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+        grid.DefaultCellStyle.WrapMode = DataGridViewTriState.True;
+        grid.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.DisplayedCellsExceptHeaders;
         return grid;
     }
 
@@ -314,7 +337,7 @@ public class EmployeesView : UserControl
                 }
             }
 
-            SetEmptyState(dgvEmployees, "Chưa có nhân viên. Bấm ‘Cấp tài khoản NV’ để thêm.");
+            SetEmptyState(dgvEmployees, "Chưa có nhân viên. Bấm ‘Cấp tài khoản’ để thêm.");
             SetEmptyState(dgvShifts, "Chưa có ca trực trong hệ thống.");
             SetEmptyState(dgvAttendance, "Chưa có bản ghi chấm công. Nhân viên cần check-in để tạo dữ liệu.");
             SetEmptyState(dgvLiveWorkstations, "Chưa có trạm POS hoặc nhân viên đang trực tuyến.");

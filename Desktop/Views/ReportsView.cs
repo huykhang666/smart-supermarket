@@ -116,13 +116,6 @@ public class ReportsView : UserControl
     private Task ExecuteWithButtonLoadingAsync(Button btn, string loadingText, Func<Task> action)
         => AppTheme.ExecuteWithLoadingAsync(btn, loadingText, action);
 
-    private static void FitReportButton(Button button)
-    {
-        button.AutoSize = true;
-        button.AutoSizeMode = AutoSizeMode.GrowAndShrink;
-        button.MinimumSize = new Size(0, 36);
-        button.Padding = new Padding(12, 3, 12, 3);
-    }
 
     private void ExecuteWithButtonLoading(Button btn, string loadingText, Action action)
         => AppTheme.ExecuteWithLoading(btn, loadingText, action);
@@ -218,10 +211,12 @@ public class ReportsView : UserControl
 
         btnFilterRev = new Button { Text = "🔄 Lọc Báo Cáo", Size = new Size(125, 32), Margin = new Padding(4, 3, 8, 4) };
         AppTheme.ApplyPrimaryButton(btnFilterRev);
+        AppTheme.FitToolbarButton(btnFilterRev);
         btnFilterRev.Click += async (s, e) => await ExecuteWithButtonLoadingAsync(btnFilterRev, "Đang tải...", () => LoadRevenueReportAsync());
 
         var btnQuick7 = new Button { Text = "7 Ngày Qua", Size = new Size(95, 32), Margin = new Padding(2, 3, 4, 4) };
         AppTheme.ApplySecondaryButton(btnQuick7);
+        AppTheme.FitToolbarButton(btnQuick7);
         btnQuick7.Click += async (s, e) => await ExecuteWithButtonLoadingAsync(btnQuick7, "Đang tải...", async () =>
         {
             dtpRevStart.Value = DateTime.Today.AddDays(-6);
@@ -231,6 +226,7 @@ public class ReportsView : UserControl
 
         var btnQuick30 = new Button { Text = "30 Ngày Qua", Size = new Size(100, 32), Margin = new Padding(2, 3, 8, 4) };
         AppTheme.ApplySecondaryButton(btnQuick30);
+        AppTheme.FitToolbarButton(btnQuick30);
         btnQuick30.Click += async (s, e) => await ExecuteWithButtonLoadingAsync(btnQuick30, "Đang tải...", async () =>
         {
             dtpRevStart.Value = DateTime.Today.AddDays(-29);
@@ -240,12 +236,8 @@ public class ReportsView : UserControl
 
         btnExportRevExcel = new Button { Text = "📥 Xuất Excel", Size = new Size(120, 32), Margin = new Padding(8, 3, 4, 4) };
         AppTheme.ApplySecondaryButton(btnExportRevExcel);
-        foreach (var button in new[] { btnFilterRev, btnQuick7, btnQuick30, btnExportRevExcel })
-        {
-            button.AutoSize = true;
-            button.AutoSizeMode = AutoSizeMode.GrowAndShrink;
-            button.MinimumSize = new Size(0, 36);
-        }
+        AppTheme.FitToolbarButton(btnExportRevExcel);
+
         btnExportRevExcel.Click += (s, e) => ExecuteWithButtonLoading(btnExportRevExcel, "Đang xuất...", () => ExcelExportService.ExportDataGridViewToExcel(dgvDailyTrends, "Báo Cáo Doanh Thu & Lợi Nhuận Gộp Theo Ngày", "BaoCao_DoanhThu_LoiNhuan"));
 
         pnlToolbar.Controls.Add(lblFrom);
@@ -285,7 +277,8 @@ public class ReportsView : UserControl
         {
             Dock = DockStyle.Fill,
             Orientation = Orientation.Horizontal,
-            SplitterDistance = 270,
+            Size = new Size(900, 500),
+            SplitterDistance = 280,
             SplitterWidth = 6,
             BackColor = Color.Transparent
         };
@@ -302,7 +295,9 @@ public class ReportsView : UserControl
         var pnlPaymentBreakdown = new FlowLayoutPanel
         {
             Dock = DockStyle.Right,
-            Width = 240,
+            Width = 300,
+            AutoScroll = true,
+            WrapContents = false,
             BackColor = Color.FromArgb(0xFA, 0xFC, 0xFF),
             Padding = new Padding(10),
             FlowDirection = FlowDirection.TopDown
@@ -345,7 +340,7 @@ public class ReportsView : UserControl
             Font = AppTheme.FontH2,
             ForeColor = AppTheme.TextPrimary,
             Dock = DockStyle.Top,
-            Height = 28
+            Height = AppTheme.FontH2.Height + 12
         };
 
         dgvDailyTrends = new DataGridView();
@@ -539,10 +534,12 @@ public class ReportsView : UserControl
 
         btnFilterTop = new Button { Text = "🔄 Xem Bảng Xếp Hạng", Size = new Size(190, 38), Margin = new Padding(4, 3, 8, 4) };
         AppTheme.ApplyPrimaryButton(btnFilterTop);
+        AppTheme.FitToolbarButton(btnFilterTop);
         btnFilterTop.Click += async (s, e) => await ExecuteWithButtonLoadingAsync(btnFilterTop, "Đang tải...", () => LoadBestSellersAsync());
 
         btnExportTopExcel = new Button { Text = "📥 Xuất Excel Top Bán Chạy", Size = new Size(220, 38), Margin = new Padding(8, 3, 4, 4) };
         AppTheme.ApplySuccessButton(btnExportTopExcel);
+        AppTheme.FitToolbarButton(btnExportTopExcel);
         btnExportTopExcel.Click += (s, e) => ExecuteWithButtonLoading(btnExportTopExcel, "Đang xuất...", () => ExcelExportService.ExportDataGridViewToExcel(dgvBestSellers, "Báo Cáo Top Sản Phẩm Bán Chạy Nhất", "BaoCao_TopBanChay"));
 
         lblTopSummary = new Label
@@ -688,12 +685,12 @@ public class ReportsView : UserControl
 
         btnFilterExpiry = new Button { Text = "Quét hàng cận hạn", Margin = new Padding(4, 3, 8, 4) };
         AppTheme.ApplyPrimaryButton(btnFilterExpiry);
-        FitReportButton(btnFilterExpiry);
+        AppTheme.FitToolbarButton(btnFilterExpiry);
         btnFilterExpiry.Click += async (s, e) => await ExecuteWithButtonLoadingAsync(btnFilterExpiry, "Đang quét...", () => LoadExpiryReportAsync());
 
         btnExportExpiryExcel = new Button { Text = "Xuất danh sách cận hạn Excel", Margin = new Padding(8, 3, 4, 4) };
         AppTheme.ApplySuccessButton(btnExportExpiryExcel);
-        FitReportButton(btnExportExpiryExcel);
+        AppTheme.FitToolbarButton(btnExportExpiryExcel);
         btnExportExpiryExcel.Click += (s, e) => ExecuteWithButtonLoading(btnExportExpiryExcel, "Đang xuất...", () =>
         {
             if (tabExpirySub.SelectedIndex == 0)
@@ -709,7 +706,7 @@ public class ReportsView : UserControl
 
         lblExpiryStatus = new Label
         {
-            Dock = DockStyle.Top, Height = 28, Padding = new Padding(8, 4, 0, 0),
+            Dock = DockStyle.Top, Height = AppTheme.FontH2.Height + 12, Padding = new Padding(8, 4, 0, 0),
             Font = AppTheme.FontCaption, ForeColor = AppTheme.TextSecondary,
             Text = "Chưa tải báo cáo tồn kho."
         };
@@ -944,14 +941,17 @@ public class ReportsView : UserControl
 
         btnFilterShift = new Button { Text = "🔄 Xem Báo Cáo Ca", Size = new Size(175, 38), Margin = new Padding(4, 3, 8, 4) };
         AppTheme.ApplyPrimaryButton(btnFilterShift);
+        AppTheme.FitToolbarButton(btnFilterShift);
         btnFilterShift.Click += async (s, e) => await ExecuteWithButtonLoadingAsync(btnFilterShift, "Đang tải...", () => LoadCashierShiftReportAsync());
 
         btnExportShiftExcel = new Button { Text = "📥 Xuất Excel Ca", Size = new Size(150, 38), Margin = new Padding(8, 3, 4, 4) };
         AppTheme.ApplySuccessButton(btnExportShiftExcel);
+        AppTheme.FitToolbarButton(btnExportShiftExcel);
         btnExportShiftExcel.Click += (s, e) => ExecuteWithButtonLoading(btnExportShiftExcel, "Đang xuất...", () => ExcelExportService.ExportDataGridViewToExcel(dgvCashiers, $"Báo Cáo Doanh Thu Thu Ngân Ngày {dtpShiftDate.Value:dd/MM/yyyy}", "BaoCao_CaTruc_ThuNgan"));
 
         btnPrintZReportPdf = new Button { Text = "🖨️ In Biên Bản Kết Ca (Z-Report PDF)", Size = new Size(280, 38), Margin = new Padding(8, 3, 4, 4) };
         AppTheme.ApplyPrimaryButton(btnPrintZReportPdf);
+        AppTheme.FitToolbarButton(btnPrintZReportPdf);
         btnPrintZReportPdf.BackColor = Color.FromArgb(0x00, 0x5F, 0xB4);
         btnPrintZReportPdf.Click += (s, e) => ExecuteWithButtonLoading(btnPrintZReportPdf, "Đang tạo PDF...", () => PrintZReport());
 
@@ -996,7 +996,7 @@ public class ReportsView : UserControl
         };
         AppTheme.ApplyCardPanel(pnlCashierCard);
 
-        var lblCashierTitle = new Label { Text = "👤 Báo Cáo Doanh Thu Chi Tiết Theo Nhân Viên Thu Ngân", Font = AppTheme.FontH2, ForeColor = AppTheme.TextPrimary, Dock = DockStyle.Top, Height = 28 };
+        var lblCashierTitle = new Label { Text = "👤 Báo Cáo Doanh Thu Chi Tiết Theo Nhân Viên Thu Ngân", Font = AppTheme.FontH2, ForeColor = AppTheme.TextPrimary, Dock = DockStyle.Top, Height = AppTheme.FontH2.Height + 12 };
         dgvCashiers = new DataGridView();
         AppTheme.ApplyGridStyle(dgvCashiers);
         SetupCashierColumns();
@@ -1014,7 +1014,7 @@ public class ReportsView : UserControl
         };
         AppTheme.ApplyCardPanel(pnlShiftCard);
 
-        var lblShiftTitle = new Label { Text = "🕒 Báo Cáo Phân Bổ Doanh Thu Theo Ca Bán Hàng (Sáng & Chiều - Tối)", Font = AppTheme.FontH2, ForeColor = AppTheme.TextPrimary, Dock = DockStyle.Top, Height = 28 };
+        var lblShiftTitle = new Label { Text = "🕒 Báo Cáo Phân Bổ Doanh Thu Theo Ca Bán Hàng (Sáng & Chiều - Tối)", Font = AppTheme.FontH2, ForeColor = AppTheme.TextPrimary, Dock = DockStyle.Top, Height = AppTheme.FontH2.Height + 12 };
         dgvShifts = new DataGridView();
         AppTheme.ApplyGridStyle(dgvShifts);
         SetupShiftColumns();

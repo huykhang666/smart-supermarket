@@ -100,7 +100,7 @@ public class CreateImportReceiptForm : Form
         AppTheme.ApplySecondaryButton(btnCancel);
         btnCancel.Click += (s, e) => { this.DialogResult = DialogResult.Cancel; this.Close(); };
 
-        btnCreate = new Button { Text = "✅ Lưu Phiếu Nhập", Size = new Size(180, 36), Location = new Point(660, 12) };
+        btnCreate = new Button { Text = "Lưu phiếu nhập", Size = new Size(180, 36), Location = new Point(660, 12) };
         AppTheme.ApplyPrimaryButton(btnCreate);
         btnCreate.Click += BtnCreate_Click;
 
@@ -234,7 +234,7 @@ public class CreateImportReceiptForm : Form
         finally
         {
             btnCreate.Enabled = true;
-            btnCreate.Text = "✅ Lưu Phiếu Nhập";
+            btnCreate.Text = "Lưu phiếu nhập";
         }
     }
 

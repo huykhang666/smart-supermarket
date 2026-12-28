@@ -114,7 +114,7 @@ public class AddEmployeeForm : Form
         // Buttons
         btnSave = new Button
         {
-            Text = "Lưu & Cấp Tài Khoản",
+            Text = "Cấp tài khoản",
             Location = new Point(160, currentY),
             Size = new Size(180, 32)
         };

@@ -425,18 +425,26 @@ public class ImportGoodsView : UserControl
                 string note = row.Cells["Note"].Value?.ToString() ?? "Nhập kho thực tế";
                 if (actualQty <= 0) continue;
 
-                int productId = row.Tag is int id ? id : 0;
-                if (productId <= 0 && !string.IsNullOrWhiteSpace(barcode))
+                // Older local cache entries may contain a randomly assigned product ID.
+                int productId = 0;
+                if (!string.IsNullOrWhiteSpace(barcode))
                 {
-                    var pRes = await _httpClient.GetAsync($"{_apiBaseUrl}/api/products/barcode/{barcode}");
+                    using var pRes = await _httpClient.GetAsync($"{_apiBaseUrl}/api/products/barcode/{Uri.EscapeDataString(barcode)}");
                     if (pRes.IsSuccessStatusCode)
                     {
                         var pJson = await pRes.Content.ReadAsStringAsync();
                         using var pDoc = JsonDocument.Parse(pJson);
-                        if (pDoc.RootElement.TryGetProperty("data", out var data) && data.TryGetProperty("productId", out var pidEl))
+                        if (pDoc.RootElement.TryGetProperty("data", out var data) && data.ValueKind == JsonValueKind.Object &&
+                            data.TryGetProperty("barcode", out var code) && string.Equals(code.GetString(), barcode, StringComparison.OrdinalIgnoreCase) &&
+                            data.TryGetProperty("productId", out var pidEl))
                         {
                             productId = pidEl.GetInt32();
                         }
+                    }
+                    else
+                    {
+                        failedItems.Add($"{name} ({barcode}) — tra cứu mã vạch thất bại (HTTP {(int)pRes.StatusCode}).");
+                        continue;
                     }
                 }
 
@@ -447,8 +455,8 @@ public class ImportGoodsView : UserControl
                 }
 
                 var payload = new { quantityChange = actualQty, note = $"[Nhập kho] {note}" };
-                var content = new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json");
-                var resp = await _httpClient.PutAsync($"{_apiBaseUrl}/api/inventory/{productId}/adjust?branchId={CurrentSession.BranchId}", content);
+                using var content = new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json");
+                using var resp = await _httpClient.PutAsync($"{_apiBaseUrl}/api/inventory/{productId}/adjust?branchId={CurrentSession.BranchId}", content);
 
                 if (resp.IsSuccessStatusCode)
                 {
@@ -457,7 +465,7 @@ public class ImportGoodsView : UserControl
                 }
                 else
                 {
-                    failedItems.Add($"{name} ({resp.StatusCode})");
+                    failedItems.Add($"{name} ({barcode}) — không thể cộng {actualQty} vào kho chi nhánh {CurrentSession.BranchId} (HTTP {(int)resp.StatusCode}).");
                 }
             }
 
@@ -550,7 +558,7 @@ public class ImportGoodsView : UserControl
             if (addForm.ShowDialog(this.FindForm()) == DialogResult.OK && addForm.CreatedProduct != null)
             {
                 var newProd = addForm.CreatedProduct;
-                AddOrMergeRow(newProd.ProductId, code, newProd.ProductName, addQty, $"Mới tạo từ NCC (Mã: {code})");
+                AddOrMergeRow(newProd.ProductId, newProd.Barcode, newProd.ProductName, addQty, $"Mới tạo từ NCC (Mã: {newProd.Barcode})");
             }
         }
 

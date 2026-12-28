@@ -43,10 +43,10 @@ public class WorkspaceView : UserControl
             Padding = new Padding(0, 16, 0, 0)
         };
 
-        var btnEmergency = new Button { Text = "🔔 Gọi Quản Lý (F11)", Size = new Size(170, 32), Margin = new Padding(0, 0, 8, 0) };
+        var btnEmergency = new Button { Text = "Gọi quản lý (F11)", Size = new Size(170, 32), Margin = new Padding(0, 0, 8, 0) };
         AppTheme.ApplyDangerButton(btnEmergency);
         
-        var btnHandover = new Button { Text = "✅ Kết Ca Bán Hàng (F12)", Size = new Size(180, 32), Margin = new Padding(0) };
+        var btnHandover = new Button { Text = "Kết ca (F12)", Size = new Size(180, 32), Margin = new Padding(0) };
         AppTheme.ApplyPrimaryButton(btnHandover);
 
         pnlTopRight.Controls.Add(btnEmergency);
@@ -127,7 +127,7 @@ public class WorkspaceView : UserControl
 
         var pnlHeader = new Panel { Dock = DockStyle.Top, Height = 38, BackColor = Color.Transparent };
         var lblTitle = new Label { Text = "🖨️ HÀNG CẬN DATE CẦN DÁN TEM NHANH", Font = AppTheme.FontBodyBold, ForeColor = AppTheme.TextPrimary, AutoSize = true, Dock = DockStyle.Left, TextAlign = ContentAlignment.MiddleLeft };
-        var btnPrintAll = new Button { Text = "In Tất Cả Tem (F8)", Size = new Size(140, 32), Dock = DockStyle.Right, Cursor = Cursors.Hand };
+        var btnPrintAll = new Button { Text = "In tem (F8)", Size = new Size(140, 32), Dock = DockStyle.Right, Cursor = Cursors.Hand };
         AppTheme.ApplyDangerButton(btnPrintAll);
 
         pnlHeader.Controls.Add(lblTitle);
